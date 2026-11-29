@@ -11,7 +11,28 @@ Bài giảng Cơ sở Trí tuệ nhân tạo bằng tiếng Việt cho người 
 | 3. Quyết định Markov | MDP và đánh giá chính sách · Value iteration, học tăng cường |
 | 4. Trò chơi | Expectimax, minimax · Alpha-beta, TD learning, trò chơi đồng thời |
 | 5. Thỏa mãn ràng buộc | Mô hình dựa trên biến, factor graph · Backtracking, arc consistency, beam search, local search |
+| 6. Mạng xác suất | Mạng Markov, Gibbs sampling, độc lập có điều kiện · Mạng Bayes, explaining away, lập trình xác suất |
+
+Hiện có **6 chương, 13 bài**. Chương 6 đi tiếp từ CSP, giữ ví dụ theo dõi vật thể (số đo 0, 2, 2; factor “gần” 2/1/0). Bayesian networks 2 và 3 sẽ nối vào chương này; hiện chưa soạn phần thuật toán suy luận HMM và học tham số.
 
 Mỗi thuật toán được giảng theo mạch: bài toán → ý tưởng → cơ chế → ví dụ tính tay → tính chất → so sánh, kèm mô phỏng chạy từng bước ngay trên trang.
 
 Trang tĩnh, không cần build: mở `index.html` bằng trình duyệt là dùng được, kể cả offline (trừ font chữ).
+
+Trang đọc/in cả chương dùng `fetch`, cần máy chủ HTTP: chạy `python -m http.server 8000`, rồi mở `http://localhost:8000/chuong.html?c=6`. Thêm `&in=1` để dàn trang A4 và điền số trang vào mục lục.
+
+### Nội dung CS221 của hai buổi xác suất
+
+| Bài | Module Spring 2025 |
+|---|---|
+| 6.1 | Markov networks: Overview; Gibbs sampling; Conditional independence; Encoding human values (khung Góc mở rộng) |
+| 6.2 | Bayesian networks: Overview; Definitions; Probabilistic programming, gồm đầy đủ Markov model, HMM, factorial HMM, naive Bayes, LDA, diseases/symptoms, stochastic block model |
+
+Chia bài theo lịch lớp; slide gộp Stanford có nội dung lặp giữa các buổi. Bài 6.2 chỉ giới thiệu mô hình HMM và dạng câu hỏi, dành forward-backward, particle filtering và học tham số cho các bài tiếp theo.
+
+### Tái tạo và kiểm tra số liệu
+
+- `python -X utf8 tools/build_probability_figures.py`: tái tạo SVG/bảng và các giá trị trong vùng đánh dấu của hai bài. Dùng phân số chính xác; ảnh Ising có seed cố định. HTML đã chứa sẵn kết quả, người đọc không cần Python.
+- `node tools/check_probability.cjs`: kiểm tra phân phối, xác suất điều kiện, tính dừng của Gibbs, seed, bằng chứng cố định và chương trình sinh.
+- `node tools/check_browser.cjs` (cần Playwright và Chrome): mở 13 bài, kiểm tra mô phỏng, KaTeX, SVG, điện thoại và bản in chương 5, chương 6, cả khóa học. Máy chủ mặc định `http://127.0.0.1:8765/`; đổi bằng `CSAI_BASE_URL`. Ảnh/PDF kiểm tra được lưu trong thư mục tạm, không đưa vào website.
+- `assets/probability.js` chứa phép tính thuần dùng chung cho mô phỏng và kiểm tra. `assets/sim.js` dùng lại khung nút bước tiếp/lùi của các bài cũ. Gibbs đếm mỗi biến ngay sau cập nhật của chính nó; mọi mô phỏng mới dùng seed 2212025.

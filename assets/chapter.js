@@ -101,6 +101,8 @@ async function paginate(){
     await new Promise((ok,fail)=>{const s=document.createElement('script');s.src='assets/vendor/pagedjs/paged.js';s.onload=ok;s.onerror=fail;document.head.append(s);});
     document.documentElement.dataset.theme='light';
     document.querySelectorAll('details').forEach(d=>d.open=true);
+    /* Chụp trạng thái cuối trước khi Paged.js sao chép DOM sang các trang in. */
+    if(window.CSAI_prepareSimsForPrint)window.CSAI_prepareSimsForPrint();
     const tpl=document.createElement('template');
     tpl.innerHTML=document.querySelector('article.content').outerHTML;
     const out=document.createElement('div');

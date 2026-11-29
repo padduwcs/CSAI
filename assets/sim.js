@@ -36,6 +36,7 @@ function stepper(ctl,onRender){
   STEPPERS.push(api);return api;
 }
 const STEPPERS=[];
+window.CSAI_prepareSimsForPrint=()=>STEPPERS.forEach(s=>s.toEnd());
 addEventListener('beforeprint',()=>STEPPERS.forEach(s=>s.toEnd()));
 addEventListener('afterprint',()=>STEPPERS.forEach(s=>s.restore()));
 function seg(ctl,options,cur,onChange){
@@ -620,7 +621,129 @@ function icmSim(root,cfg){
   st.set(build());
 }
 
-const REG={graph:graphSim,traverse:traverseSim,game:gameSim,vi:viSim,gd:gdSim,kmeans:kmeansSim,csp:cspSim,beam:beamSim,icm:icmSim};
+/* ---------- Mạng xác suất: thuật toán thuần ở probability.js, khung điều khiển như các bài cũ ---------- */
+function probabilityApi(){if(!window.CSAI_probability)throw new Error('Chưa tải probability.js');return window.CSAI_probability;}
+function probTable(head,rows){return '<table><tr>'+head.map(s=>'<th>'+s+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</table>';}
+function drawProbabilityChain(parent,m,x,focus){
+  const svg=newSvg(parent,560,220);svg.setAttribute('aria-label','Phép gán hiện tại và các factor chạm biến đang cập nhật');
+  const X=i=>100+i*180,hot=(name,i)=>focus===i||(name==='t'&&focus===i+1);
+  for(let i=0;i<x.length;i++){
+    const px=X(i);S('line',{x1:px,y1:55,x2:px,y2:140,class:'ln-ink'},svg);
+    if(i<x.length-1)S('line',{x1:px,y1:140,x2:X(i+1),y2:140,class:'ln-ink'},svg);
+    S('rect',{x:px-17,y:38,width:34,height:34,rx:3,class:hot('o',i)?'nd-acc':'nd'},svg);
+    haloText(svg,px,60,m.f(x[i],m.obs[i]),'t-b');haloText(svg,px,25,'o'+(i+1)+' (đo '+m.obs[i]+')','t-small t-muted');
+    if(i<x.length-1){const tx=px+90;S('rect',{x:tx-17,y:123,width:34,height:34,rx:3,class:hot('t',i)?'nd-acc':'nd'},svg);haloText(svg,tx,145,m.f(x[i],x[i+1]),'t-b');haloText(svg,tx,110,'t'+(i+1),'t-small t-muted');}
+  }
+  x.forEach((v,i)=>{S('circle',{cx:X(i),cy:140,r:23,class:i===focus?'nd-acc':'nd'},svg);haloText(svg,X(i),146,v,'t-big');haloText(svg,X(i),184,'X'+(i+1),'t-small t-b');});
+  haloText(svg,550,214,'Weight = '+fmt(m.weight(x)),'t-small t-b','end');
+}
+function gibbsSim(root,cfg){
+  const P=probabilityApi();let mode='gibbs',run;
+  const ui=shell(root,{title:cfg.title,sub:cfg.sub,legend:'<span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>Biến đang cập nhật và các factor chạm nó</span>'});
+  seg(ui.ctl,[['gibbs','Gibbs'],['icm','ICM']],mode,v=>{mode=v;st.set(build());});
+  const st=stepper(ui.ctl,render);
+  function build(){run=P.gibbs(cfg,mode);root.dataset.exact=JSON.stringify(run.m.marginal);return run.steps;}
+  function render(s,index,steps){
+    drawProbabilityChain(ui.viz,run.m,s.x,s.i);
+    let h='';
+    if(s.probs){h+='<h5>Thử X'+(s.i+1)+' = v</h5>'+probTable(['v','Tích cục bộ','P(v | còn lại)'],run.m.dom.map((v,k)=>[k===s.k?'<b>'+v+' ←</b>':v,fmt(s.weights[k]),fmt(s.probs[k],4)]));}
+    h+='<h5>'+(mode==='gibbs'?'Ước lượng biên / xác suất chính xác':'Tần suất ICM, không phải ước lượng biên')+'</h5>'+probTable(['Biến','Tần suất (0; 1; 2)','Chính xác'],s.counts.map((row,i)=>{const n=row.reduce((a,b)=>a+b,0);return ['X'+(i+1),row.map(c=>n?fmt(c/n,4):'·').join('; '),run.m.marginal[i].map(p=>fmt(p,4)).join('; ')];}));
+    ui.side.innerHTML=h;
+    const end=index===steps.length-1;
+    if(s.initial)ui.note.innerHTML='Khởi tạo <b>'+tup(s.x)+'</b> có trọng số dương. Mỗi lần bấm cập nhật một biến, dùng ngay các giá trị mới nhất. Bộ đếm ban đầu bằng 0; chưa có ước lượng.';
+    else ui.note.innerHTML='<b>Vòng '+s.pass+', sửa X'+(s.i+1)+'.</b> Giữ các biến khác ở '+tup(s.before)+'. '+(mode==='gibbs'?'Chuẩn hóa các trọng số; r = <b>'+fmt(s.r,5)+'</b> chọn giá trị <b>'+s.x[s.i]+'</b>.':'Chọn giá trị có trọng số lớn nhất; hòa thì giữ cũ. Giá trị được chọn: <b>'+s.x[s.i]+'</b>.')+' Phép gán mới '+tup(s.x)+'. Tăng bộ đếm của riêng X'+(s.i+1)+'.'+(end?(mode==='gibbs'?' <b>Đủ '+cfg.sweeps+' vòng.</b> Tần suất là ước lượng, không cần bằng hẳn xác suất chính xác.':' <b>Cả vòng không đổi: ICM dừng.</b> Tần suất của ICM không phải ước lượng Gibbs.'):'');
+    root.dataset.state=JSON.stringify({x:s.x,counts:s.counts,pass:s.pass||0,mode});
+  }
+  st.set(build());
+}
+function imageGibbsSim(root,cfg){
+  const P=probabilityApi();let missing=0.6,coherence=2,mode='gibbs',view='sample',run,viewButtons;
+  const ui=shell(root,{title:cfg.title,sub:cfg.sub});
+  const rebuild=()=>st.set(build());
+  seg(ui.ctl,[['0.3','Thiếu 30%'],['0.6','Thiếu 60%'],['1','Thiếu 100%']],String(missing),v=>{missing=+v;rebuild();});
+  seg(ui.ctl,[['2','Liên kết 2'],['10','Liên kết 10']],String(coherence),v=>{coherence=+v;rebuild();});
+  seg(ui.ctl,[['gibbs','Gibbs'],['icm','ICM']],mode,v=>{mode=v;if(mode==='icm')view='sample';viewButtons.querySelectorAll('button').forEach(b=>{b.disabled=mode==='icm'&&b.dataset.v==='marginal';b.classList.toggle('on',b.dataset.v===view);});rebuild();});
+  viewButtons=seg(ui.ctl,[['sample','Phép gán'],['marginal','Xác suất biên']],view,v=>{view=v;st.go(st.i);});
+  const st=stepper(ui.ctl,render);
+  function build(){run=P.image(cfg,{missing,coherence,mode});root.dataset.known=JSON.stringify(run.known);return run.steps;}
+  function render(s,index,steps){
+    const svg=newSvg(ui.viz,440,325);svg.setAttribute('aria-label','Ảnh hiện tại, các pixel bằng chứng và pixel đang cập nhật');
+    const size=61,x0=55,y0=35;
+    for(let r=0;r<run.h;r++)for(let c=0;c<run.w;c++){
+      const known=run.known[r][c],n=s.visits[r][c],p=known?cfg.grid[r][c]:(n?s.counts[r][c]/n:null);
+      const v=view==='sample'?s.x[r][c]:p;
+      const fill=v==null?'var(--surface-2)':`color-mix(in srgb, var(--accent) ${v*100}%, var(--surface) ${100-v*100}%)`;
+      S('rect',{x:x0+c*size,y:y0+r*size,width:size-4,height:size-4,rx:4,style:`fill:${fill};stroke:${r===s.r&&c===s.c?'var(--chance)':known?'var(--ink)':'var(--line)'};stroke-width:${known||r===s.r&&c===s.c?3:1}`},svg);
+      haloText(svg,x0+c*size+(size-4)/2,y0+r*size+34,v==null?'?':view==='sample'?v:fmt(v,2),'t-small t-b');
+    }
+    const nKnown=run.known.flat().filter(Boolean).length;
+    haloText(svg,220,304,'Viền đậm: '+nKnown+' pixel đã quan sát; cam: đang sửa','t-small t-muted');
+    let h='<h5>Thiết lập</h5><p>Giữ '+nKnown+'/'+(run.w*run.h)+' pixel. Hệ số cùng màu: '+coherence+'.</p>';
+    if(s.probs)h+='<h5>Pixel (hàng '+(s.r+1)+', cột '+(s.c+1)+')</h5>'+probTable(['v','Tích cục bộ','Xác suất'],[0,1].map(v=>[v,s.weights[v],fmt(s.probs[v],4)]));
+    else h+='<p>Pixel thiếu được khởi tạo ngẫu nhiên. Pixel đã quan sát giữ đúng giá trị bằng chứng.</p>';
+    ui.side.innerHTML=h;
+    ui.note.innerHTML=s.initial?'Bấm để cập nhật từng pixel chưa quan sát. Tỉ lệ thiếu là xác suất ẩn mỗi pixel; số pixel thực sự bị ẩn được tính từ seed, nên không nhất thiết đúng bằng tỉ lệ đặt trước.':'<b>Vòng '+s.pass+'.</b> Dùng '+s.neighbors.length+' hàng xóm hiện tại. '+(mode==='gibbs'?'r = '+fmt(s.u,5)+'; bốc được '+s.x[s.r][s.c]+'.':'Chọn giá trị tốt nhất, hòa giữ cũ.')+' '+(view==='marginal'?'Màu là tần suất nhận 1 sau các lần cập nhật của pixel.':'Màu là giá trị của một phép gán hiện tại.')+(index===steps.length-1?(mode==='icm'?' Cả vòng không đổi, ICM dừng.':' Đã quét đủ '+cfg.sweeps+' vòng; mẫu cuối chưa phải “ảnh đúng chắc chắn”.'):'');
+    root.dataset.state=JSON.stringify({x:s.x,pass:s.pass||0,view,mode,missing,coherence});
+  }
+  st.set(build());
+}
+function conditioningSim(root,cfg){
+  const D=cfg.domain,F=cfg.factors,ui=shell(root,{title:cfg.title,sub:cfg.sub});
+  const steps=[{initial:true}];let best=null;
+  D.forEach((v,k)=>{
+    const picks=F.map(f=>f[k].indexOf(Math.max(...f[k]))),values=F.map((f,j)=>f[k][picks[j]]),w=values.reduce((a,b)=>a*b,1);
+    steps.push({k,picks,values,w,phase:'condition'});steps.push({k,picks,values,w,phase:'solve'});
+    if(!best||w>best.w)best={k,picks,values,w};
+  });steps.push({...best,phase:'done'});
+  const st=stepper(ui.ctl,s=>{
+    const svg=newSvg(ui.viz,540,250);svg.setAttribute('aria-label','Đồ thị hình sao trước và sau khi cố định tâm');
+    const positions=[[270,45],[100,180],[440,180]];
+    for(let j=1;j<3;j++){S('line',{x1:270,y1:65,x2:positions[j][0],y2:158,class:'ln-ink','stroke-dasharray':s.initial?'':'5 5'},svg);}
+    positions.forEach(([x,y],i)=>{S('circle',{cx:x,cy:y,r:25,class:i===0&&!s.initial?'nd-acc':'nd'},svg);haloText(svg,x,y+5,s.initial?'X'+(i+1):i===0?D[s.k]:s.phase==='condition'?'X'+(i+1):D[s.picks[i-1]],'t-b');});
+    if(!s.initial){haloText(svg,270,100,'X₁ cố định: hai lá chọn riêng','t-small t-acc');if(s.phase!=='condition')haloText(svg,270,235,s.values.join(' × ')+' = '+s.w,'t-b');}
+    let h='<h5>Bảng factor</h5>'+probTable(['Tâm','f₁(tâm, X₂ = R/G/B)','f₂(tâm, X₃ = R/G/B)'],D.map((v,k)=>[s.k===k?'<b>'+v+'</b>':v,F[0][k].join(' / '),F[1][k].join(' / ')]));
+    ui.side.innerHTML=h;
+    ui.note.innerHTML=s.initial?'Chưa biết tâm: hai lá còn liên hệ qua tâm. Ta thử lần lượt từng giá trị của tâm.':s.phase==='condition'?'Cố định <b>X₁ = '+D[s.k]+'</b>. Mỗi factor hai ngôi thành một factor một ngôi trên lá; xem hàng tương ứng của từng bảng.':s.phase==='done'?'So kết quả qua ba giá trị tâm: <b>X₁ = '+D[s.k]+'</b> cho trọng số lớn nhất <b>'+s.w+'</b>, các lá chọn '+s.picks.map(k=>D[k]).join(', ')+'.':'Tối ưu riêng: X₂ = '+D[s.picks[0]]+' được '+s.values[0]+', X₃ = '+D[s.picks[1]]+' được '+s.values[1]+'. Ghép lại bằng phép nhân: <b>'+s.w+'</b>.';
+  });st.set(steps);
+}
+function alarmSim(root,cfg){
+  const all=probabilityApi().alarm(cfg.epsilon),ui=shell(root,{title:cfg.title,sub:cfg.sub});
+  const names=['chưa biết gì','A = 1','A = 1 và E = 1'],steps=[];
+  all.forEach((data,stage)=>['filter','sum','normalize'].forEach(phase=>steps.push({...data,stage,phase})));
+  const st=stepper(ui.ctl,s=>{
+    const svg=newSvg(ui.viz,450,240);svg.setAttribute('aria-label','Xác suất có trộm theo các bằng chứng');
+    all.forEach((d,i)=>{const y=35+i*65;haloText(svg,15,y+15,names[i],'t-small','start');S('rect',{x:185,y,width:d.p*390,height:23,rx:3,style:`fill:${i===s.stage?'var(--accent)':'var(--line-2)'}`},svg);haloText(svg,435,y+16,fmt(d.p*100,2)+'%','t-small t-b','end');});
+    ui.side.innerHTML='<h5>Bảng đồng thời: giữ hàng nào?</h5>'+probTable(['b e a','P gốc','Sau điều kiện'],s.rows.map(r=>[r.b+' '+r.e+' '+r.a,fmt(r.p,4),!r.keep?'loại':s.phase==='normalize'?'<b>'+fmt(r.posterior,4)+'</b>':'giữ']));
+    const numerator=s.rows.filter(r=>r.keep&&r.b===1).reduce((a,r)=>a+r.p,0);
+    ui.note.innerHTML='<b>Biết '+names[s.stage]+'.</b> '+(s.phase==='filter'?'Chỉ giữ các hàng khớp bằng chứng; chưa thay đổi tỉ lệ giữa các hàng còn lại.':s.phase==='sum'?'Tổng xác suất các hàng giữ lại = <b>'+fmt(s.z,4)+'</b>. Phần có B = 1 = <b>'+fmt(numerator,4)+'</b>.':'Chia các hàng còn lại cho '+fmt(s.z,4)+': <b>P(B = 1 | bằng chứng) = '+fmt(numerator,4)+' / '+fmt(s.z,4)+' = '+fmt(s.p,6)+'</b>.');
+    root.dataset.state=JSON.stringify({stage:s.stage,phase:s.phase,p:s.p});
+  });st.set(steps);
+}
+function generativePathSim(root,cfg){
+  const P=probabilityApi();let alpha=0.5,evidence=false,run=0,data;
+  const ui=shell(root,{title:cfg.title,sub:cfg.sub,stack:true});
+  seg(ui.ctl,[['0.3','α = 0.3'],['0.5','α = 0.5'],['0.7','α = 0.7']],String(alpha),v=>{alpha=+v;run=0;st.set(build());});
+  seg(ui.ctl,[['0','Chưa có bằng chứng'],['1','Biết X10 = (8, 2)']],'0',v=>{evidence=v==='1';run=0;st.set(build());});
+  const more=document.createElement('button');more.type='button';more.textContent='Mẫu kế';more.addEventListener('click',()=>{run++;st.set(build());});ui.ctl.append(more);
+  const st=stepper(ui.ctl,render);
+  function build(){data=P.path(cfg,{alpha,evidence,run});return Array.from({length:cfg.steps+1},(_,t)=>({t}));}
+  function render({t}){
+    const svg=newSvg(ui.viz,720,330);svg.setAttribute('aria-label','Các bước sinh một quỹ đạo trên lưới');
+    const maxX=cfg.steps,maxY=cfg.steps,dx=58,dy=23,X=v=>60+v*dx,Y=v=>40+v*dy;
+    for(let i=0;i<=maxX;i++){S('line',{x1:X(i),y1:Y(0),x2:X(i),y2:Y(maxY),class:'grid'},svg);haloText(svg,X(i),Y(maxY)+25,i,'t-small t-muted');}
+    for(let i=0;i<=maxY;i++)S('line',{x1:X(0),y1:Y(i),x2:X(maxX),y2:Y(i),class:'grid'},svg);
+    if(evidence){const [x,y]=cfg.endpoint;S('circle',{cx:X(x),cy:Y(y),r:9,fill:'none',stroke:'var(--chance)','stroke-width':3},svg);haloText(svg,X(x)+14,Y(y)-12,'bằng chứng','t-small t-ch','start');}
+    S('polyline',{points:data.points.slice(0,t+1).map(([x,y])=>X(x)+','+Y(y)).join(' '),fill:'none',class:'ln-acc','stroke-width':3},svg);
+    data.points.slice(0,t+1).forEach(([x,y],i)=>{S('circle',{cx:X(x),cy:Y(y),r:4,class:'f-acc'},svg);if(i===t)haloText(svg,X(x)+12,Y(y)+16,'X'+i+' = ('+x+', '+y+')','t-small t-b','start');});
+    const discarded=data.trials.length-1,p=data.draws.slice(0,t).reduce((v,r)=>v*(r<alpha?alpha:1-alpha),1);
+    ui.side.innerHTML='<h5>Lệnh và lựa chọn</h5>'+probTable(['t','r','Hướng','Vị trí'],data.points.slice(0,t+1).map(([x,y],i)=>[i,i?fmt(data.draws[i-1],4):'·',i?(data.draws[i-1]<alpha?'phải':'xuống'):'bắt đầu',tup([x,y])]))+'<p>Xác suất sinh tiền tố này: <b>'+fmt(p,7)+'</b> (trước điều kiện hóa).</p>';
+    ui.note.innerHTML=(evidence?'Đã bỏ <b>'+discarded+'</b> mẫu không khớp điểm cuối; đang xem mẫu đầu tiên khớp bằng chứng. ':'Mỗi lần chạy là một mẫu từ phân phối sinh. ')+(t?'Bước '+t+': r = '+fmt(data.draws[t-1],5)+(data.draws[t-1]<alpha?' < α: sang phải.':' ≥ α: xuống dưới.'):'Bắt đầu ở (0,0). Bấm để chạy từng lệnh của mẫu này.')+' Nút “Mẫu kế” đổi seed của lần chạy; đặt lại bước giữ cùng mẫu.';
+    root.dataset.state=JSON.stringify({alpha,evidence,run,t,discarded,endpoint:data.points.at(-1),points:data.points});
+  }
+  st.set(build());
+}
+
+const REG={graph:graphSim,traverse:traverseSim,game:gameSim,vi:viSim,gd:gdSim,kmeans:kmeansSim,csp:cspSim,beam:beamSim,icm:icmSim,gibbs:gibbsSim,'image-gibbs':imageGibbsSim,conditioning:conditioningSim,alarm:alarmSim,'generative-path':generativePathSim};
 function initSims(scope){
   scope.querySelectorAll('.sim[data-sim]').forEach(root=>{
     const sc=root.querySelector('script[type="application/json"]');

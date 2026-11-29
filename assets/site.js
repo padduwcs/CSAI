@@ -16,7 +16,10 @@
       {id:'games-2',file:'games-2-alphabeta-td.html',num:'4.2',title:'Hàm đánh giá, alpha-beta, TD learning, trò chơi đồng thời'}]},
     {name:'Chương 5 · Thỏa mãn ràng buộc',lessons:[
       {id:'csp-1',file:'csp-1-factor-graph.html',num:'5.1',title:'Mô hình dựa trên biến và factor graph'},
-      {id:'csp-2',file:'csp-2-backtracking-local.html',num:'5.2',title:'Backtracking, arc consistency, beam search, local search'}]}
+      {id:'csp-2',file:'csp-2-backtracking-local.html',num:'5.2',title:'Backtracking, arc consistency, beam search, local search'}]},
+    {name:'Chương 6 · Mạng xác suất',lessons:[
+      {id:'mn-1',file:'mn-1-markov-gibbs.html',num:'6.1',title:'Mạng Markov, Gibbs sampling và độc lập có điều kiện'},
+      {id:'bn-1',file:'bn-1-mo-hinh-lap-trinh.html',num:'6.2',title:'Mạng Bayes và lập trình xác suất'}]}
   ];
   const ALL=CHAPTERS.flatMap(c=>c.lessons);
   window.CSAI_CHAPTERS=CHAPTERS;

@@ -470,6 +470,7 @@ h1,h2,h3{text-wrap:balance}
   .sim-h,.sim-viz,.sim-side,.sim-note{padding:6px 10px}
   .sim-note{min-height:0}
   .sim-viz svg{max-height:220px}
-  details.quiz{padding:6px 12px;margin:.3rem 0}
+  details.quiz{padding:6px 12px;margin:.3rem 0;break-inside:avoid}
+  .box-h,.algo-h{break-after:avoid}
   .fig,.sim,.tbl-wrap,pre,.algo{break-inside:avoid}
 }

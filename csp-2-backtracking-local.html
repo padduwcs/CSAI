@@ -315,7 +315,7 @@ lặp cho tới khi hội tụ (một vòng trọn vẹn không biến nào đ�
 </div>
 
 <div class="box link"><div class="box-h">Chương tiếp theo</div>
-<p>Trong CSP, factor chỉ là “điểm”, và ta chỉ hỏi một câu: phép gán nào tốt nhất? Nếu chuẩn hóa trọng số thành <b>xác suất</b>, ta được <b>Markov network</b>, và hỏi được nhiều hơn, chẳng hạn “vật ở vị trí 1 tại thời điểm đầu với xác suất bao nhiêu”. Thuật toán chính của chương sau, Gibbs sampling, là ICM có thêm ngẫu nhiên: thay vì luôn chọn giá trị tốt nhất, nó bốc ngẫu nhiên một giá trị theo tỉ lệ trọng số.</p>
+<p>Trong CSP, factor chỉ là “điểm”, và ta chỉ hỏi một câu: phép gán nào tốt nhất? <a href="mn-1-markov-gibbs.html">Bài 6.1 của chương Mạng xác suất</a> chuẩn hóa trọng số thành <b>xác suất</b> để được <b>Markov network</b>, và hỏi được nhiều hơn, chẳng hạn “vật ở vị trí 1 tại thời điểm đầu với xác suất bao nhiêu”. Thuật toán Gibbs sampling là ICM có thêm ngẫu nhiên: thay vì luôn chọn giá trị tốt nhất, nó bốc ngẫu nhiên một giá trị theo tỉ lệ trọng số.</p>
 </div>
 
 <details class="quiz"><summary>Tự kiểm tra: X₁, X₂, X₃ ∈ {1, 2, 3} với hai ràng buộc [X₁ &lt; X₂] và [X₂ &lt; X₃]. Chạy AC-3 (chưa gán biến nào) thì miền còn lại là gì?</summary><div class="ans"><p>\(\text{Domain}_1 = \{1\}\), \(\text{Domain}_2 = \{2\}\), \(\text{Domain}_3 = \{3\}\). Xét \(X_1\) đối với \(X_2\): \(X_1 = 3\) không có \(X_2\) nào lớn hơn, bị xóa. Xét \(X_3\) đối với \(X_2\): \(X_3 = 1\) bị xóa. Xét \(X_2\): \(X_2 = 1\) không có \(X_1\) nhỏ hơn, \(X_2 = 3\) không có \(X_3\) lớn hơn, nên \(X_2 = 2\). Miền của \(X_2\) co lại khiến \(X_1\) và \(X_3\) được xét lại và chỉ còn một giá trị. Ở đây AC-3 giải xong bài mà không cần tìm kiếm.</p></div></details>
