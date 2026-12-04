@@ -95,7 +95,7 @@
 <h2 id="phi-tuyen"><span class="sec">2</span>Đặc trưng phi tuyến</h2>
 
 <div class="box problem"><div class="box-h">Bài toán</div>
-<p>Giá thuê phòng theo khoảng cách tới trung tâm: quá gần thì ồn và đắt, vừa phải thì được chuộng nhất, quá xa thì rẻ. Dữ liệu tạo thành một đường <em>cong lên rồi cong xuống</em>. Mọi đường thẳng \(w_0 + w_1x\) đều chỉ có thể đi lên hoặc đi xuống, nên không bao giờ khớp được dữ liệu này.</p>
+<p>Giá thuê phòng theo khoảng cách tới trung tâm: sát trung tâm thì ồn ào, kẹt xe nên giá không cao; cách vừa phải thì được chuộng nhất nên giá cao nhất; quá xa thì bất tiện nên rẻ. Dữ liệu tạo thành một đường <em>cong lên rồi cong xuống</em>. Mọi đường thẳng \(w_0 + w_1x\) đều chỉ có thể đi lên hoặc đi xuống, nên không bao giờ khớp được dữ liệu này.</p>
 </div>
 
 <p><strong>Ý tưởng</strong> rất đơn giản: giữ nguyên \(w\cdot\phi(x)\), nhưng cho \(\phi(x)\) chứa thêm những phép biến đổi của \(x\). Thử \(\phi(x) = [1,\ x,\ x^2]\):</p>
@@ -145,7 +145,7 @@
 <div class="tbl-wrap" style="margin:.6rem 0"><table class="tbl">
 <tr><th>Mẫu (template)</th><th>Đặc trưng bật lên với \(x\)</th><th>Số đặc trưng có thể sinh ra</th></tr>
 <tr><td>Ba ký tự cuối là ___</td><td><code>endsWith_com = 1</code></td><td>\(\approx 26^3\) (mọi bộ ba chữ)</td></tr>
-<tr><td>Chứa ký tự ___</td><td><code>contains_@ = 1</code>, <code>contains_. = 1</code>, …</td><td>số ký tự có thể có</td></tr>
+<tr><td>Chứa ký tự đặc biệt ___</td><td><code>contains_@ = 1</code>, <code>contains_. = 1</code></td><td>số ký tự đặc biệt (@ . _ - …)</td></tr>
 <tr><td>Độ dài lớn hơn ___</td><td><code>length&gt;10 = 1</code></td><td>vài chục</td></tr>
 </table></div>
 <p>Phần lớn đặc trưng bằng 0 với một \(x\) cụ thể: chỉ <code>endsWith_com</code> bật, còn <code>endsWith_org</code>, <code>endsWith_net</code>… đều tắt. Vì thế người ta lưu \(\phi(x)\) dưới dạng <em>từ điển</em> chỉ chứa các đặc trưng khác 0 (biểu diễn thưa, <span class="en">sparse</span>), thay vì một mảng dài toàn số 0.</p>

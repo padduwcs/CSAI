@@ -119,9 +119,9 @@ lặp qua các ví dụ (x, y) cho đến khi không còn sai:
     for a in y': w[a] ← w[a] + 1     <span class="c"># làm đường đoán sai đắt hơn</span></code></pre></div>
 
 <div class="box example"><div class="box-h">Ví dụ · Bài đi bộ–tàu với n = 4</div>
-<p>Chuyên gia đi: <b>bộ, bộ, bộ</b> (1→2→3→4). Ban đầu \(w[\text{bộ}] = w[\text{tàu}] = 0\), mọi đường đều tốn 0. Giả sử thuật toán tìm kiếm trả về đường ít bước nhất: <b>bộ, tàu</b> (1→2→4).</p>
+<p>Chuyên gia đi: <b>bộ, bộ, bộ</b> (1→2→3→4). Ban đầu \(w[\text{bộ}] = w[\text{tàu}] = 0\), mọi đường đều tốn 0. Giả sử thuật toán tìm kiếm trả về một trong các đường ít bước nhất: <b>bộ, tàu</b> (1→2→4).</p>
 <p>Cập nhật: đường đúng có 3 lần “bộ” nên \(w[\text{bộ}] = 0 - 3 = -3\). Đường đoán có 1 “bộ” và 1 “tàu” nên \(w[\text{bộ}] = -3 + 1 = -2\) và \(w[\text{tàu}] = 0 + 1 = 1\).</p>
-<p>Lượt sau, với \(w = (-2, 1)\): đường bộ–bộ–bộ tốn \(-6\), bộ–tàu tốn \(-1\), các đường bắt đầu bằng tàu còn đắt hơn. Thuật toán chọn bộ–bộ–bộ, trùng chuyên gia, nên ngừng cập nhật. Máy đã “hiểu” rằng chuyên gia coi đi bộ rẻ hơn đi tàu. Lưu ý đồ thị này không có chu trình, nên chi phí âm vẫn giải được bằng quy hoạch động.</p>
+<p>Lượt sau, với \(w = (-2, 1)\): đường bộ–bộ–bộ tốn \(-6\), tàu–bộ–bộ tốn \(1 - 4 = -3\), bộ–tàu tốn \(-1\), tàu–tàu tốn \(2\). Thuật toán chọn đường rẻ nhất là bộ–bộ–bộ, trùng chuyên gia, nên ngừng cập nhật. Máy đã “hiểu” rằng chuyên gia coi đi bộ rẻ hơn đi tàu. Lưu ý đồ thị này không có chu trình, nên chi phí âm vẫn giải được bằng quy hoạch động.</p>
 </div>
 <figure class="fig" id="fig-s2-perceptron">
 <svg viewBox="0 0 720 200" role="img" aria-label="Đường của chuyên gia, đường đoán và cách cập nhật trọng số">
@@ -215,7 +215,7 @@ lặp qua các ví dụ (x, y) cho đến khi không còn sai:
 <p>Heuristic tốt nằm ở giữa: đủ sát để cắt nhiều, nhưng đủ rẻ để tính. Câu hỏi là làm sao chế ra nó.</p>
 
 <h2 id="relaxation"><span class="sec">4</span>Tạo heuristic bằng relaxation</h2>
-<p><strong>Ý tưởng:</strong> lấy bài toán gốc, <em>bỏ bớt ràng buộc</em> để được một bài toán dễ hơn (<span class="en">relaxed problem</span>). Rồi lấy chi phí tối ưu của bài dễ làm heuristic cho bài gốc. Vì bài dễ cho phép nhiều lựa chọn hơn, chi phí tối ưu của nó không thể lớn hơn bài gốc. Do đó heuristic tự động admissible. Hơn nữa, nó còn consistent, vì chi phí tối ưu của bất kỳ bài tìm kiếm nào đều thỏa bất đẳng thức tam giác.</p>
+<p><strong>Ý tưởng:</strong> lấy bài toán gốc, <em>bỏ bớt ràng buộc</em> để được một bài toán dễ hơn (<span class="en">relaxed problem</span>). Rồi lấy chi phí tối ưu của bài dễ làm heuristic cho bài gốc. Vì bài dễ cho phép nhiều lựa chọn hơn, chi phí tối ưu của nó không thể lớn hơn bài gốc. Do đó heuristic tự động admissible. Hơn nữa, nó còn consistent: chi phí tối ưu của bài dễ tự thỏa bất đẳng thức tam giác trên chính bài dễ, và mỗi bước của bài gốc vẫn đi được trong bài dễ với chi phí không lớn hơn, nên bất đẳng thức vẫn đúng khi tính bằng chi phí của bài gốc.</p>
 
 <div class="tbl-wrap"><table class="tbl">
 <tr><th>Bài toán gốc</th><th>Bỏ ràng buộc nào</th><th>Heuristic thu được</th></tr>

@@ -27,7 +27,7 @@
 
 <p>Môn học này (theo Stanford CS221) nhìn AI qua một câu hỏi: <em>làm sao biến một bài toán thực tế thành thứ máy tính giải được?</em> Cách làm chung gồm ba bước. Ta <strong>mô hình hóa</strong> (<span class="en">modeling</span>) thế giới thành một mô hình toán học, <strong>suy luận</strong> (<span class="en">inference</span>) trên mô hình để trả lời câu hỏi, và <strong>học</strong> (<span class="en">learning</span>) các thông số của mô hình từ dữ liệu thay vì tự điền tay.</p>
 
-<p>Các mô hình trong môn được xếp từ đơn giản đến phức tạp. Hình dưới đây là “bản đồ” của cả môn; bốn chương ta học tương ứng với hai bậc đầu.</p>
+<p>Các mô hình trong môn được xếp từ đơn giản đến phức tạp. Hình dưới đây là “bản đồ” của cả môn: sáu chương hiện có trải trên ba bậc đầu, còn bậc logic sẽ học sau.</p>
 
 <figure class="fig">
 <svg viewBox="0 0 720 200" role="img" aria-label="Thang các loại mô hình trong AI">
@@ -40,14 +40,14 @@
   <rect x="200" y="40" width="190" height="110" rx="12" class="nd-ok"/>
   <text x="295" y="70" text-anchor="middle" class="t-b">Mô hình trạng thái</text><text x="295" y="88" text-anchor="middle" class="t-small t-muted">state-based</text>
   <text x="295" y="114" text-anchor="middle" class="t-small">Search · MDP · Games</text><text x="295" y="132" text-anchor="middle" class="t-small t-ok t-b">Chương 2 · 3 · 4</text>
-  <rect x="410" y="40" width="140" height="110" rx="12" class="nd-soft"/>
+  <rect x="410" y="40" width="140" height="110" rx="12" class="nd-ch"/>
   <text x="480" y="70" text-anchor="middle" class="t-b">Mô hình biến</text><text x="480" y="88" text-anchor="middle" class="t-small t-muted">variable-based</text>
-  <text x="480" y="114" text-anchor="middle" class="t-small t-muted">CSP · Bayes net</text>
+  <text x="480" y="114" text-anchor="middle" class="t-small">CSP · Bayes net</text><text x="480" y="132" text-anchor="middle" class="t-small t-ch t-b">Chương 5 · 6</text>
   <rect x="570" y="40" width="120" height="110" rx="12" class="nd-soft"/>
   <text x="630" y="70" text-anchor="middle" class="t-b">Logic</text><text x="630" y="88" text-anchor="middle" class="t-small t-muted">logic</text>
   <text x="630" y="114" text-anchor="middle" class="t-small t-muted">suy diễn</text>
 </svg>
-<figcaption><b>Thang mô hình của CS221.</b> Mô hình phản xạ nhận đầu vào và trả lời ngay sau một số phép tính cố định, không “suy tính trước”. Mô hình trạng thái thì tính trước nhiều bước: tìm đường, ra quyết định khi có rủi ro, chơi với đối thủ. Học máy xuất hiện ở mọi bậc, vì bậc nào cũng có thông số cần học từ dữ liệu. Vì thế ta học nó đầu tiên.</figcaption>
+<figcaption><b>Thang mô hình của CS221.</b> Mô hình phản xạ nhận đầu vào và trả lời ngay sau một số phép tính cố định, không “suy tính trước”. Mô hình trạng thái thì tính trước nhiều bước: tìm đường, ra quyết định khi có rủi ro, chơi với đối thủ. Mô hình biến mô tả lời giải bằng các ẩn số và những ràng buộc giữa chúng, như tô màu bản đồ hay suy luận khi thông tin chưa chắc chắn. Bậc logic (ô xám) chưa có trong các bài hiện tại. Học máy xuất hiện ở mọi bậc, vì bậc nào cũng có thông số cần học từ dữ liệu. Vì thế ta học nó đầu tiên.</figcaption>
 </figure>
 
 <h2 id="bai-toan-du-doan"><span class="sec">2</span>Bài toán dự đoán</h2>
@@ -386,7 +386,7 @@ lặp T lần:
 </div>
 
 <div class="box link"><div class="box-h">Bài tiếp theo giải quyết gì?</div>
-<p>Mô hình tuyến tính chỉ vẽ được đường thẳng. Nếu dữ liệu cong, ví dụ giá nhà tăng rồi giảm theo khoảng cách, hoặc hai lớp nằm trong ngoài một vòng tròn, đường thẳng sẽ bất lực. Bài 1.2 giữ nguyên toàn bộ khung loss + gradient ở trên và chỉ nâng cấp câu hỏi ①. Ta sẽ làm \(\phi(x)\) giàu hơn (đặc trưng phi tuyến), rồi để máy tự học luôn đặc trưng (mạng nơ-ron).</p>
+<p>Mô hình tuyến tính chỉ vẽ được đường thẳng. Nếu dữ liệu cong, ví dụ giá thuê tăng rồi giảm theo khoảng cách tới trung tâm, hoặc hai lớp nằm trong ngoài một vòng tròn, đường thẳng sẽ bất lực. Bài 1.2 giữ nguyên toàn bộ khung loss + gradient ở trên và chỉ nâng cấp câu hỏi ①. Ta sẽ làm \(\phi(x)\) giàu hơn (đặc trưng phi tuyến), rồi để máy tự học luôn đặc trưng (mạng nơ-ron).</p>
 </div>
 
 <details class="quiz"><summary>Tự kiểm tra: vì sao không dùng luôn |phần dư| thay cho bình phương?</summary><div class="ans"><p>Hoàn toàn dùng được. Đó là <em>absolute deviation loss</em> \(|w\cdot\phi(x)-y|\). Nó ít bị ảnh hưởng bởi các điểm ngoại lai (outlier), vì sai 10 chỉ bị phạt 10 chứ không phải 100. Squared loss phổ biến vì trơn ở mọi nơi (kể cả tại 0) và có gradient gọn \(2(\text{phần dư})\phi(x)\). Hai loss này dẫn đến các đường “tốt nhất” khác nhau: squared loss hướng tới trung bình, absolute loss hướng tới trung vị.</p></div></details>

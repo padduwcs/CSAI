@@ -146,7 +146,7 @@ def ising():
         b+=t(x0+92,22,f'β = {beta}','t-b')
         for r in range(6):
             for c in range(8): b+=f'<rect x="{x0+c*23}" y="{42+r*23}" width="21" height="21" rx="2" style="fill:{"var(--accent)" if grid[r][c]==1 else "var(--surface-2)"};stroke:var(--line)"/>'
-    return fig(b,'<b>Ba mẫu của mô hình Ising trên cùng một lưới.</b> Hình được sinh bằng Gibbs với seed cố định; màu xanh là +1, màu nhạt là −1. β lớn khuyến khích những vùng cùng spin. Đây là các mẫu minh họa, không phải chứng minh về chuyển pha trên hệ vô hạn.',195,'Mẫu Ising ở ba mức độ liên kết')
+    return fig(b,'<b>Ba mẫu của mô hình Ising trên cùng một lưới.</b> Mỗi ảnh là một mẫu lấy bằng Gibbs sampling (mục 4); ô xanh là +1, ô nhạt là −1. β càng lớn, các vùng cùng spin càng rộng.',195,'Mẫu Ising ở ba mức độ liên kết')
 
 
 def pixel():
@@ -170,7 +170,7 @@ def categorical():
         b+=line(x,107,x,115)+t(x,137,f'{(x-60)/600:g}','t-small t-muted')
         x+=width
     b+=line(x,107,x,115)+t(x,137,1,'t-small t-muted')+t(360,28,'Trọng số 1, 2, 2 → chia đoạn [0, 1) theo tỉ lệ','t-b')
-    return fig(b,'<b>Lấy mẫu bằng một số ngẫu nhiên đều u trong [0, 1).</b> u rơi vào khoảng nào thì chọn giá trị của khoảng đó. Ví dụ minh họa thao tác bốc mẫu này dùng trọng số 1, 2, 2 của slide; các trọng số trong chuỗi theo dõi được tính riêng từ factor của chuỗi.',155,'Lấy mẫu từ trọng số một hai hai')
+    return fig(b,'<b>Lấy mẫu bằng một số ngẫu nhiên đều u trong [0, 1).</b> Trọng số 1, 2, 2 chia đoạn thành ba khoảng dài 0.2, 0.4, 0.4; u rơi vào khoảng nào thì chọn giá trị của khoảng đó.',155,'Lấy mẫu từ trọng số một hai hai')
 
 
 AUS={'WA':(65,100),'NT':(205,50),'SA':(260,160),'Q':(425,65),'NSW':(485,175),'V':(405,260),'T':(610,265)}
@@ -194,7 +194,7 @@ def australia(conditioned=False,blanket=False):
         if conditioned and n in ['SA','Q']:
             b+=node(x,y,n,'nd-soft')+t(x,y+39,'đã cố định','t-small t-muted')
         else: b+=node(x,y,n,cl)
-    cap=('<b>Cố định SA = G và Q = R.</b> Các cạnh chạm hai biến này trở thành factor một ngôi (ô vuông xanh), chứ không biến mất. Phần còn lại tách thành {WA, NT}, {NSW, V} và {T}.' if conditioned else '<b>Markov blanket của V là {SA, NSW}.</b> Mọi đường từ V ra ngoài đều đi qua hai biến tô xanh. Tasmania đứng riêng nên độc lập với toàn bộ đất liền.')
+    cap=('<b>Cố định SA = G và Q = R.</b> Các cạnh chạm hai biến này trở thành factor một ngôi (ô vuông xanh), chứ không biến mất. Phần còn lại tách thành {WA, NT}, {NSW, V} và {T}.' if conditioned else '<b>Tasmania đứng riêng nên độc lập với toàn bộ đất liền.</b> Hai biến tô xanh SA, NSW bao quanh V: mọi đường từ V ra ngoài đều đi qua chúng. Phần Markov blanket bên dưới sẽ dùng lại hình này.')
     return fig(b,cap,310,'Đồ thị Úc sau conditioning' if conditioned else 'Markov blanket và thành phần độc lập')
 
 
@@ -226,7 +226,7 @@ def star():
     b+=t(360,251,' · '.join(f'X₁ = {c} → {v}' for c,v in zip(['R','G','B'],vals)),'t-small')
     # Undirected factor graph: redraw the edges without arrows.
     b=b.replace(arrow(360,73,180,147),line(360,73,180,147)).replace(arrow(360,73,540,147),line(360,73,540,147))
-    return fig(b,'<b>Thử giá trị của biến ngăn cách thay vì thử mọi tổ hợp.</b> Bảng factor dùng trong mô phỏng cho ba trọng số tốt nhất là 3, 6, 1; chọn tâm màu G cho trọng số 6. Với nhiều lá, sau khi cố định tâm, mỗi lá vẫn giải độc lập.',275,'Tách bài toán bằng cách cố định tâm')
+    return fig(b,'<b>Thử giá trị của biến ngăn cách thay vì thử mọi tổ hợp.</b> Với bảng factor của mô phỏng bên dưới, ba màu của tâm cho trọng số tốt nhất lần lượt là 3, 6, 1, nên chọn tâm màu G. Với nhiều lá, sau khi cố định tâm, mỗi lá vẫn giải độc lập.',275,'Tách bài toán bằng cách cố định tâm')
 
 
 def values():
@@ -342,7 +342,7 @@ def mn_bn():
     b+=line(97,90,243,90)+rect(153,74,32,32,'t')+line(265,112,265,173)+rect(249,128,32,32,'o')
     b+=arrow(467,90,613,90)+arrow(635,114,635,170)
     b+=t(175,245,'factor: hợp nhau đến đâu?','t-small t-muted')+t(545,245,'phân phối: sinh ra thế nào?','t-small t-muted')
-    return fig(b,'<b>Cùng một hiện tượng, hai cách thiết kế.</b> Bên trái là các factor trên vị trí và quan sát. Bên phải kể vị trí sau được sinh từ vị trí trước, rồi sinh số đo. Các bảng xác suất cục bộ phải được chỉ rõ; hình vẽ không tự quyết định các con số.',265,'Mạng Markov và mạng Bayes cho theo dõi vật thể')
+    return fig(b,'<b>Cùng một hiện tượng, hai cách thiết kế.</b> Bên trái là các factor trên vị trí và quan sát. Bên phải kể vị trí sau được sinh từ vị trí trước, rồi sinh số đo. Hình chỉ cho biết cái gì sinh ra cái gì; các con số nằm trong bảng xác suất của từng nút.',265,'Mạng Markov và mạng Bayes cho theo dõi vật thể')
 
 
 def applications():

@@ -16,7 +16,7 @@ let browser;
   const page=await context.newPage(),errors=[],reports=[];
   await page.route('**/favicon.ico',route=>route.fulfill({status:204}));
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('favicon.ico'))errors.push(m.text());});
+  page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('favicon.ico')&&!(m.location().url||'').endsWith('favicon.ico'))errors.push(m.text());});
   page.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('favicon.ico'))errors.push(r.status()+' '+r.url());});
   await context.addInitScript(()=>{window.print=()=>{window.__printCalled=true;};});
   async function load(file,selector='article.content'){
