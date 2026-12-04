@@ -35,7 +35,7 @@ let browser;
     reports.push({file,math:await page.locator('.katex').count(),sims:await sims.count()});
   }
   assert.equal(await page.locator('.katex-error').count(),0);
-  for(const [file,prefix] of [['mn-1-markov-gibbs.html','mn'],['bn-1-mo-hinh-lap-trinh.html','bn'],['bn-2-suy-luan-hmm.html','bn2'],['bn-3-hoc-tham-so-em.html','bn3']]){
+  for(const [file,prefix] of [['mn-1-markov-gibbs.html','mn'],['bn-1-mo-hinh-lap-trinh.html','bn'],['bn-2-suy-luan-hmm.html','bn2'],['bn-3-hoc-tham-so-em.html','bn3'],['logic-1-menh-de.html','lg1'],['logic-2-phan-giai-bac-nhat.html','lg2']]){
     await load(file);
     const collisions=await page.locator('figure.fig svg').evaluateAll(svgs=>svgs.flatMap((svg,i)=>{
       const vb=svg.viewBox.baseVal;
@@ -61,7 +61,11 @@ let browser;
   assert.equal(await page.locator('.toc a').count(),26);assert.equal(await page.locator('.sim').count(),8);
   const dup=await page.locator('[id]').evaluateAll(es=>{const ids=es.map(e=>e.id);return ids.filter((x,i)=>ids.indexOf(x)!==i);});assert.deepEqual(dup,[]);
   await page.screenshot({path:path.join(out,'chapter6.png'),fullPage:true});
-  await load('chuong.html?c=all','#chapter .ch-lesson');assert.equal(await page.locator('.ch-lesson').count(),15);
+  await load('chuong.html?c=7','#chapter .ch-lesson');assert.equal(await page.locator('.ch-lesson').count(),2);
+  assert.equal(await page.locator('.toc a').count(),16);assert.equal(await page.locator('.sim').count(),5);
+  assert.equal(await page.locator('.sim-note').filter({hasText:'Không tải được'}).count(),0);
+  await page.screenshot({path:path.join(out,'chapter7.png'),fullPage:true});
+  await load('chuong.html?c=all','#chapter .ch-lesson');assert.equal(await page.locator('.ch-lesson').count(),17);
   await load('chuong.html?c=6&in=1','.pagedjs_page');
   await page.waitForFunction(()=>window.__printCalled===true,{timeout:60000});
   const print=await page.evaluate(()=>({pages:document.querySelectorAll('.pagedjs_page').length,toc:[...document.querySelectorAll('.print-toc a')].map(a=>({title:a.textContent,page:getComputedStyle(a,'after').content})),gibbs:document.querySelector('.sim[data-sim="gibbs"]')?.dataset.state}));
@@ -71,7 +75,7 @@ let browser;
   assert.ok(print.toc.every(a=>/^"?\d+"?$/.test(a.page)||a.page.includes('counter(')),'Mục lục phải có bộ đếm số trang');
   await page.pdf({path:path.join(out,'chapter6.pdf'),printBackground:true,preferCSSPageSize:true});
   await page.locator('.pagedjs_page').first().screenshot({path:path.join(out,'print-toc.png')});
-  for(const c of ['5','all']){
+  for(const c of ['5','7','all']){
     await load('chuong.html?c='+c+'&in=1','.pagedjs_page');
     await page.waitForFunction(()=>window.__printCalled===true,{timeout:60000});
     const pages=await page.locator('.pagedjs_page').count();

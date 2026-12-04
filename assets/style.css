@@ -240,6 +240,20 @@ details.quiz .ans{padding:6px 0 0 26px;font-size:.96rem}
 .sim-side th{color:var(--muted);font-weight:500}
 .sim-side tr.top td{color:var(--accent);font-weight:600}
 .sim-side tr.new td{background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.sim-input{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);font-size:.8rem}
+.sim-input label{display:inline-flex;gap:8px;align-items:center;color:var(--muted)}
+.sim-input input{font-family:var(--mono);font-size:.82rem;width:16rem;max-width:58vw;padding:4px 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--bg);color:var(--ink)}
+.sim-input button{border:1px solid var(--line-2);background:transparent;color:var(--ink-2);border-radius:6px;padding:4px 12px;font-size:.8rem}
+.sim-input button:hover{color:var(--ink);border-color:var(--ink-2)}
+.sim-input-msg{color:var(--muted)}
+.uni{font-family:var(--mono);font-size:.92rem;line-height:1.7}
+.uni-row{display:grid;grid-template-columns:3.6rem 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.uni-row:last-child{border-bottom:0}
+.uni-k{color:var(--muted);font-family:var(--sans);font-size:.78rem;padding-top:2px}
+.uni-e{overflow-wrap:anywhere}
+.uni mark{background:color-mix(in srgb,var(--accent) 20%,transparent);color:inherit;border-radius:3px;padding:0 2px;outline:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.uni-var{color:var(--violet);font-style:italic}
+.uni-op{color:var(--muted)}
 .sim-note{padding:12px 16px;border-top:1px solid var(--line);font-size:.86rem;line-height:1.6;min-height:56px;color:var(--ink-2);background:color-mix(in srgb,var(--surface-2) 50%,transparent)}
 .sim-note b{color:var(--ink)}
 .sim-step{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.78rem;min-width:66px;text-align:center}
