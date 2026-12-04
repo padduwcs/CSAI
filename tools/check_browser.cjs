@@ -35,7 +35,7 @@ let browser;
     reports.push({file,math:await page.locator('.katex').count(),sims:await sims.count()});
   }
   assert.equal(await page.locator('.katex-error').count(),0);
-  for(const [file,prefix] of [['mn-1-markov-gibbs.html','mn'],['bn-1-mo-hinh-lap-trinh.html','bn']]){
+  for(const [file,prefix] of [['mn-1-markov-gibbs.html','mn'],['bn-1-mo-hinh-lap-trinh.html','bn'],['bn-2-suy-luan-hmm.html','bn2'],['bn-3-hoc-tham-so-em.html','bn3']]){
     await load(file);
     const collisions=await page.locator('figure.fig svg').evaluateAll(svgs=>svgs.flatMap((svg,i)=>{
       const vb=svg.viewBox.baseVal;
@@ -57,11 +57,11 @@ let browser;
     reports.push({file,mobileOverflow:await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)});
     await page.setViewportSize({width:1400,height:1000});
   }
-  await load('chuong.html?c=6','#chapter .ch-lesson');assert.equal(await page.locator('.ch-lesson').count(),2);
-  assert.equal(await page.locator('.toc a').count(),13);assert.equal(await page.locator('.sim').count(),5);
+  await load('chuong.html?c=6','#chapter .ch-lesson');assert.equal(await page.locator('.ch-lesson').count(),4);
+  assert.equal(await page.locator('.toc a').count(),26);assert.equal(await page.locator('.sim').count(),8);
   const dup=await page.locator('[id]').evaluateAll(es=>{const ids=es.map(e=>e.id);return ids.filter((x,i)=>ids.indexOf(x)!==i);});assert.deepEqual(dup,[]);
   await page.screenshot({path:path.join(out,'chapter6.png'),fullPage:true});
-  await load('chuong.html?c=all','#chapter .ch-lesson');assert.equal(await page.locator('.ch-lesson').count(),13);
+  await load('chuong.html?c=all','#chapter .ch-lesson');assert.equal(await page.locator('.ch-lesson').count(),15);
   await load('chuong.html?c=6&in=1','.pagedjs_page');
   await page.waitForFunction(()=>window.__printCalled===true,{timeout:60000});
   const print=await page.evaluate(()=>({pages:document.querySelectorAll('.pagedjs_page').length,toc:[...document.querySelectorAll('.print-toc a')].map(a=>({title:a.textContent,page:getComputedStyle(a,'after').content})),gibbs:document.querySelector('.sim[data-sim="gibbs"]')?.dataset.state}));

@@ -19,7 +19,7 @@
       {id:'csp-2',file:'csp-2-backtracking-local.html',num:'5.2',title:'Backtracking, arc consistency, beam search, local search'}]},
     {name:'Chương 6 · Mạng xác suất',lessons:[
       {id:'mn-1',file:'mn-1-markov-gibbs.html',num:'6.1',title:'Mạng Markov, Gibbs sampling và độc lập có điều kiện'},
-      {id:'bn-1',file:'bn-1-mo-hinh-lap-trinh.html',num:'6.2',title:'Mạng Bayes và lập trình xác suất'}]}
+      {id:'bn-1',file:'bn-1-mo-hinh-lap-trinh.html',num:'6.2',title:'Mạng Bayes và lập trình xác suất'},{id:'bn-2',file:'bn-2-suy-luan-hmm.html',num:'6.3',title:'Suy luận trong mạng Bayes: forward-backward và particle filtering'},{id:'bn-3',file:'bn-3-hoc-tham-so-em.html',num:'6.4',title:'Học tham số mạng Bayes: đếm, làm mượt và EM'}]}
   ];
   const ALL=CHAPTERS.flatMap(c=>c.lessons);
   window.CSAI_CHAPTERS=CHAPTERS;

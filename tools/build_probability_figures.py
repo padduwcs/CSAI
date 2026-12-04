@@ -1,4 +1,4 @@
-"""Tái tạo hình/bảng của bài 6.1–6.2: python tools/build_probability_figures.py.
+"""Tái tạo hình/bảng của bài 6.1–6.4: python tools/build_probability_figures.py.
 
 Chỉ thay vùng generated/number; phần lời giảng được viết trực tiếp trong HTML.
 Số liệu chính xác dùng Fraction. Các hình ngẫu nhiên dùng seed 2212025.
@@ -354,6 +354,365 @@ def applications():
     return fig(b,'<b>Bốn ứng dụng cùng đi theo một hướng sinh.</b> Mô hình đi từ cấu trúc có ý nghĩa sang dữ liệu quan sát; suy luận thường đi ngược từ dữ liệu về cấu trúc. Mỗi ứng dụng cần những giả định và các phân phối phù hợp với lĩnh vực.',280,'Các ứng dụng mô hình sinh')
 
 
+# ---------------- Bài 6.3: suy luận trong mạng Bayes ----------------
+
+def track_matrix(size, kernel):
+    """kernel[d]: xác suất lệch d ô về mỗi phía; phần rơi ra ngoài dồn vào đứng yên (như probability.js)."""
+    rows=[]
+    for a in range(size):
+        row=[F(0)]*size
+        for d in range(-(len(kernel)-1),len(kernel)):
+            b,p=a+d,kernel[abs(d)]
+            if 0<=b<size: row[b]+=p
+            else: row[a]+=p
+        rows.append(row)
+    return rows
+
+
+HALF_QUARTER=[F(1,2),F(1,4)]
+TM=track_matrix(3,HALF_QUARTER)
+PRIOR=[F(1,3)]*3
+
+
+def forward_backward(obs, prior=PRIOR, T=TM, E=TM):
+    n,dom=len(obs),range(len(prior))
+    w=lambda i,a,b:(prior[b] if i==0 else T[a][b])*E[b][obs[i]]
+    Fw=[[w(0,None,b) for b in dom]]
+    for i in range(1,n): Fw.append([sum(Fw[i-1][a]*w(i,a,b) for a in dom) for b in dom])
+    Bw=[None]*n; Bw[-1]=[F(1)]*len(prior)
+    for i in range(n-2,-1,-1): Bw[i]=[sum(Bw[i+1][b]*w(i+1,a,b) for b in dom) for a in dom]
+    Sw=[[f*b for f,b in zip(Fw[i],Bw[i])] for i in range(n)]
+    z=sum(Fw[-1])
+    filt=[[v/sum(r) for v in r] for r in Fw]
+    smooth=[[v/z for v in r] for r in Sw]
+    return dict(F=Fw,B=Bw,S=Sw,z=z,filt=filt,smooth=smooth,w=w)
+
+
+FB=forward_backward(OBS)
+
+
+def med_factor_graph():
+    pos={'C':(110,95),'A':(330,95),'H':(150,225),'I':(370,225)}
+    b=t(230,22,'Mạng Bayes','t-b')+t(560,22,'Factor graph tương ứng','t-b')
+    for a,c in [('C','H'),('A','H'),('A','I')]:
+        x1,y1=pos[a];x2,y2=pos[c];d=math.hypot(x2-x1,y2-y1)
+        b+=arrow(x1+(x2-x1)*24/d,y1+(y2-y1)*24/d,x2-(x2-x1)*25/d,y2-(y2-y1)*25/d)
+    for k,(x,y) in pos.items(): b+=node(x,y,k)
+    ox=380
+    fp={'C':(ox+60,95),'A':(ox+250,95),'H':(ox+60,230),'I':(ox+250,230)}
+    fac=[('p(c)',(ox+60,47),['C']),('p(a)',(ox+250,47),['A']),('p(h | c, a)',(ox+155,165),['C','A','H']),('p(i | a)',(ox+305,165),['A','I'])]
+    for lab,(x,y),vs in fac:
+        for v in vs: b+=line(x,y,*fp[v])
+    for k,(x,y) in fp.items(): b+=node(x,y,k)
+    for lab,(x,y),vs in fac:
+        w=max(34,len(lab)*7.2+12)
+        b+=rect(x-w/2,y-13,w,26,lab,'nd-acc' if len(vs)==3 else 'nd')
+    return fig(b,'<b>Mỗi phân phối cục bộ là đúng một factor.</b> Factor p(h | c, a) nối cả ba biến H, C, A cùng lúc; không tách thành một factor cho mỗi mũi tên. Tích các factor bên phải bằng phân phối đồng thời bên trái, với Z = 1.',275,'Mạng Bayes chẩn đoán và factor graph tương ứng')
+
+
+def med_condition_table():
+    rows=[];tot=F(0)
+    for c,a in product(range(2),repeat=2):
+        tot+=MED[c,a,1,1]
+    for c,a in product(range(2),repeat=2):
+        pc=F(1,10) if c else F(9,10); pa=F(1,5) if a else F(4,5)
+        ph=F(9,10) if c or a else F(1,10); pi_=F(9,10) if a else F(1,10)
+        w=MED[c,a,1,1]
+        rows.append([c,a,f'{float(pc):g} · {float(pa):g} · {float(ph):g} · {float(pi_):g}',f'{float(w):.4f}',f'{float(w/tot):.4f}'])
+    rows.append(['','','<b>Tổng = Z</b>',f'<b>{float(tot):.4f}</b>','1'])
+    return table(['c','a','p(c) · p(a) · p(H=1 | c,a) · p(I=1 | a)','Trọng số','Chia cho Z'],rows)
+
+
+def prune():
+    pos={'C':(0,0),'A':(130,0),'H':(25,105),'I':(155,105)}
+    cases=[('Biết H = 1, I = 1',{'H','I'},set(),'Còn C, A: Z = P(H=1, I=1)'),
+           ('Biết H = 1, hỏi C',{'H'},{'I'},'I là lá chưa quan sát → bỏ'),
+           ('Biết I = 1, hỏi C',{'I'},{'H','A','I'},'Bỏ lá H; C tách rời → p(c)')]
+    b=''
+    for k,(title,ev,gone,note) in enumerate(cases):
+        ox,oy=55+k*240,70
+        b+=t(ox+77,24,title,'t-small t-b')
+        for a,c in [('C','H'),('A','H'),('A','I')]:
+            x1,y1=pos[a];x2,y2=pos[c];d=math.hypot(x2-x1,y2-y1)
+            faded=(a in gone or c in gone) and not (k==2 and a=='A' and c=='I')
+            seg=arrow(ox+x1+(x2-x1)*24/d,oy+y1+(y2-y1)*24/d,ox+x2-(x2-x1)*25/d,oy+y2-(y2-y1)*25/d)
+            if k==2 and (a,c)==('A','I'): seg=f'<g opacity=".35">{seg}</g>'
+            elif faded: seg=f'<g opacity=".18">{seg}</g>'
+            b+=seg
+        for v,(x,y) in pos.items():
+            cls='nd-ok' if v in ev else ('nd-acc' if v=='C' and k else 'nd')
+            n_=node(ox+x,oy+y,v,cls)
+            if v in gone and not (k==2 and v in ('A','I')): n_=f'<g opacity=".25">{n_}</g>'
+            elif k==2 and v in ('A','I'): n_=f'<g opacity=".45">{n_}</g>'
+            b+=n_
+        b+=t(ox+77,232,note,'t-small t-muted')
+    return fig(b,'<b>Ba lần thu gọn trước khi tính.</b> Nút xanh lá là bằng chứng, nút xanh dương là truy vấn, nút mờ được bỏ. Ở trường hợp cuối, sau khi bỏ lá H, C không còn nối với A, I; phần {A, I} chỉ còn đóng góp một hằng số.',250,'Bỏ lá chưa quan sát và thành phần rời')
+
+
+def hmm_tables():
+    def cell(x): return rf'\({tex(x)}\)' if x else '0'
+    rows=[[f'{a}',*[cell(TM[a][b]) for b in range(3)]] for a in range(3)]
+    return table(['Hiện tại → sau','0','1','2'],rows)
+
+
+def fs_bars():
+    b=''
+    for i in range(3):
+        x0=25+i*235
+        b+=t(x0+100,22,f'H{i+1}','t-b')
+        for v in range(3):
+            y=45+v*58
+            b+=t(x0+8,y+22,v,'t-small')
+            for k,(row,cls) in enumerate([(FB['filt'],'var(--chance)'),(FB['smooth'],'var(--accent)')]):
+                p=row[i][v]
+                b+=f'<rect x="{x0+24}" y="{y+k*20}" width="{float(p)*130:.3f}" height="16" rx="2" style="fill:{cls}"/>'+t(x0+200,y+k*20+13,fstr(p),'t-small t-b','end')
+    b+=f'<rect x="200" y="225" width="14" height="12" style="fill:var(--chance)"/>'+t(220,235,'lọc: chỉ dùng số đo tới thời điểm i','t-small','start')
+    b+=f'<rect x="200" y="245" width="14" height="12" style="fill:var(--accent)"/>'+t(220,255,'làm mượt: dùng cả ba số đo','t-small','start')
+    f1,s1=FB['filt'][0],FB['smooth'][0]
+    return fig(b,f'<b>Bằng chứng tương lai có thể lật ngược niềm tin.</b> Chỉ biết E₁ = 0 thì H₁ = 0 có xác suất {fstr(f1[0])}. Biết thêm hai số đo 2 phía sau, vật khó đi từ 0 tới gần 2 trong hai bước, nên H₁ = 1 vượt lên {fstr(s1[1])}. Ở H₃ hai cột trùng nhau vì không còn số đo nào phía sau.',270,'Lọc và làm mượt cho ba vị trí')
+
+
+def lattice():
+    X=[200,390,580];Y=[55,135,215];b=''
+    sx,ex=60,690
+    W=FB['w']
+    for b_ in range(3):
+        wt=W(0,None,b_); cls='ln-ink' if wt else 'ln-faint'
+        b+=line(sx+26,135,X[0]-40,Y[b_],cls,'' if wt else 'stroke-dasharray="4 4"')
+    for i in range(1,3):
+        for a in range(3):
+            for c in range(3):
+                wt=W(i,a,c)
+                b+=line(X[i-1]+40,Y[a],X[i]-40,Y[c],'ln-ink' if wt else 'ln-faint','' if wt else 'stroke-dasharray="4 4"')
+    for a in range(3): b+=line(X[2]+40,Y[a],ex-26,135,'ln-ink')
+    b+=rect(sx-26,120,52,30,'start','nd-soft')+rect(ex-26,120,52,30,'end','nd-soft')
+    for i in range(3):
+        b+=t(X[i],22,f'H{i+1} (đo E{i+1} = {OBS[i]})','t-small t-b')
+        for v in range(3): b+=rect(X[i]-40,Y[v]-15,80,30,f'H{i+1} = {v}','nd' if FB['S'][i][v] else 'nd-soft')
+    return fig(b,'<b>Lưới (lattice) của HMM ba bước.</b> Mỗi đường từ start tới end chọn một giá trị cho H₁, H₂, H₃, tức một phép gán. Cạnh nét đứt có trọng số 0: vật không nhảy hai ô trong một bước, và số đo không lệch quá một ô so với vị trí thật. Trọng số của một đường là tích trọng số các cạnh trên đường đó.',255,'Lưới forward-backward')
+
+
+def edge_weights():
+    rows=[]
+    for a in range(3):
+        rows.append([a,*[rf'\(\tfrac{{{TM[a][c].numerator}}}{{{TM[a][c].denominator}}}\cdot\tfrac{{{TM[c][2].numerator}}}{{{TM[c][2].denominator}}}=\dfrac{{{(TM[a][c]*TM[c][2]).numerator}}}{{{(TM[a][c]*TM[c][2]).denominator}}}\)' if TM[a][c]*TM[c][2] else '0' for c in range(3)]])
+    return table(['Từ Hᵢ₋₁ = a ↓ / tới Hᵢ = b →','b = 0','b = 1','b = 2'],rows)
+
+
+def fb_table():
+    rows=[]
+    for i in range(3):
+        for v in range(3):
+            def cell(x, over=None):
+                if not x: return '0'
+                if over: return rf'\(\dfrac{{{x*over}}}{{{over}}}\)'
+                x=F(x); return str(x.numerator) if x.denominator==1 else rf'\(\dfrac{{{x.numerator}}}{{{x.denominator}}}\)'
+            rows.append([f'H{i+1} = {v}',cell(FB['F'][i][v],3072 if i==2 else None),cell(FB['B'][i][v]),cell(FB['S'][i][v],3072),cell(FB['smooth'][i][v])])
+    return table(['Nút','Fᵢ(h)','Bᵢ(h)','Sᵢ(h) = F · B','P(Hᵢ = h | E)'],rows)
+
+
+def pf_step():
+    olds=[(0,1),(1,2)];new=[1,2]
+    w=[TM[h][2] for h in new];wn=[x/sum(w) for x in w]
+    cols=[('① Hạt cũ ≈ P(H₁, H₂ | E₁, E₂)',[f'H₁={a}, H₂={c}' for a,c in olds]),
+          ('② Đề xuất H₃ ~ p(h₃ | h₂)',[f'H₁={a}, H₂={c}, H₃={h}' for (a,c),h in zip(olds,new)]),
+          ('③ Cân theo p(E₃ = 2 | h₃)',[f'trọng số {fstr(x)} → {fstr(y)}' for x,y in zip(w,wn)]),
+          ('④ Lấy lại 2 hạt',['H₃ = 2 (hạt thứ hai)','H₃ = 2 (hạt thứ hai)'])]
+    b=''
+    for k,(title,items) in enumerate(cols):
+        x=8+k*180
+        b+=t(x+84,24,title,'t-small t-b')
+        for j,s in enumerate(items):
+            b+=rect(x,50+j*58,168,40,s,'nd-acc' if k==3 or (k==2 and j==1) else 'nd')
+        if k<3: b+=arrow(x+170,100,x+186,100)
+    return fig(b,f'<b>Một vòng particle filtering với hai hạt.</b> Hai hạt đề xuất H₃ theo phép chuyển (ở đây lần lấy mẫu cho 1 và 2). Số đo E₃ = 2 cho trọng số {fstr(w[0])} và {fstr(w[1])}; chuẩn hóa được {fstr(wn[0])} và {fstr(wn[1])}. Lấy lại hai lần theo tỉ lệ ấy; lần này cả hai lần đều trúng hạt thứ hai, nhưng kết quả khác vẫn có thể xảy ra.',180,'Đề xuất cân và lấy lại hạt')
+
+
+def beam_vs_sample():
+    n,K=20,6
+    wts=[math.exp(-((i-9.5)/7)**2) for i in range(n)]
+    tot=sum(wts);probs=[w/tot for w in wts]
+    top=sorted(range(n),key=lambda i:-wts[i])[:K]
+    rng=random.Random(SEED);samp=[]
+    for _ in range(K):
+        u=rng.random();c=0
+        for i,p in enumerate(probs):
+            c+=p
+            if u<c: samp.append(i);break
+    b=''
+    rowsY=[('Trọng số (đậm = lớn)',40,None),(f'Beam: {K} ô trọng số lớn nhất',110,top),(f'Lấy mẫu {K} hạt theo trọng số',180,samp)]
+    for lab,y,sel in rowsY:
+        b+=t(10,y-10,lab,'t-small t-b','start')
+        for i in range(n):
+            x=10+i*35
+            op=0.15+0.85*wts[i]
+            b+=f'<rect x="{x}" y="{y}" width="31" height="26" rx="3" style="fill:var(--accent);fill-opacity:{op:.3f}"/>' if sel is None else f'<rect x="{x}" y="{y}" width="31" height="26" rx="3" class="nd-soft"/>'
+            if sel is not None and i in sel:
+                b+=f'<circle cx="{x+15.5}" cy="{y+13}" r="7" class="f-ch"/>'+(t(x+15.5,y+44,f'×{sel.count(i)}','t-small t-b') if sel.count(i)>1 else '')
+    spread=max(samp)-min(samp)
+    return fig(b,f'<b>Phân phối gần đều thì beam dồn hạt vào giữa.</b> {K} ô có trọng số lớn nhất nằm sát nhau, bỏ trống hai bên dù hai bên vẫn còn xác suất đáng kể. {K} hạt lấy mẫu (seed cố định) trải trên khoảng rộng {spread} ô, phản ánh độ bất định tốt hơn.',245,'Beam search so với lấy mẫu')
+
+
+# ---------------- Bài 6.4: học tham số ----------------
+
+RATINGS=[1,3,4,4,4,4,4,5,5,5]
+GR=[('d',4),('d',4),('d',5),('c',1),('c',5)]
+GRR=[('d',4,5),('d',4,4),('d',5,3),('c',1,2),('c',5,4)]
+
+
+def count_norm(items, values, lam=0):
+    c={v:lam+sum(1 for x in items if x==v) for v in values}
+    tot=sum(c.values())
+    return c,{v:F(c[v])/tot for v in values}
+
+
+def rating_bars():
+    c,p=count_norm(RATINGS,range(1,6))
+    b=''
+    for k,r in enumerate(range(1,6)):
+        x=95+k*120
+        h=c[r]*30
+        b+=f'<rect x="{x}" y="{185-h}" width="70" height="{h}" rx="3" class="f-acc" style="fill-opacity:.8"/>'+t(x+35,205,f'r = {r}','t-small t-b')
+        b+=t(x+35,180-h,f'{c[r]} lần → {fstr(p[r])}','t-small')
+    b+=line(80,185,700,185,'ln-thin')
+    return fig(b,f'<b>Đếm rồi chuẩn hóa.</b> Mười điểm đánh giá: mỗi cột là số lần xuất hiện; chia cho tổng {len(RATINGS)} được ước lượng p(r). Điểm 2 không xuất hiện lần nào nên được ước lượng xác suất 0.',220,'Đếm điểm đánh giá')
+
+
+def gr_tables():
+    cg,pg=count_norm([g for g,_ in GR],['d','c'])
+    rows_g=[[g,cg[g],fstr(pg[g])] for g in ['d','c']]
+    rows_r=[]
+    for g in ['d','c']:
+        sub=[r for gg,r in GR if gg==g]
+        for r in sorted(set(sub)):
+            rows_r.append([g,r,sub.count(r),fstr(F(sub.count(r),len(sub)))])
+    return table(['g','count_G(g)','p_G(g)'],rows_g)+table(['g','r','count_R(g, r)','p_R(r | g)'],rows_r)
+
+
+def shared_tables():
+    rows=[]
+    for g in ['d','c']:
+        r1=[r for gg,r,_ in GRR if gg==g];r2=[r for gg,_,r in GRR if gg==g];both=r1+r2
+        for r in sorted(set(both)):
+            sep1=fstr(F(r1.count(r),len(r1))) if r in r1 else '0'
+            sep2=fstr(F(r2.count(r),len(r2))) if r in r2 else '0'
+            rows.append([g,r,sep1,sep2,f'{both.count(r)} → {fstr(F(both.count(r),len(both)))}'])
+    return table(['g','r','p_R₁(r | g) riêng','p_R₂(r | g) riêng','Dùng chung: đếm → p_R(r | g)'],rows)
+
+
+def sharing_fig():
+    b=node(360,45,'G')
+    for x,lab in [(200,'R₁'),(520,'R₂')]:
+        d=math.hypot(x-360,135-45)
+        b+=arrow(360+(x-360)*24/d,45+90*24/d,x-(x-360)*25/d,135-90*25/d)+node(x,135,lab)
+    b+=rect(300,200,120,34,'bảng p_R','nd-acc')
+    b+=line(330,200,215,155,'ln-acc','stroke-dasharray="5 4"')+line(390,200,505,155,'ln-acc','stroke-dasharray="5 4"')
+    b+=t(168,140,'Jim','t-small t-muted','end')+t(552,140,'Martha','t-small t-muted','start')
+    return fig(b,'<b>Một bảng có thể “cấp điện” cho nhiều biến.</b> Khi dùng chung tham số, R₁ và R₂ cùng đọc bảng p_R. Lúc học, mỗi lần xuất hiện của R₁ hay R₂ đều ghi thêm số đếm vào cùng một bảng.',250,'Dùng chung một bảng phân phối')
+
+
+def likelihood_curve():
+    W,H,x0,y0=640,170,60,200
+    f=lambda p:p**3*(1-p)**2
+    pts=[(x0+p/200*W,y0-f(p/200)/f(0.6)*H) for p in range(201)]
+    b=line(x0,y0,x0+W,y0,'ln-thin')+line(x0,y0,x0,y0-H-10,'ln-thin')
+    b+='<polyline points="'+' '.join(f'{x:.1f},{y:.1f}' for x,y in pts)+'" fill="none" class="ln-acc" style="stroke-width:2.5"/>'
+    xm=x0+0.6*W
+    b+=line(xm,y0,xm,y0-H,'ln-dash')+t(xm,y0-H-8,'p = 3/5 cho likelihood lớn nhất','t-small t-b')
+    for p in [0,0.2,0.4,0.6,0.8,1]: b+=t(x0+p*W,y0+18,f'{p:g}','t-small t-muted')
+    b+=t(x0+W/2,y0+40,'p = p_G(d)','t-small')
+    return fig(b,'<b>Likelihood của dữ liệu thể loại theo tham số p.</b> Ba phim d và hai phim c cho likelihood p³(1 − p)². Đường cong đạt đỉnh đúng tại tỉ lệ đếm được 3/5; đây là vì sao “đếm rồi chuẩn hóa” chính là ước lượng hợp lý cực đại.',250,'Đường likelihood của một tham số')
+
+
+def laplace_tables():
+    cg,pg=count_norm([g for g,_ in GR],['d','c'],1)
+    rows_g=[[g,f'1 + {cg[g]-1}',fstr(pg[g])] for g in ['d','c']]
+    rows_r=[]
+    for g in ['d','c']:
+        sub=[r for gg,r in GR if gg==g]
+        c,p=count_norm(sub,range(1,6),1)
+        rows_r.append([g,*[f'{fstr(p[r])}' for r in range(1,6)]])
+    return table(['g','count_G(g) với λ = 1','p_G(g)'],rows_g)+table(['g','p_R(1 | g)','p_R(2 | g)','p_R(3 | g)','p_R(4 | g)','p_R(5 | g)'],rows_r)
+
+
+def lambda_curve():
+    W,H,x0,y0,N=600,150,70,190,30
+    b=line(x0,y0,x0+W,y0,'ln-thin')+line(x0,y0,x0,y0-H-8,'ln-thin')
+    for lam,cls,dy in [(0,'ln-ink',0),(1,'ln-acc',0),(5,'ln-ch',0)]:
+        pts=[(x0+(n-1)/(N-1)*W,y0-(n+lam)/(n+2*lam)*H) for n in range(1,N+1)]
+        b+='<polyline points="'+' '.join(f'{x:.1f},{y:.1f}' for x,y in pts)+f'" fill="none" class="{cls}" style="stroke-width:2.2"/>'
+        lx=x0+4/(N-1)*W;ly=y0-(5+lam)/(5+2*lam)*H
+        b+=t(lx+6,ly-7 if lam==0 else ly+17,f'λ = {lam}','t-small t-b','start')
+    for p in [0,0.5,1]: b+=t(x0-8,y0-p*H+4,f'{p:g}','t-small t-muted','end')
+    for n in [1,10,20,30]: b+=t(x0+(n-1)/(N-1)*W,y0+18,n,'t-small t-muted')
+    b+=t(x0+W/2,y0+38,'số phim đã thấy (tất cả đều là d)','t-small')
+    lam5=F(1+5,1+10)
+    return fig(b,f'<b>Dữ liệu càng nhiều, λ càng ít ảnh hưởng.</b> Nếu n phim đều là d, ước lượng là (n + λ)/(n + 2λ). Không làm mượt thì ngay từ phim đầu tiên đã khẳng định p(d) = 1. Với λ = 5, một phim chỉ cho {fstr(lam5)}; khi n lớn, cả ba đường cùng tiến về 1.',245,'Ảnh hưởng của lambda theo lượng dữ liệu')
+
+
+EM_DATA=[(2,2),(1,2)]
+EM_INIT={'pG':{'c':F(1,2),'d':F(1,2)},'pR':{'c':{1:F(2,5),2:F(3,5)},'d':{1:F(3,5),2:F(2,5)}}}
+
+
+def em_one_step():
+    th=EM_INIT;rows=[];q={}
+    for ex in EM_DATA:
+        joint={g:th['pG'][g]*th['pR'][g][ex[0]]*th['pR'][g][ex[1]] for g in 'cd'}
+        tot=sum(joint.values())
+        for g in 'cd':
+            q[ex,g]=joint[g]/tot
+            rows.append([str(ex),g,f'{float(th["pG"][g]):g} · {float(th["pR"][g][ex[0]]):g} · {float(th["pR"][g][ex[1]]):g} = {float(joint[g]):.2f}',f'{float(q[ex,g]):.2f}'])
+    cg={g:sum(q[ex,g] for ex in EM_DATA) for g in 'cd'};tg=sum(cg.values())
+    cr={(g,r):sum(q[ex,g]*ex.count(r) for ex in EM_DATA) for g in 'cd' for r in (1,2)}
+    mrows=[[g,'(p_G)',' + '.join(f'{float(q[ex,g]):.2f}' for ex in EM_DATA)+f' = {float(cg[g]):.2f}',f'{float(cg[g]/tg):.2f}'] for g in 'cd']
+    for g in 'cd':
+        tr=cr[g,1]+cr[g,2]
+        for r in (1,2):
+            parts=[f'{float(q[ex,g]):.2f}' for ex in EM_DATA for k in range(ex.count(r))]
+            mrows.append([g,r,' + '.join(parts)+(f' = {float(cr[g,r]):.2f}' if len(parts)>1 else ''),f'{float(cr[g,r]/tr):.2f}'])
+    EM_ONE.update(q=q,pG={g:cg[g]/tg for g in 'cd'},pR={(g,r):cr[g,r]/(cr[g,1]+cr[g,2]) for g in 'cd' for r in (1,2)})
+    return table(['(r₁, r₂)','g','p_G(g) · p_R(r₁ | g) · p_R(r₂ | g)','q(g)'],rows),table(['g','r','Số đếm (có trọng số)','Tham số mới'],mrows)
+
+
+EM_ONE={}
+EM_E,EM_M=em_one_step()
+
+
+def cipher_hmm():
+    plain='hello';key={'h':'x','e':'q','l':'m','o':'b'}
+    b=''
+    for i,ch in enumerate(plain):
+        x=110+i*125
+        b+=node(x,60,'?','nd')+t(x,32,f'H{i+1}','t-small t-muted')+node(x,175,key[ch].upper(),'nd-ok')+t(x,218,f'E{i+1}','t-small t-muted')
+        b+=arrow(x,84,x,151)
+        if i: b+=arrow(x-101,60,x-24,60)
+    b+=t(360,250,'p_trans học sẵn từ văn bản tiếng Anh · p_emit (bảng thay thế) học bằng EM','t-small t-b')
+    return fig(b,'<b>Giải mã thay thế như một HMM.</b> Chữ gốc H là ẩn, chữ mã E là quan sát. Phép chuyển giữa các chữ gốc mô tả tiếng Anh trông thế nào; phép phát (emission) là bảng thay thế cần tìm. Ở đây năm chữ mã X Q M M B ứng với chữ gốc chưa biết.',265,'HMM cho giải mã thay thế')
+
+
+EM_MOVIES=[(4,5),(4,4),(5,3),(1,2),(5,4)]
+EM_INITS={'lech':([0.5,0.5],[[0.3,0.25,0.2,0.15,0.1],[0.1,0.15,0.2,0.25,0.3]]),'doi':([0.5,0.5],[[0.2]*5,[0.2]*5])}
+
+
+def em_run(init, iters=10, data=EM_MOVIES):
+    pG,pR=[list(init[0]),[list(r) for r in init[1]]]
+    lls=[]
+    for _ in range(iters+1):
+        rows=[]
+        for ex in data:
+            joint=[pG[g]*math.prod(pR[g][r-1] for r in ex) for g in range(2)]
+            rows.append((ex,[j/sum(joint) for j in joint],sum(joint)))
+        lls.append(sum(math.log(l) for _,_,l in rows))
+        cg=[sum(q[g] for _,q,_ in rows) for g in range(2)]
+        cr=[[sum(q[g]*ex.count(r) for ex,q,_ in rows) for r in range(1,6)] for g in range(2)]
+        pG=[c/sum(cg) for c in cg]; pR=[[c/sum(row) for c in row] for row in cr]
+    return lls,pG,pR,rows
+
+
+EM_LECH=em_run(EM_INITS['lech'])
+EM_DOI=em_run(EM_INITS['doi'])
+
+
 FIGURES={
     'track-graph':track_graph(), 'tracking-table':tracking_table(), 'marginal-bars':marginal_bars(),
     'ising':ising(), 'pixel':pixel(), 'categorical':categorical(), 'aus-blanket':australia(blanket=True),
@@ -366,6 +725,14 @@ FIGURES={
     'mn-bn':mn_bn(), 'bn-applications':applications(),
 }
 for kind in ['language','hmm','factorial','naive','lda','diseases','block']: FIGURES[kind]=model_fig(kind)
+FIGURES.update({
+    'med-fg':med_factor_graph(), 'med-cond-table':med_condition_table(), 'prune':prune(), 'hmm-tables':hmm_tables(),
+    'fs-bars':fs_bars(), 'lattice':lattice(), 'edge-weights':edge_weights(), 'fb-table':fb_table(), 'pf-step':pf_step(),
+    'beam-vs-sample':beam_vs_sample(),
+    'rating-bars':rating_bars(), 'gr-tables':gr_tables(), 'sharing':sharing_fig(), 'shared-tables':shared_tables(),
+    'likelihood-curve':likelihood_curve(), 'laplace-tables':laplace_tables(), 'lambda-curve':lambda_curve(),
+    'em-estep':EM_E, 'em-mstep':EM_M, 'cipher-hmm':cipher_hmm(),
+})
 
 NUMBERS={
     'z':rf'\(Z={Z}\)',
@@ -375,6 +742,19 @@ NUMBERS={
     'alarm':rf'\(\epsilon={tex(EPS)},\quad \frac{{1}}{{2-\epsilon}}={tex(PB)}\approx {pct(PB)}\)',
     'medical':rf'\(P(C=1\mid H=1)={tex(PC_H)}\approx {pct(PC_H)},\quad P(C=1\mid H=1,I=1)={tex(PC_HI)}\approx {pct(PC_HI)}\)',
 }
+MED_Z=sum(MED[c,a,1,1] for c in range(2) for a in range(2))
+F1,F2_=FB['F'][0],FB['F'][1]
+NUMBERS.update({
+    'med-z':rf'\(Z=P(H=1,I=1)={float(MED_Z):.4f}\)',
+    'med-post':rf'\(P(C=1\mid H=1,I=1)=\frac{{{float(MED[1,0,1,1]):.4f}+{float(MED[1,1,1,1]):.4f}}}{{{float(MED_Z):.4f}}}={tex(PC_HI)}\approx {pct(PC_HI)}\)',
+    'f1':rf'\(F_1=\big({tex(F1[0])},\ {tex(F1[1])},\ 0\big)\)',
+    'f2':rf'\[F_2(1)={tex(F1[0])}\cdot{tex(TM[0][1])}\cdot{tex(TM[1][2])}+{tex(F1[1])}\cdot{tex(TM[1][1])}\cdot{tex(TM[1][2])}+0\cdot{tex(TM[2][1])}\cdot{tex(TM[1][2])}={tex(F2_[1])}.\]',
+    'fb-z':rf'\(P(E_1=0,E_2=2,E_3=2)=\textstyle\sum_h F_3(h)={tex(FB["z"])}\)',
+    'h2':rf'\(P(H_2=2\mid E_1=0,E_2=2)={tex(FB["filt"][1][2])}\), còn \(P(H_2=2\mid E_1=0,E_2=2,E_3=2)={tex(FB["smooth"][1][2])}\)',
+    'em-new':rf'\(p_G(\text{{c}})={tex(EM_ONE["pG"]["c"])}\approx {float(EM_ONE["pG"]["c"]):.2f}\), \(p_R(2\mid\text{{c}})={tex(EM_ONE["pR"]["c",2])}\approx {float(EM_ONE["pR"]["c",2]):.2f}\)',
+    'em-ll':rf'\(\log P\) tăng từ \({EM_LECH[0][0]:.2f}\) lên \({EM_LECH[0][-1]:.2f}\)',
+    'em-sym':rf'\({EM_DOI[0][-1]:.2f}\)',
+})
 NUMBERS={key:value.replace('%',r'\%') for key,value in NUMBERS.items()}
 
 
@@ -382,8 +762,14 @@ def build():
     assert Z==26 and len(POS)==6 and MARG[0][1]==F(9,13) and MARG[1][1]==F(8,13)
     assert sum(ALARM.values())==sum(MED.values())==1
     assert PB==F(20,39) and PC_H==F(5,18) and PC_HI==F(13,98)
+    assert all(sum(row)==1 for row in TM) and FB['z']==F(55,3072)
+    assert all(sum(FB['S'][i])==FB['z'] for i in range(3)), 'Mọi cột của lưới phải cho cùng tổng'
+    assert FB['smooth'][0]==[F(3,11),F(8,11),0] and FB['filt'][1]==[0,F(5,8),F(3,8)]
+    assert EM_ONE['pG']['c']==F(31,52) and EM_ONE['pR']['c',2]==F(49,62)
+    assert all(b>=a-1e-12 for a,b in zip(EM_LECH[0],EM_LECH[0][1:])), 'EM không được làm giảm log-likelihood'
+    assert [round(q[0]) for _,q,_ in EM_LECH[3]]==[0,0,0,1,0], 'EM tách riêng phim (1, 2)'
     used=set()
-    for name in ['mn-1-markov-gibbs.html','bn-1-mo-hinh-lap-trinh.html']:
+    for name in ['mn-1-markov-gibbs.html','bn-1-mo-hinh-lap-trinh.html','bn-2-suy-luan-hmm.html','bn-3-hoc-tham-so-em.html']:
         p=ROOT/name
         s=p.read_text(encoding='utf-8')
         def replace(m):

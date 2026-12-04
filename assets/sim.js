@@ -743,7 +743,128 @@ function generativePathSim(root,cfg){
   st.set(build());
 }
 
-const REG={graph:graphSim,traverse:traverseSim,game:gameSim,vi:viSim,gd:gdSim,kmeans:kmeansSim,csp:cspSim,beam:beamSim,icm:icmSim,gibbs:gibbsSim,'image-gibbs':imageGibbsSim,conditioning:conditioningSim,alarm:alarmSim,'generative-path':generativePathSim};
+/* ---------- Bài 6.3: forward-backward trên lưới ---------- */
+function forwardBackwardSim(root,cfg){
+  const P=probabilityApi(),presets=cfg.presets||[cfg.obs];let obs=presets[0],m;
+  const ui=shell(root,{title:cfg.title,sub:cfg.sub,stack:true,legend:'<span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>Cột đang tính</span><span><i style="border-style:dashed"></i>Cạnh trọng số 0</span>'});
+  seg(ui.ctl,presets.map((o,k)=>[String(k),'Số đo '+o.join(', ')]),'0',v=>{obs=presets[+v];st.set(build());});
+  const st=stepper(ui.ctl,render);
+  function build(){
+    m=P.hmm({...cfg,obs});const n=m.n,steps=[{phase:'start'}];
+    for(let i=0;i<n;i++)steps.push({phase:'F',i});
+    for(let i=n-1;i>=0;i--)steps.push({phase:'B',i});
+    for(let i=0;i<n;i++)steps.push({phase:'S',i});
+    return steps;
+  }
+  const shown=(s,phase,i)=>{const order={F:1,B:2,S:3};if(s.phase==='start')return false;if(order[s.phase]>order[phase])return true;if(s.phase!==phase)return false;return phase==='B'?i>=s.i:i<=s.i;};
+  function render(s,index,steps){
+    const n=m.n,W=170+n*190,H=70+m.size*72,X=i=>145+i*190,Y=h=>58+h*72,svg=newSvg(ui.viz,W,H);
+    svg.setAttribute('aria-label','Lưới forward-backward và các giá trị đã tính');
+    const hotEdge=(i,a,b)=>(s.phase==='F'&&s.i===i)||(s.phase==='B'&&s.i===i-1);
+    m.dom.forEach(b=>{const w=m.w(0,null,b);S('line',{x1:42,y1:H/2,x2:X(0)-60,y2:Y(b),class:w?(s.phase==='F'&&s.i===0?'ln-acc':'ln-ink'):'ln-faint','stroke-dasharray':w?null:'4 4'},svg);});
+    for(let i=1;i<n;i++)m.dom.forEach(a=>m.dom.forEach(b=>{const w=m.w(i,a,b);S('line',{x1:X(i-1)+60,y1:Y(a),x2:X(i)-60,y2:Y(b),class:w?(hotEdge(i,a,b)?'ln-acc':'ln-ink'):'ln-faint','stroke-dasharray':w?null:'4 4',opacity:w?1:.6},svg);}));
+    m.dom.forEach(a=>S('line',{x1:X(n-1)+60,y1:Y(a),x2:W-42,y2:H/2,class:s.phase==='B'&&s.i===n-1?'ln-acc':'ln-ink'},svg));
+    [[20,'start'],[W-20,'end']].forEach(([x,l])=>{S('rect',{x:x-22,y:H/2-14,width:44,height:28,rx:5,class:'nd-soft'},svg);haloText(svg,x,H/2+5,l,'t-small t-b');});
+    for(let i=0;i<n;i++){
+      haloText(svg,X(i),22,'H'+(i+1)+' · đo '+obs[i],'t-small t-b');
+      m.dom.forEach(h=>{
+        const cur=s.i===i&&s.phase!=='start';
+        S('rect',{x:X(i)-60,y:Y(h)-24,width:120,height:48,rx:6,class:cur?'nd-acc':'nd'},svg);
+        haloText(svg,X(i),Y(h)-8,'H'+(i+1)+' = '+h,'t-small t-b');
+        const parts=[];if(shown(s,'F',i))parts.push('F '+fmt(m.F[i][h],4));if(shown(s,'B',i))parts.push('B '+fmt(m.B[i][h],3));
+        if(shown(s,'S',i))parts.splice(0,parts.length,'P = '+fmt(m.smoothing[i][h],3));
+        haloText(svg,X(i),Y(h)+12,parts.join(' · ')||' ','t-small');
+      });
+    }
+    const W_=(i,a,b)=>fmt(m.w(i,a,b),4);
+    let h='';
+    if(s.phase==='F')h='<h5>F'+(s.i+1)+'(h) = tổng trọng số đường từ start tới nút</h5>'+probTable(['h','Các số hạng khác 0','F'],m.dom.map(b=>[b,s.i===0?fmt(m.prior[b],4)+' · '+fmt(m.E[b][obs[0]],4):m.dom.filter(a=>m.F[s.i-1][a]*m.w(s.i,a,b)).map(a=>fmt(m.F[s.i-1][a],4)+'·'+W_(s.i,a,b)).join(' + ')||'0','<b>'+fmt(m.F[s.i][b],5)+'</b>']));
+    else if(s.phase==='B')h='<h5>B'+(s.i+1)+'(h) = tổng trọng số đường từ nút tới end</h5>'+probTable(['h','Các số hạng khác 0','B'],m.dom.map(a=>[a,s.i===n-1?'gốc: 1':m.dom.filter(b=>m.B[s.i+1][b]*m.w(s.i+1,a,b)).map(b=>W_(s.i+1,a,b)+'·'+fmt(m.B[s.i+1][b],4)).join(' + ')||'0','<b>'+fmt(m.B[s.i][a],5)+'</b>']));
+    else if(s.phase==='S'){const tot=m.S[s.i].reduce((a,b)=>a+b,0);h='<h5>S'+(s.i+1)+' = F · B, rồi chuẩn hóa</h5>'+probTable(['h','F · B','P(H'+(s.i+1)+' = h | E)','Lọc'],m.dom.map(v=>[v,fmt(m.F[s.i][v],5)+'·'+fmt(m.B[s.i][v],4)+' = '+fmt(m.S[s.i][v],6),'<b>'+fmt(m.smoothing[s.i][v],4)+'</b>',fmt(m.filtering[s.i][v],4)]))+'<p>Tổng ΣS = '+fmt(tot,6)+' = P(E) ở mọi cột.</p>';}
+    else h='<h5>Mô hình</h5><p>H₁ đều trên {0, 1, 2}. Mỗi bước: ở yên 1/2, sang ô kề 1/4 mỗi phía; ở mép, phần ra ngoài thành ở yên. Số đo sinh từ vị trí theo cùng quy tắc.</p>';
+    ui.side.innerHTML=h;
+    ui.note.innerHTML=s.phase==='start'?'Mỗi đường start → end là một phép gán (H₁, H₂, H₃). Bấm để quét <b>tiến</b> (F), rồi <b>lùi</b> (B), rồi ghép.':s.phase==='F'?(s.i===0?'Cột đầu là trường hợp gốc: F₁(h) = p(h) · p(e₁ | h).':'Mỗi nút cộng F của cột trước nhân trọng số cạnh p(hᵢ | hᵢ₋₁) · p(eᵢ | hᵢ). Chỉ cần cột ngay trước, không cần liệt kê các đường.'):s.phase==='B'?(s.i===n-1?'Cột cuối là trường hợp gốc: B = 1, vì từ đây tới end không còn cạnh có trọng số.':'Mỗi nút cộng trọng số cạnh đi ra nhân B của cột sau.'):'Nhân F và B tại cùng nút được tổng trọng số mọi đường đi qua nút; chia cho tổng cột được xác suất làm mượt. Cột "Lọc" là F đã chuẩn hóa, chỉ dùng số đo tới thời điểm này.'+(index===steps.length-1?' <b>Xong:</b> '+fmt(3*n,0)+' bước tính cho mọi câu hỏi làm mượt.':'');
+    root.dataset.state=JSON.stringify({obs,phase:s.phase,i:s.i,z:m.z,smoothing:m.smoothing});
+  }
+  st.set(build());
+}
+
+/* ---------- Bài 6.3: particle filtering ---------- */
+function particleSim(root,cfg){
+  const P=probabilityApi(),models=cfg.models;let mk=0,K=cfg.Ks[1]||cfg.Ks[0],run=0,res;
+  const ui=shell(root,{title:cfg.title,sub:cfg.sub,stack:true,legend:'<span><i style="background:var(--accent);border-color:var(--accent)"></i>Hạt (tỉ lệ)</span><span><i style="background:var(--chance);border-color:var(--chance)"></i>Xác suất chính xác (forward)</span><span><i style="background:var(--ok);border-color:var(--ok)"></i>Số đo</span>'});
+  seg(ui.ctl,models.map((x,k)=>[String(k),x.label]),'0',v=>{mk=+v;run=0;st.set(build());});
+  seg(ui.ctl,cfg.Ks.map(k=>[String(k),'K = '+k]),String(K),v=>{K=+v;run=0;st.set(build());});
+  const again=document.createElement('button');again.type='button';again.textContent='Chạy lại (seed khác)';again.addEventListener('click',()=>{run++;st.set(build());});ui.ctl.append(again);
+  const st=stepper(ui.ctl,render);
+  function build(){res=P.particle({...models[mk],seed:cfg.seed},{K,run});res.top=Math.min(1,1.25*Math.max(...res.m.filtering.flat(),...res.m.prior));return res.steps;}
+  function exact(s){const m=res.m;if(s.phase==='propose')return s.t===0?m.prior:m.dom.map(b=>m.dom.reduce((a,h)=>a+m.filtering[s.t-1][h]*m.T[h][b],0));return m.filtering[s.t];}
+  function render(s,index,steps){
+    const m=res.m,W=720,H=250,x0=40,bw=(W-2*x0)/m.size,y0=190,hgt=150/res.top,svg=newSvg(ui.viz,W,H);
+    svg.setAttribute('aria-label','Phân phối của các hạt so với xác suất chính xác');
+    S('line',{x1:x0,y1:y0,x2:W-x0,y2:y0,class:'ln-thin'},svg);
+    if(s.phase==='start'){haloText(svg,W/2,110,'Chưa có hạt nào. Bấm “Bước tiếp” để rải K hạt theo p(h₁).','t-small t-muted');}
+    else{
+      const cur=s.phase==='weight'?s.mass:s.counts.map(c=>c/K),ex=exact(s);
+      m.dom.forEach(h=>{const x=x0+h*bw;
+        S('rect',{x:x+bw*0.15,y:y0-Math.min(cur[h],res.top)*hgt,width:bw*0.7,height:Math.min(cur[h],res.top)*hgt,rx:2,class:'f-acc',opacity:s.phase==='weight'?.55:.85},svg);
+        if(ex[h]>0)S('line',{x1:x+bw*0.05,y1:y0-ex[h]*hgt,x2:x+bw*0.95,y2:y0-ex[h]*hgt,class:'ln-ch','stroke-width':3},svg);
+        if(m.size<=20)haloText(svg,x+bw/2,y0+16,h,'t-small t-muted');
+      });
+      const ox=x0+m.obs[s.t]*bw+bw/2;S('polygon',{points:`${ox},${y0+22} ${ox-7},${y0+36} ${ox+7},${y0+36}`,class:'f-ok'},svg);
+      haloText(svg,ox,y0+52,'đo E'+(s.t+1)+' = '+m.obs[s.t],'t-small t-ok t-b');
+      haloText(svg,x0,24,'t = '+(s.t+1)+' · '+({propose:'① đề xuất',weight:'② cân theo số đo',resample:'③ lấy lại'})[s.phase],'t-small t-b','start');
+    }
+    let h='';
+    if(s.phase!=='start'){
+      const cur=s.phase==='weight'?s.mass:s.counts,ex=exact(s);
+      const rows=m.dom.filter(v=>(cur[v]>0)||ex[v]>0.005).map(v=>[v,s.phase==='weight'?fmt(cur[v],3):cur[v]+' hạt',fmt(ex[v],3)]);
+      h='<h5>'+(s.phase==='weight'?'Khối lượng sau khi cân (đã chuẩn hóa)':'Số hạt mỗi vị trí')+'</h5>'+probTable(['Vị trí',s.phase==='weight'?'Hạt':'Đếm','Chính xác'],rows);
+      if(s.phase==='resample'){const tv=0.5*m.dom.reduce((a,v)=>a+Math.abs(s.estimate[v]-ex[v]),0);h+='<p>Khoảng cách biến phân toàn phần tới đáp án: <b>'+fmt(tv,3)+'</b> (0 là trùng khớp).</p>';}
+    }else h='<h5>Thiết lập</h5><p>'+m.size+' vị trí, '+m.n+' số đo: '+m.obs.join(', ')+'. Seed cố định nên mỗi lần mở trang thấy cùng kết quả.</p>';
+    ui.side.innerHTML=h;
+    const died=s.reset?' <b>Mọi hạt đều có trọng số 0</b>, nên rải lại hạt đều trên miền rồi cân lại.':'';
+    ui.note.innerHTML=s.phase==='start'?'K = '+K+' hạt. Mỗi vòng có ba việc: đề xuất theo phép chuyển, cân theo số đo, lấy lại K hạt.':s.phase==='propose'?(s.t===0?'Lấy K vị trí ban đầu theo p(h₁). Vạch cam: phân phối chính xác trước khi thấy số đo.':'Mỗi hạt tự đi một bước theo p(hₜ | hₜ₋₁). Đây mới là đoán, chưa dùng số đo mới; vạch cam là dự đoán chính xác.'):s.phase==='weight'?'Nhân mỗi hạt với p(eₜ | hₜ): hạt ở gần số đo được trọng số lớn, hạt quá xa bị trọng số 0. Vạch cam giờ là xác suất lọc chính xác.'+died:'Lấy K lần, có hoàn lại, theo các trọng số đã chuẩn hóa. Hạt nặng có thể được nhân bản, hạt nhẹ có thể biến mất.'+(index===steps.length-1?' <b>Hết chuỗi số đo.</b> Tăng K hoặc chạy lại để thấy độ dao động của ước lượng.':'');
+    root.dataset.state=JSON.stringify({model:mk,K,run,phase:s.phase,t:s.t,counts:s.counts||null});
+  }
+  st.set(build());
+}
+
+/* ---------- Bài 6.4: EM ---------- */
+function emSim(root,cfg){
+  const P=probabilityApi();let ik=0,run;
+  const ui=shell(root,{title:cfg.title,sub:cfg.sub,stack:true});
+  seg(ui.ctl,cfg.inits.map((x,k)=>[String(k),x.label]),'0',v=>{ik=+v;st.set(build());});
+  const st=stepper(ui.ctl,render);
+  function build(){run=P.em(cfg,{init:cfg.inits[ik],iters:cfg.iters});const steps=[{phase:'start',k:0}];run.forEach((r,k)=>{steps.push({phase:'E',k});steps.push({phase:'M',k});});return steps;}
+  function render(s,index,steps){
+    const r=run[s.k],th=s.phase==='M'?r.next:{pG:r.pG,pR:r.pR},G=cfg.G,R=cfg.R;
+    const W=720,H=300,svg=newSvg(ui.viz,W,H);svg.setAttribute('aria-label','Tham số hiện tại và log-likelihood qua các vòng EM');
+    G.forEach((g,gi)=>{const x0=30+gi*250;haloText(svg,x0+100,22,'Nhóm '+g+' (p_G = '+fmt(th.pG[gi],3)+')','t-small t-b');haloText(svg,x0+100,222,'p_R(r | '+g+') theo điểm r','t-small t-muted');
+      R.forEach((v,k)=>{const x=x0+k*42,h=th.pR[gi][k]*140;S('rect',{x,y:185-h,width:32,height:h,rx:2,class:gi?'f-ch':'f-acc'},svg);haloText(svg,x+16,180-h,fmt(th.pR[gi][k],2),'t-small');haloText(svg,x+16,203,v,'t-small t-muted');});});
+    S('line',{x1:20,y1:185,x2:500,y2:185,class:'ln-thin'},svg);
+    /* log-likelihood qua các vòng đã chạy */
+    const shownK=s.phase==='start'?1:s.k+1+(s.phase==='M'?1:0),ll=run.map(x=>x.loglik),lo=Math.min(...ll),hi=Math.max(...ll),gx=530,gw=170,gy=60,gh=130;
+    haloText(svg,gx+gw/2,22,'log-likelihood','t-small t-b');
+    S('line',{x1:gx,y1:gy+gh,x2:gx+gw,y2:gy+gh,class:'ln-thin'},svg);S('line',{x1:gx,y1:gy,x2:gx,y2:gy+gh,class:'ln-thin'},svg);
+    const px=k=>gx+k/(run.length-1)*gw,py=v=>gy+gh-(hi>lo?(v-lo)/(hi-lo):0.5)*gh;
+    const pts=ll.slice(0,Math.min(shownK,ll.length));
+    S('polyline',{points:pts.map((v,k)=>px(k)+','+py(v)).join(' '),fill:'none',class:'ln-acc','stroke-width':2.2},svg);
+    pts.forEach((v,k)=>S('circle',{cx:px(k),cy:py(v),r:3,class:'f-acc'},svg));
+    haloText(svg,gx+gw,gy+gh+18,'vòng','t-small t-muted','end');haloText(svg,gx-4,py(pts.at(-1))+4,fmt(pts.at(-1),2),'t-small','end');
+    haloText(svg,260,262,'Dữ liệu: '+cfg.data.map(d=>'('+d.join(', ')+')').join(' '),'t-small t-muted');
+    let h='';
+    if(s.phase==='E')h='<h5>E-step: q(g) = P(G = g | r₁, r₂)</h5>'+probTable(['(r₁, r₂)',...G.map(g=>'q('+g+')')],r.rows.map(x=>['('+x.ex.join(', ')+')',...x.q.map(v=>fmt(v,3))]));
+    else if(s.phase==='M')h='<h5>M-step: đếm có trọng số</h5>'+probTable(['g','count_G',...R.map(v=>'r='+v)],G.map((g,gi)=>[g,fmt(r.countG[gi],2),...r.countR[gi].map(v=>fmt(v,2))]))+'<p>Chuẩn hóa từng hàng (và cột count_G) được tham số mới.</p>';
+    else h='<h5>Khởi tạo</h5><p>'+cfg.inits[ik].note+'</p>';
+    ui.side.innerHTML=h;
+    ui.note.innerHTML=s.phase==='start'?'Thể loại G của mọi phim đều bị ẩn. EM bắt đầu từ tham số đoán trước, vẽ ở hai nhóm cột bên trái.':s.phase==='E'?'<b>Vòng '+(s.k+1)+', E-step.</b> Với tham số hiện tại, tính xác suất mỗi phim thuộc từng nhóm. Log-likelihood của tham số này: <b>'+fmt(r.loglik,4)+'</b>.':'<b>Vòng '+(s.k+1)+', M-step.</b> Coi mỗi phim như '+G.length+' bản sao đầy đủ, mỗi bản có trọng số q(g); đếm rồi chuẩn hóa như học có giám sát.'+(index===steps.length-1?' Sau '+cfg.iters+' vòng, log-likelihood là <b>'+fmt(P.em(cfg,{init:cfg.inits[ik],iters:cfg.iters+1}).at(-1).loglik,4)+'</b>.':'');
+    root.dataset.state=JSON.stringify({init:ik,phase:s.phase,k:s.k,loglik:r.loglik});
+  }
+  st.set(build());
+}
+
+const REG={graph:graphSim,traverse:traverseSim,game:gameSim,vi:viSim,gd:gdSim,kmeans:kmeansSim,csp:cspSim,beam:beamSim,icm:icmSim,gibbs:gibbsSim,'image-gibbs':imageGibbsSim,conditioning:conditioningSim,alarm:alarmSim,'generative-path':generativePathSim,'forward-backward':forwardBackwardSim,particle:particleSim,em:emSim};
 function initSims(scope){
   scope.querySelectorAll('.sim[data-sim]').forEach(root=>{
     const sc=root.querySelector('script[type="application/json"]');

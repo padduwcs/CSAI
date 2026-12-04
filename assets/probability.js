@@ -81,5 +81,63 @@
     }
     throw new Error('Chưa sinh được mẫu khớp bằng chứng');
   }
-  return {rng,normalize,pick,assignments,chain,gibbs,image,alarm,path};
+  /* Bảng chuyển/quan sát của bài 6.3: kernel[d] là xác suất lệch đúng d ô về mỗi phía.
+     Phần xác suất rơi ra ngoài đường ray được dồn vào việc đứng yên, nên mỗi hàng cộng thành 1. */
+  function track(size,kernel){
+    const rows=[];
+    for(let a=0;a<size;a++){
+      const row=Array(size).fill(0);
+      for(let d=-(kernel.length-1);d<kernel.length;d++){const b=a+d,p=kernel[Math.abs(d)];if(b<0||b>=size)row[a]+=p;else row[b]+=p;}
+      rows.push(row);
+    }
+    return rows;
+  }
+  function hmm(cfg){
+    const obs=cfg.obs,n=obs.length,size=cfg.size,dom=[...Array(size).keys()];
+    const prior=cfg.prior||dom.map(()=>1/size),T=cfg.trans||track(size,cfg.move),E=cfg.emit||track(size,cfg.sense);
+    /* trọng số cạnh đi vào nút H_i = b của lưới (lattice) */
+    const w=(i,a,b)=>(i===0?prior[b]:T[a][b])*E[b][obs[i]];
+    const F=[dom.map(b=>w(0,null,b))];
+    for(let i=1;i<n;i++)F.push(dom.map(b=>dom.reduce((s,a)=>s+F[i-1][a]*w(i,a,b),0)));
+    const B=Array(n);B[n-1]=dom.map(()=>1);
+    for(let i=n-2;i>=0;i--)B[i]=dom.map(a=>dom.reduce((s,b)=>s+B[i+1][b]*w(i+1,a,b),0));
+    const S=F.map((f,i)=>f.map((v,h)=>v*B[i][h])),z=F[n-1].reduce((a,b)=>a+b,0);
+    if(!(z>0))throw new Error('Chuỗi quan sát có xác suất 0 dưới mô hình');
+    return {obs,n,size,dom,prior,T,E,w,F,B,S,z,filtering:F.map(normalize),smoothing:S.map(r=>r.map(v=>v/z))};
+  }
+  function particle(cfg,{K=30,run=0}={}){
+    const m=hmm(cfg),random=rng(cfg.seed+1000*run+K),draw=probs=>pick(probs,random());
+    const count=xs=>m.dom.map(v=>xs.filter(x=>x===v).length);
+    let particles=[];const steps=[{phase:'start',t:-1,particles:[]}];
+    for(let t=0;t<m.n;t++){
+      const proposed=t===0?particles.concat(Array.from({length:K},()=>draw(m.prior))):particles.map(h=>draw(m.T[h]));
+      steps.push({phase:'propose',t,particles:proposed,counts:count(proposed)});
+      let base=proposed,weights=base.map(h=>m.E[h][m.obs[t]]),reset=false;
+      if(!(weights.reduce((a,b)=>a+b,0)>0)){
+        /* mọi hạt đều mâu thuẫn với số đo: rải lại hạt đều trên miền rồi cân lại (như demo CS221) */
+        reset=true;
+        for(let tries=0;tries<100;tries++){base=Array.from({length:K},()=>Math.floor(random()*m.size));weights=base.map(h=>m.E[h][m.obs[t]]);if(weights.some(x=>x>0))break;}
+      }
+      const probs=normalize(weights),mass=m.dom.map(v=>base.reduce((s,h,k)=>s+(h===v?probs[k]:0),0));
+      steps.push({phase:'weight',t,particles:base,weights,probs,mass,reset});
+      particles=Array.from({length:K},()=>base[draw(probs)]);
+      steps.push({phase:'resample',t,particles:particles.slice(),counts:count(particles),estimate:count(particles).map(c=>c/K)});
+    }
+    return {m,steps,K};
+  }
+  /* EM cho G → R1, R2 với một bảng p_R dùng chung (ví dụ phim của CS221). */
+  function em(cfg,{init,iters=8,lambda=0}={}){
+    const G=cfg.G.length,R=cfg.R,idx=r=>R.indexOf(r);
+    let pG=init.pG.slice(),pR=init.pR.map(r=>r.slice());const out=[];
+    for(let it=0;it<iters;it++){
+      const rows=cfg.data.map(ex=>{const joint=[...Array(G).keys()].map(g=>ex.reduce((p,r)=>p*pR[g][idx(r)],pG[g]));const like=joint.reduce((a,b)=>a+b,0);return {ex,joint,like,q:joint.map(j=>j/like)};});
+      const countG=[...Array(G).keys()].map(g=>lambda+rows.reduce((s,r)=>s+r.q[g],0));
+      const countR=[...Array(G).keys()].map(g=>R.map(v=>lambda+rows.reduce((s,r)=>s+r.q[g]*r.ex.filter(x=>x===v).length,0)));
+      const next={pG:normalize(countG),pR:countR.map(normalize)};
+      out.push({it,pG,pR,rows,countG,countR,next,loglik:rows.reduce((s,r)=>s+Math.log(r.like),0)});
+      pG=next.pG;pR=next.pR;
+    }
+    return out;
+  }
+  return {rng,normalize,pick,assignments,chain,gibbs,image,alarm,path,track,hmm,particle,em};
 });
