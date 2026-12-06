@@ -1005,7 +1005,7 @@ function resolutionSim(root,cfg){
     else if(s.phase==='cnf')note=`Chuyển từng công thức sang CNF rồi tách thành ${run.initial} clause. Từ đây chỉ còn một luật duy nhất: phân giải hai clause có cặp literal đối nhau.`;
     else if(s.phase==='resolve'){const c=run.clauses[s.k],[a,b]=c.parents;note=`Phân giải (${a+1}) <b>${esc(L.clauseText(run.clauses[a].lits))}</b> và (${b+1}) <b>${esc(L.clauseText(run.clauses[b].lits))}</b> trên cặp ${esc(c.lit)} / ${esc(L.neg(c.lit))}: bỏ cặp này, gộp phần còn lại thành <b>${esc(L.clauseText(c.lits))}</b>.`+(c.lits.length?'':' Clause rỗng nghĩa là false: hai clause cha mâu thuẫn trực tiếp.');}
     else note=run.entailed?`Đã suy ra false, nên KB ∪ {¬f} không thỏa được. Vậy <b>KB ⊨ ${esc(L.show(p.query))}</b>. Các clause mờ không tham gia chứng minh.`
-      :`Không sinh thêm được clause mới nào mà vẫn chưa có false. Vì phân giải đầy đủ, KB ∪ {¬f} thỏa được: <b>KB không kéo theo ${esc(L.show(p.query))}</b>. Mô hình bên phải là một phản ví dụ.`;
+      :`Không sinh thêm được clause mới nào mà vẫn chưa có false. Vì phân giải đầy đủ, KB ∪ {¬f} thỏa được: <b>KB không kéo theo ${esc(L.show(p.query))}</b>. Mô hình bên phải, tìm riêng bằng kiểm tra mô hình, là một phản ví dụ.`;
     ui.note.innerHTML=note+(s.phase==='end'&&p.endNote?' '+p.endNote:'');
     root.dataset.state=JSON.stringify({preset:pk,phase:s.phase,clauses:shown+1,entailed:run.entailed});
   }
@@ -1042,9 +1042,9 @@ function unifySim(root,cfg){
     run.trace.slice(0,upto).forEach((x,k)=>{h+=`<tr${k===upto-1&&!s.end?' class="new"':''}><td>${k+1}</td><td>${esc(x.x)} ≟ ${esc(x.y)}</td><td>${ACT[x.action]}${x.action==='bind'?' '+esc(x.v+'/'+x.t):''}</td></tr>`;});
     ui.side.innerHTML=h+'</table>';
     let note;
-    if(s.start)note=`Tìm phép thế θ nhỏ nhất làm hai vế giống hệt nhau. Biến là chữ thường đứng một mình (<span class="uni-var">x</span>, <span class="uni-var">y</span>); hằng là tên dài (alice, cs221). ${p.note?esc(p.note):''}`;
+    if(s.start)note=`Tìm phép thế θ tổng quát nhất làm hai vế giống hệt nhau. Biến là chữ thường đứng một mình (<span class="uni-var">x</span>, <span class="uni-var">y</span>); hằng là tên dài (alice, cs221). ${p.note?esc(p.note):''}`;
     else if(s.end)note=run.ok?`Hợp nhất thành công với θ = <b>${esc(L.showTheta(run.theta))}</b>: áp θ vào hai vế cho cùng một biểu thức.`+(p.then?` Thế θ vào kết luận của luật cho <b>${esc(L.showTerm(L.substTerm(run.theta,p.then)))}</b>.`:''):`Hợp nhất thất bại: không có phép thế nào làm hai vế giống nhau.`;
-    else{const x=t;note=`So <b>${esc(x.x)}</b> với <b>${esc(x.y)}</b> (đã áp θ hiện tại): `+(x.action==='bind'?`một vế là biến, gán <b>${esc(x.v)}/${esc(x.t)}</b> và thế luôn vào các phần đã gán trước.`:x.action==='split'?`cùng vị từ/hàm <b>${esc(x.n)}</b> với cùng số đối số, nên so lần lượt từng cặp đối số.`:x.action==='same'?'hai vế đã giống hệt nhau, không cần làm gì.':x.action==='clash'?'hai hằng hoặc hai tên hàm khác nhau, không phép thế nào sửa được: thất bại.':`gán <b>${esc(x.v)}/${esc(x.t)}</b> sẽ tạo hạng thức vô hạn ${esc(x.v)} = F(F(F(…))) vì ${esc(x.v)} nằm ngay trong ${esc(x.t)}: thất bại (kiểm tra xuất hiện, occurs check).`);}
+    else{const x=t;note=`So <b>${esc(x.x)}</b> với <b>${esc(x.y)}</b> (đã áp θ hiện tại): `+(x.action==='bind'?`một vế là biến, gán <b>${esc(x.v)}/${esc(x.t)}</b> và thế luôn vào các phần đã gán trước.`:x.action==='split'?`cùng vị từ/hàm <b>${esc(x.n)}</b> với cùng số đối số, nên so lần lượt từng cặp đối số.`:x.action==='same'?'hai vế đã giống hệt nhau, không cần làm gì.':x.action==='clash'?'hai hằng hoặc hai tên hàm khác nhau, không phép thế nào sửa được: thất bại.':x.action==='arity'?'cùng tên nhưng khác số đối số, không thể giống nhau: thất bại.':`không được gán <b>${esc(x.v)}/${esc(x.t)}</b> vì ${esc(x.v)} nằm ngay trong ${esc(x.t)}; thế vào nhau mãi sẽ thành một hạng thức vô hạn. Thất bại (kiểm tra xuất hiện, occurs check).`);}
     ui.note.innerHTML=note;
     root.dataset.state=JSON.stringify({preset:pk,step:i,ok:run.ok});
   }

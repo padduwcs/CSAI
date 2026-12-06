@@ -29,7 +29,7 @@ assert.equal(tree.v,1);assert.deepEqual(tree.kids.map(k=>k.v),[0,0]);assert.equa
 // Tell/Ask: quan hệ phải khớp định nghĩa tập hợp M(KB) ⊆ M(f), M(KB) ∩ M(f) = ∅.
 const ta=configs('logic-1-menh-de.html','tell-ask')[0];
 const run=L.tellAsk(ta);
-assert.deepEqual(run.steps.slice(1).map(s=>s.response),['Đã ghi nhận','Đã ghi nhận','Đã ghi nhận','Có','Không biết','Không tin','Đã ghi nhận','Có','Đã biết rồi']);
+assert.deepEqual(run.steps.slice(1).map(s=>s.response),['Đã ghi nhận','Đã ghi nhận','Đã ghi nhận','Có','Không biết','Không tin','Đã ghi nhận','Có','Không','Đã biết rồi']);
 for(const s of run.steps.slice(1)){
   const inF=new Set(s.yes);
   if(s.rel==='entail')assert.ok(s.before.every(i=>inF.has(i)));
@@ -37,7 +37,7 @@ for(const s of run.steps.slice(1)){
   if(s.rel==='contingent')assert.ok(s.yes.length>0&&s.yes.length<s.before.length);
   assert.equal(s.satNotF,s.rel!=='entail');assert.equal(s.satF,s.rel!=='contradict');
 }
-assert.deepEqual(run.steps.map(s=>s.models.length),[8,6,4,3,3,3,3,1,1,1]);
+assert.deepEqual(run.steps.map(s=>s.models.length),[8,6,4,3,3,3,3,1,1,1,1]);
 // Chỉ số mô hình mà mô phỏng tô phải đúng là các mô hình thỏa KB hiện tại (và f).
 {const kb=[];for(const [k,o] of ta.ops.entries()){const s=run.steps[k+1];
   assert.deepEqual(s.before,run.all.map((w,i)=>i).filter(i=>L.satisfies(run.all[i],kb.map(L.parse))));

@@ -104,7 +104,7 @@ const W0={A:1,B:1,C:0},TR=L.trace('(¬A ∧ B) ↔ C',W0);
   const vt=drawTree(TR,{slot:150,level:60,nodeCls:n=>n.v?'nd-ok':'nd-min',label:n=>n.text,sub:n=>({text:'= '+n.v,cls:'t-small t-b '+(n.v?'t-ok':'t-min')})});
   F['interp-tree']=fig(vt.s,'<b>Tính I(f, w) từ lá lên gốc</b> với w = {A: 1, B: 1, C: 0}. Lá tra thẳng trong w; mỗi nút trong áp bảng chân trị của phép nối lên giá trị các con. Xanh là đúng (1), đỏ là sai (0).',vt.h,'Cây diễn giải với giá trị');
 }
-F['truth-table']=table([M('I(f,w)'),M('I(g,w)'),M('\\lnot f'),M('f\\land g'),M('f\\lor g'),M('f\\to g'),M('f\\leftrightarrow g')],
+F['truth-table']=table([M('\\mathcal{I}(f,w)'),M('\\mathcal{I}(g,w)'),M('\\lnot f'),M('f\\land g'),M('f\\lor g'),M('f\\to g'),M('f\\leftrightarrow g')],
   [[0,0],[0,1],[1,0],[1,1]].map(([f,g])=>[f,g,...['¬f','f ∧ g','f ∨ g','f → g','f ↔ g'].map(s=>{const v=L.evaluate(s,{f,g});return s==='f → g'&&!f?`<b>${v}</b>`:v;})]));
 { // Tập mô hình của vài công thức trên Rain, Wet
   const syms=['Rain','Wet'],list=['Rain ∨ Wet','Rain','Rain → Wet'];
