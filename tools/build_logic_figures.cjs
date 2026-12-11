@@ -264,6 +264,86 @@ const thetaTex=th=>'\\{'+Object.entries(th).map(([v,x])=>v+'/'+termTex(x)).join(
   NUM['fo-res']=`\\[\\frac{\\text{Animal}(Y(x))\\lor\\text{Loves}(Z(x),x),\\qquad \\lnot\\text{Loves}(u,v)\\lor\\text{Feeds}(u,v)}{${lits.join('\\lor ')}}\\qquad \\theta=${thetaTex(u.theta)}\\]`;
 }
 
+{ // Vì sao modus ponens đầy đủ trên mệnh đề xác định: mô hình w*
+  const cfg=configs('logic-2-phan-giai-bac-nhat.html','forward')[0],fc=L.forwardChain(cfg);
+  const w={};fc.syms.forEach(sym=>{w[sym]=fc.known.has(sym)?1:0;});
+  let s=t(110,22,'w*: 1 cho ký hiệu đã suy ra','t-small t-b')+t(440,22,'Từng công thức của KB, tính trong w*','t-small t-b');
+  fc.syms.forEach((sym,k)=>{s+=box(40,36+k*34,140,26,`${sym} = ${w[sym]}`,w[sym]?'nd-ok':'nd-min','t-small t-b');});
+  fc.kb.forEach((r,k)=>{
+    assert.equal(L.evaluate(r.text,w),1);
+    const y=40+k*40,miss=r.body.find(b=>!w[b]);
+    const why=!r.body.length?'là sự kiện đã có':miss?`tiền đề ${miss} = 0`:`kết luận ${r.head} đã suy ra`;
+    s+=box(226,y,214,28,r.text,'nd','t-small t-b')+t(452,y+18.5,'= 1, vì '+why,'t-small '+(miss?'t-muted':'t-ok'),'start');
+  });
+  const unproved=fc.syms.filter(x=>!w[x]&&x!==cfg.goal);
+  assert.ok(unproved.includes('Accident'));
+  s+=t(360,268,'w* là một mô hình của KB, và trong đó Accident = 0  ⇒  KB không kéo theo Accident','t-small t-b t-violet');
+  F['horn-wstar']=fig(s,'<b>Mô hình w* của KB trong mô phỏng.</b> Bên trái là giá trị w* gán cho từng ký hiệu; bên phải, từng công thức của KB đều đúng trong w*, kèm lý do. Accident sai trong w*, nên KB không kéo theo Accident.',282,'Mô hình w* sau khi suy diễn tiến dừng');
+}
+/* Đánh giá công thức bậc nhất nhỏ trên một thế giới hữu hạn (chỉ dùng cho hình). */
+const knowsWorld=edges=>(x,y)=>edges.some(([a,b])=>a===x&&b===y);
+{ // Thứ tự lượng từ
+  const people=['alice','bob','carol'],P={alice:[90,70],bob:[250,70],carol:[170,180]};
+  const worlds=[{title:'Mỗi người biết một người khác',edges:[['alice','bob'],['bob','carol'],['carol','alice']]},
+    {title:'Cả ba cùng biết carol',edges:[['alice','carol'],['bob','carol'],['carol','carol']]}];
+  let s='';const res=[];
+  worlds.forEach((W,k)=>{
+    const ox=k*360,K=knowsWorld(W.edges);
+    const ae=people.every(x=>people.some(y=>K(x,y))),ea=people.some(y=>people.every(x=>K(x,y)));
+    res.push([ae,ea]);
+    s+=rect(ox+10,8,340,300,'nd-soft',10)+t(ox+180,32,W.title,'t-small t-b');
+    for(const [a,b] of W.edges){
+      const [x1,y1]=P[a],[x2,y2]=P[b];
+      if(a===b){s+=`<path d="M${ox+x1+20},${y1+14} C${ox+x1+75},${y1+10} ${ox+x1+70},${y1+62} ${ox+x1+16},${y1+22}" fill="none" class="ln-ink"/>`+`<polygon points="${ox+x1+16},${y1+22} ${ox+x1+27},${y1+22} ${ox+x1+22},${y1+30}" class="f-ink"/>`+t(ox+x1+80,y1+46,'tự biết mình','t-small t-muted','start');continue;}
+      const d=Math.hypot(x2-x1,y2-y1);s+=arrow(ox+x1+(x2-x1)*30/d,y1+(y2-y1)*30/d,ox+x2-(x2-x1)*32/d,y2-(y2-y1)*32/d);
+    }
+    for(const p of people){const [x,y]=P[p];s+=`<circle cx="${ox+x}" cy="${y}" r="28" class="${k===1&&p==='carol'?'nd-acc':'nd'}"/>`+t(ox+x,y+4.5,p,'t-small t-b');}
+    const verdict=(f,v,y)=>t(ox+180,y,`${f}: ${v?'đúng':'sai'}`,'t-small t-b '+(v?'t-ok':'t-min'));
+    s+=verdict('∀x ∃y Knows(x, y)',ae,252)+verdict('∃y ∀x Knows(x, y)',ea,278);
+  });
+  assert.deepEqual(res,[[true,false],[true,true]]);
+  F['quant-order']=fig(s,'<b>Đổi thứ tự lượng từ là đổi nghĩa.</b> Mũi tên từ x tới y nghĩa là Knows(x, y). Bên trái, mỗi người biết một người khác nhau: câu ∀x ∃y đúng, nhưng không ai được cả ba người biết, nên câu ∃y ∀x sai. Bên phải, cả ba đều biết carol (kể cả carol, vì x chạy qua mọi đối tượng), nên cả hai câu đều đúng. Câu ∃y ∀x đúng thì câu ∀x ∃y chắc chắn đúng; chiều ngược lại thì không.',318,'Thứ tự lượng từ');
+}
+{ // ∀ đi với →, ∃ đi với ∧
+  const worlds=[{title:'Thế giới 1: mọi sinh viên đều biết số học',q:'∀',objs:[['alice',1,1],['bob',1,1],['cái bàn',0,0]]},
+    {title:'Thế giới 2: không sinh viên nào biết số học',q:'∃',objs:[['alice',1,0],['cái bàn',0,0]]}];
+  const cols=['S','K','S → K','S ∧ K'],CW2=58,RH=30;let s='';const res=[];
+  worlds.forEach((W,k)=>{
+    const ox=k*360+14,gx=ox+74;
+    s+=t(ox+166,24,W.title,'t-small t-b');
+    cols.forEach((c,j)=>{s+=t(gx+j*CW2+CW2/2,52,c,'t-small t-b'+(j>1?'':' t-muted'));});
+    const vals=W.objs.map(([n,S,K])=>[S,K,(!S||K)?1:0,(S&&K)?1:0]);
+    W.objs.forEach(([n],r)=>{
+      const y=62+r*RH;s+=t(gx-8,y+20,n,'t-small','end');
+      vals[r].forEach((v,j)=>{s+=rect(gx+j*CW2+3,y+3,CW2-6,RH-6,v?'nd-ok':'nd-min',4)+t(gx+j*CW2+CW2/2,y+20,v,'t-small t-b');});
+    });
+    const agg=[2,3].map(j=>W.q==='∀'?vals.every(r=>r[j]):vals.some(r=>r[j]));res.push(agg.map(Number));
+    const yb=70+W.objs.length*RH;
+    s+=line(gx,yb-4,gx+4*CW2,yb-4,'ln-ink');
+    s+=t(gx-8,yb+20,W.q==='∀'?'∀x (hội cột)':'∃x (tuyển cột)','t-small t-b','end');
+    agg.forEach((v,i)=>{const j=2+i;s+=rect(gx+j*CW2+3,yb+3,CW2-6,RH-6,v?'nd-ok':'nd-min',4)+t(gx+j*CW2+CW2/2,yb+20,Number(v),'t-small t-b');});
+    const right=W.q==='∀'?2:3,wrong=W.q==='∀'?3:2;
+    s+=t(gx+right*CW2+CW2/2,yb+48,'đúng ý','t-small t-b t-ok')+t(gx+wrong*CW2+CW2/2,yb+48,'sai ý','t-small t-b t-min');
+  });
+  assert.deepEqual(res,[[1,0],[1,0]]);
+  F['quant-connective']=fig(s,'<b>Vì sao ∀ đi với →, ∃ đi với ∧.</b> Mỗi hàng là một đối tượng; S = Student(x), K = Knows(x, arithmetic). Hai cột cuối là giá trị của hai cách viết với từng đối tượng; ∀ là hội cả cột, ∃ là tuyển cả cột. Thế giới 1 đúng là “mọi sinh viên đều biết số học”, nhưng cách viết bằng ∧ cho 0 vì cái bàn không phải sinh viên. Thế giới 2 không có sinh viên nào biết số học, nhưng cách viết ∃ bằng → vẫn cho 1, cũng vì cái bàn: vế trái sai nên phép kéo theo đúng.',232,'Lượng từ đi với phép nối nào');
+}
+{ // Skolem hóa: hàm khi ∃ nằm trong ∀, hằng khi ∃ đứng ngoài
+  const xs=['alice','bob','carol'],panel=(ox,title,formula,after,map,fname)=>{
+    let s=rect(ox+10,8,340,262,'nd-soft',10)+t(ox+180,32,title,'t-small t-b')+t(ox+180,54,formula,'t-small t-mono');
+    const lovers=[...new Set(Object.values(map))];
+    xs.forEach((x,k)=>{s+=`<circle cx="${ox+250}" cy="${116+k*54}" r="24" class="nd"/>`+t(ox+250,120.5+k*54,x,'t-small t-b');});
+    lovers.forEach((y,k)=>{const cy=lovers.length===1?170:116+k*108;s+=`<circle cx="${ox+90}" cy="${cy}" r="24" class="nd-violet"/>`+t(ox+90,cy+4.5,y,'t-small t-b');
+      xs.filter(x=>map[x]===y).forEach(x=>{const ty=116+xs.indexOf(x)*54,d=Math.hypot(160,ty-cy);s+=arrow(ox+90+160*26/d,cy+(ty-cy)*26/d,ox+250-160*26/d,ty-(ty-cy)*26/d);});});
+    s+=t(ox+90,84,'y = '+fname,'t-small t-violet t-b')+t(ox+250,84,'x','t-small t-muted t-b');
+    s+=t(ox+180,262,after,'t-small t-mono t-b');
+    return s;
+  };
+  let s=panel(0,'∃ nằm trong ∀: người yêu phụ thuộc x','∀x ∃y Loves(y, x)','⇒ ∀x Loves(Z(x), x)',{alice:'dan',bob:'eve',carol:'dan'},'Z(x)');
+  s+=panel(360,'∃ đứng ngoài: một người cho tất cả','∃y ∀x Loves(y, x)','⇒ ∀x Loves(c, x)',{alice:'dan',bob:'dan',carol:'dan'},'c');
+  F['skolem']=fig(s,'<b>Skolem hóa đặt tên cho điều được hứa là “tồn tại”.</b> Mũi tên từ y tới x nghĩa là Loves(y, x). Trái: mỗi người được một người nào đó yêu, và người đó có thể khác nhau theo x (alice và carol được dan yêu, bob được eve yêu); hàm mới Z chọn ra người ấy, Z(x). Phải: một người yêu tất cả, không phụ thuộc x, nên chỉ cần một hằng mới c. Công thức sau Skolem hóa thỏa được khi và chỉ khi công thức gốc thỏa được, và chứng minh bằng phản chứng chỉ cần chừng đó.',280,'Hàm Skolem và hằng Skolem');
+}
+
 /* ---------- Ghi vào HTML ---------- */
 const used=new Set(),usedN=new Set();
 for(const name of FILES){

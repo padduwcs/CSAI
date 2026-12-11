@@ -713,6 +713,136 @@ EM_LECH=em_run(EM_INITS['lech'])
 EM_DOI=em_run(EM_INITS['doi'])
 
 
+# ---------------- Hình bổ sung (bài 6.3, 6.4) ----------------
+
+def hmm_track():
+    """Quy luật di chuyển: ở yên 1/2, sang bên 1/4; phần rơi ra ngoài dồn vào ở yên."""
+    b=''
+    for a in range(3):
+        ox=12+a*238
+        b+=t(ox+107,22,f'Xuất phát từ ô {a}','t-small t-b')
+        for k,v in enumerate([-1,0,1,2,3]):
+            x=ox+k*43;real=0<=v<=2
+            if not real and abs(v-a)!=1: continue
+            if real:
+                b+=f'<rect x="{x}" y="150" width="38" height="30" rx="5" class="{"nd-acc" if v==a else "nd"}"/>'+t(x+19,170,v,'t-small t-b')
+                p=TM[a][v]
+                if p:
+                    h=float(p)*120
+                    b+=f'<rect x="{x+6}" y="{145-h:.1f}" width="26" height="{h:.1f}" rx="2" style="fill:var(--accent);fill-opacity:.8"/>'+t(x+19,f'{140-h:.1f}',fstr(p),'t-small t-b')
+            else:
+                b+=f'<rect x="{x}" y="150" width="38" height="30" rx="5" class="ln-dash"/>'+t(x+19,170,'ngoài','t-small t-muted')
+                h=float(HALF_QUARTER[1])*120
+                b+=f'<rect x="{x+6}" y="{145-h:.1f}" width="26" height="{h:.1f}" rx="2" class="ln-dash"/>'+t(x+19,f'{140-h:.1f}',fstr(HALF_QUARTER[1]),'t-small t-muted')
+                sx=ox+(a+1)*43+19;gx=x+19
+                b+=f'<path d="M{gx},183 Q{(gx+sx)/2},214 {sx+(6 if sx<gx else -6)},184" class="ln-dash"/>'+f'<polygon points="{sx},182 {sx+(9 if sx<gx else -9)},186 {sx+(5 if sx<gx else -5)},193" class="f-muted"/>'
+                b+=t(ox+107,236,'phần rơi ra ngoài dồn vào ở yên','t-small t-muted')
+    assert TM[0][0]==F(3,4) and TM[1][1]==F(1,2)
+    return fig(b,'<b>Quy luật di chuyển trên đường ray ba ô.</b> Cột là xác suất vật ở mỗi ô sau một bước; ô viền xanh là ô xuất phát. Từ ô giữa: ở yên 1/2, sang mỗi bên 1/4. Từ ô mép, bước sang ô không tồn tại (nét đứt) có xác suất 1/4; phần đó được dồn vào việc ở yên, nên ở yên thành 3/4. Bảng phát số đo có đúng hình dạng này, với “ô sau” đổi thành “số đo”.',248,'Quy luật di chuyển của HMM ba vị trí')
+
+
+def filter_prune():
+    def chain(ox,cols,ev,query,faded,title,notes):
+        s=t(ox+170,22,title,'t-small t-b')
+        xs=[ox+60+k*110 for k in range(cols)]
+        for k,x in enumerate(xs):
+            g=lambda body,name: f'<g opacity=".22">{body}</g>' if name in faded else body
+            if k<cols-1: s+=g(arrow(x+24,70,xs[k+1]-25,70),f'H{k+2}')
+            s+=g(arrow(x,94,x,136),f'E{k+1}')
+            s+=g(node(x,70,f'H{k+1}','nd-acc' if f'H{k+1}'==query else 'nd'),f'H{k+1}')
+            s+=g(node(x,160,f'E{k+1}','nd-ok' if f'E{k+1}' in ev else 'nd'),f'E{k+1}')
+        for k,n in enumerate(notes): s+=t(ox+170,212+k*20,n,'t-small t-muted')
+        return s
+    b=chain(0,3,{'E1','E2'},'H2',{'E3','H3'},'Hỏi lọc: P(H₂ | E₁, E₂)',['① E₃ là lá chưa quan sát → bỏ','② giờ H₃ thành lá chưa quan sát → bỏ'])
+    b+=arrow(352,115,392,115)
+    b+=chain(390,2,{'E1','E2'},'H2',set(),'Còn lại: HMM hai bước',['P(H₂ | E₁, E₂) là câu hỏi làm mượt','tại thời điểm cuối của chuỗi này'])
+    return fig(b,'<b>Lọc là làm mượt trên một HMM ngắn hơn.</b> Nút xanh lá là số đo đã có, nút xanh dương là biến được hỏi. Số đo tương lai E₃ chưa có nên bị bỏ, kéo theo H₃. Chuỗi còn lại kết thúc ở H₂, nên một thuật toán làm mượt trả lời được cả câu hỏi lọc.',262,'Câu hỏi lọc quy về làm mượt')
+
+
+def fb_combine():
+    X=[200,390,580];Y=[55,135,215];sx,ex=60,690;W=FB['w'];i0,v0=1,2;b=''
+    inc={a for a in range(3) if W(0,None,a) and W(1,a,v0)}
+    out={c for c in range(3) if W(2,v0,c)}
+    def seg(x1,y1,x2,y2,hl): return line(x1,y1,x2,y2,hl or 'ln-faint')
+    for a in range(3):
+        if W(0,None,a): b+=seg(sx+26,135,X[0]-40,Y[a],'ln-ch' if a in inc else None)
+    for i in range(1,3):
+        for a in range(3):
+            for c in range(3):
+                if not W(i,a,c): continue
+                hl='ln-ch' if (i==1 and c==v0 and a in inc) else 'ln-acc' if (i==2 and a==v0) else None
+                b+=seg(X[i-1]+40,Y[a],X[i]-40,Y[c],hl)
+    for c in range(3): b+=seg(X[2]+40,Y[c],ex-26,135,'ln-acc' if c in out else None)
+    b+=rect(sx-26,120,52,30,'start','nd-soft')+rect(ex-26,120,52,30,'end','nd-soft')
+    for i in range(3):
+        b+=t(X[i],22,f'H{i+1}','t-small t-b')
+        for v in range(3): b+=rect(X[i]-40,Y[v]-15,80,30,f'H{i+1} = {v}','nd-violet' if (i,v)==(i0,v0) else ('nd' if FB['S'][i][v] else 'nd-soft'))
+    f,bb,sv=FB['F'][i0][v0],FB['B'][i0][v0],FB['S'][i0][v0]
+    b+=t(X[1]-48,Y[v0]+36,f'F₂(2) = {fstr(f)}','t-small t-b t-ch','end')+t(X[1]+48,Y[v0]+36,f'B₂(2) = {fstr(bb)}','t-small t-b t-acc','start')
+    b+=t(375,276,f'S₂(2) = F · B = {fstr(f)} · {fstr(bb)} = {sv.numerator*(3072//sv.denominator)}/3072  →  chia cho {fstr(FB["z"]*3072)}/3072 được {fstr(FB["smooth"][i0][v0])}','t-small t-b')
+    assert f*bb==sv and FB['smooth'][i0][v0]==F(6,11)
+    return fig(b,f'<b>Ghép đường vào và đường ra tại một nút.</b> Các cạnh màu cam tạo thành mọi đường từ start tới H₂ = 2, tổng trọng số là F₂(2). Các cạnh xanh dương tạo thành mọi đường từ H₂ = 2 tới end, tổng là B₂(2). Ở đây có một đường vào (qua H₁ = 1) và hai đường ra. Mỗi đường vào nối được với mỗi đường ra, nên tổng trọng số các đường qua nút là tích F · B. Chia cho tổng trọng số mọi đường được P(H₂ = 2 | E) = {fstr(FB["smooth"][i0][v0])}.',292,'Ghép F và B tại một nút của lưới')
+
+
+def count_split():
+    b=t(360,20,'Dữ liệu: (g, r)','t-small t-b')
+    for k,(g,r) in enumerate(GR): b+=rect(190+k*70,30,60,26,f'({g}, {r})','nd-violet' if g=='d' else 'nd-ch')
+    for row,(g,name,cls) in enumerate([('d','chính kịch','nd-violet'),('c','hài','nd-ch')]):
+        y=110+row*110;sub=[r for gg,r in GR if gg==g]
+        b+=t(30,y-26,f'g = {g} ({name}): {len(sub)} phim','t-small t-b','start')
+        for k,r in enumerate(sub): b+=rect(30+k*58,y-12,52,24,f'r = {r}',cls)
+        b+=arrow(218,y,262,y)+t(240,y-8,f'÷ {len(sub)}','t-small t-b')
+        for r in range(1,6):
+            x=290+(r-1)*82;p=F(sub.count(r),len(sub));h=float(p)*62
+            b+=line(x,y+22,x+62,y+22,'ln-thin')+t(x+31,y+38,f'r = {r}','t-small t-muted')
+            if p: b+=f'<rect x="{x+12}" y="{y+22-h:.1f}" width="38" height="{h:.1f}" rx="2" style="fill:var(--accent);fill-opacity:.8"/>'+t(x+31,f'{y+16-h:.1f}',fstr(p),'t-small t-b')
+            else: b+=t(x+31,y+16,'0','t-small t-muted')
+    return fig(b,'<b>Mỗi hàng của bảng p_R(r | g) được học riêng.</b> Tách năm ví dụ theo thể loại. Trong mỗi nhóm, đếm từng điểm rồi chia cho số phim của nhóm: nhóm d chia cho 3, nhóm c chia cho 2. Những điểm chưa xuất hiện trong nhóm được ước lượng bằng 0; mục 5 sẽ sửa chuyện này.',272,'Đếm và chuẩn hóa theo từng hàng')
+
+
+def laplace_bars():
+    sub=[r for g,r in GR if g=='c'];b=''
+    for k,lam in enumerate([0,1]):
+        ox=20+k*360;c,p=count_norm(sub,range(1,6),lam);tot=sum(c.values())
+        b+=t(ox+160,22,'Không làm mượt' if lam==0 else f'λ = {lam}: thêm {lam} số đếm ảo vào mọi ô','t-small t-b')
+        for r in range(1,6):
+            x=ox+12+(r-1)*62
+            for j in range(c[r]):
+                real=j>=lam
+                b+=f'<rect x="{x+8}" y="{120-(j+1)*28}" width="42" height="24" rx="3" '+('style="fill:var(--chance);fill-opacity:.8"/>' if real else 'class="nd-soft" style="stroke-dasharray:4 3"/>')
+            b+=line(x,124,x+58,124,'ln-thin')+t(x+29,140,f'r = {r}','t-small t-muted')
+            b+=t(x+29,f'{112-c[r]*28:.0f}',fstr(p[r]) if p[r] else '0','t-small t-b' if p[r] else 't-small t-muted')
+        b+=t(ox+160,168,f'mẫu số = {tot}','t-small t-muted')
+    assert count_norm(sub,range(1,6),1)[1][2]==F(1,7)
+    return fig(b,'<b>Laplace smoothing là thêm số đếm ảo.</b> Hàng c có hai phim hài, chấm 1 và 5 sao. Bên trái chỉ có số đếm thật (ô đặc), nên điểm 2, 3, 4 có xác suất 0. Bên phải, mỗi điểm được thêm một số đếm ảo (ô nhạt viền đứt) trước khi chuẩn hóa: mẫu số thành 2 + 5 = 7, và mọi điểm đều có xác suất dương.',182,'Số đếm ảo của Laplace smoothing')
+
+
+def em_cycle():
+    b=''
+    for ox,title,top,bot,left,right in [(0,'EM (mục này)','E-step: suy luận ra q(h)','M-step: đếm có trọng số','tham số θ','q(h) cho từng ví dụ'),
+                                        (370,'K-means (bài 1.3)','gán mỗi điểm vào cụm gần nhất','đặt lại tâm cụm','tâm các cụm','cụm của từng điểm')]:
+        b+=t(ox+175,22,title,'t-b')
+        b+=rect(ox+20,88,120,40,left,'nd-acc')+rect(ox+210,88,130,40,right,'nd-violet' if ox==0 else 'nd')
+        b+=f'<path d="M{ox+80},86 Q{ox+175},30 {ox+268},84" class="ln-ink"/>'+f'<polygon points="{ox+275},88 {ox+262},84 {ox+270},76" class="f-ink"/>'
+        b+=f'<path d="M{ox+275},130 Q{ox+175},186 {ox+86},132" class="ln-ink"/>'+f'<polygon points="{ox+79},128 {ox+92},132 {ox+84},140" class="f-ink"/>'
+        b+=t(ox+175,52,top,'t-small t-b')+t(ox+175,176,bot,'t-small t-b')
+    b+=t(360,212,'EM gán mềm: mỗi ví dụ chia theo xác suất q(h)  ·  K-means gán cứng: mỗi điểm thuộc đúng một cụm','t-small t-muted')
+    return fig(b,'<b>EM và K-means là cùng một vòng lặp.</b> Biết tham số thì đoán được phần ẩn; biết phần ẩn thì đếm được tham số. Cả hai thuật toán bắt đầu từ một tham số đoán, rồi luân phiên hai bước. Khác biệt duy nhất là EM giữ lại độ không chắc chắn về phần ẩn dưới dạng phân phối q(h).',226,'Vòng lặp EM so với K-means')
+
+
+def em_soft():
+    q=EM_ONE['q'];b=t(95,20,'Ví dụ thiếu G','t-small t-b')+t(360,20,'E-step: chép thành ví dụ đầy đủ, trọng số q(g)','t-small t-b')
+    for k,ex in enumerate(EM_DATA):
+        y=50+k*96
+        b+=rect(40,y+22,110,30,f'(?, {ex[0]}, {ex[1]})','nd-soft')
+        for j,g in enumerate('cd'):
+            yy=y+j*40;w=float(q[ex,g])*260
+            b+=arrow(152,y+37,228,yy+15)
+            b+=rect(232,yy,96,30,f'({g}, {ex[0]}, {ex[1]})','nd-ch' if g=='c' else 'nd-violet')
+            b+=f'<rect x="340" y="{yy+6}" width="{w:.1f}" height="18" rx="3" style="fill:var({"--chance" if g=="c" else "--violet"});fill-opacity:.75"/>'+t(346+w,yy+20,f'q({g}) = {float(q[ex,g]):.2f}','t-small t-b','start')
+    return fig(b,'<b>E-step biến mỗi ví dụ thiếu thành hai ví dụ đầy đủ có trọng số.</b> Với tham số khởi tạo, phim (2, 2) giống phim hài hơn nên bản c nặng 0.69, bản d nặng 0.31; phim (1, 2) không nghiêng về bên nào nên mỗi bản nặng 0.50. M-step đếm các bản chép này như dữ liệu đầy đủ ở mục 2, chỉ thay mỗi lần đếm 1 bằng trọng số q.',250,'E-step chia ví dụ theo trọng số')
+
+
 FIGURES={
     'track-graph':track_graph(), 'tracking-table':tracking_table(), 'marginal-bars':marginal_bars(),
     'ising':ising(), 'pixel':pixel(), 'categorical':categorical(), 'aus-blanket':australia(blanket=True),
@@ -732,6 +862,8 @@ FIGURES.update({
     'rating-bars':rating_bars(), 'gr-tables':gr_tables(), 'sharing':sharing_fig(), 'shared-tables':shared_tables(),
     'likelihood-curve':likelihood_curve(), 'laplace-tables':laplace_tables(), 'lambda-curve':lambda_curve(),
     'em-estep':EM_E, 'em-mstep':EM_M, 'cipher-hmm':cipher_hmm(),
+    'hmm-track':hmm_track(), 'filter-prune':filter_prune(), 'fb-combine':fb_combine(),
+    'count-split':count_split(), 'laplace-bars':laplace_bars(), 'em-cycle':em_cycle(), 'em-soft':em_soft(),
 })
 
 NUMBERS={
