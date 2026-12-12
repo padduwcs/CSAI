@@ -102,13 +102,13 @@ let browser;
   const dup=await page.locator('[id]').evaluateAll(es=>{const ids=es.map(e=>e.id);return ids.filter((x,i)=>ids.indexOf(x)!==i);});assert.deepEqual(dup,[]);
   await page.screenshot({path:path.join(out,'chapter6.png'),fullPage:true});
   await load('chuong.html?c=7','#chapter .ch-lesson');assert.equal(await page.locator('.ch-lesson').count(),2);
-  assert.equal(await page.locator('.toc a').count(),16);assert.equal(await page.locator('.sim').count(),5);
+  assert.equal(await page.locator('.toc a').count(),15);assert.equal(await page.locator('.sim').count(),5);
   assert.equal(await page.locator('.sim-note').filter({hasText:'Không tải được'}).count(),0);
   await page.screenshot({path:path.join(out,'chapter7.png'),fullPage:true});
   await load('chuong.html?c=all','#chapter .ch-lesson');assert.equal(await page.locator('.ch-lesson').count(),17);
   assert.equal(await page.locator('#chapter .sim').count(),30);
   assert.ok(await page.locator('#chapter .diagram-open').count()>0);
-  assert.equal(await page.locator('#chapter details.quiz').count(),53);
+  assert.equal(await page.locator('#chapter details.quiz').count(),50);
   await page.evaluate(()=>document.querySelectorAll('#chapter details').forEach(d=>d.open=true));
   for(const width of [320,360,390,768]){
     await page.setViewportSize({width,height:844});
