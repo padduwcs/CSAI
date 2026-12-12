@@ -95,7 +95,7 @@ const F={},NUM={};
   s+=arrow(224,107,478,107,'ln-dash','f-muted')+t(350,100,'hàm diễn giải','t-small t-muted');
   s+=arrow(224,213,478,213,'ln-dash','f-muted')+t(350,206,'hàm diễn giải','t-small t-muted');
   s+=t(640,117,'1 mô hình','t-small t-muted','start')+t(640,223,'2 mô hình','t-small t-muted','start');
-  F['ingredients']=fig(s,'<b>Ba thành phần của một logic.</b> Cú pháp cho biết công thức nào viết được. Ngữ nghĩa gắn mỗi công thức với tập mô hình làm nó đúng; ô tô màu là mô hình thuộc tập. Luật suy diễn biến đổi công thức mà không nhìn vào mô hình. Ở đây, từ Rain ∧ Wet suy ra Rain, và tập mô hình của Rain chứa trọn tập của Rain ∧ Wet.',256,'Cú pháp, ngữ nghĩa và luật suy diễn');
+  F['ingredients']=fig(s,'Mỗi ô là một tình huống. Các ô thỏa Rain ∧ Wet đều nằm trong tập các ô thỏa Rain. Đó là lý do ta có thể suy ra Rain từ Rain ∧ Wet.',256,'Cú pháp, ngữ nghĩa và luật suy diễn');
 }
 const W0={A:1,B:1,C:0},TR=L.trace('(¬A ∧ B) ↔ C',W0);
 {
@@ -112,7 +112,7 @@ F['truth-table']=table([M('\\mathcal{I}(f,w)'),M('\\mathcal{I}(g,w)'),M('\\lnot 
   list.forEach(f=>{const m=kmap(x,10,syms,w=>L.evaluate(f,w),{title:'M('+f+')'});s+=m.s;x+=m.w+46;});
   const kb=kmap(x,10,syms,w=>L.satisfies(w,['Rain','Rain → Wet'].map(L.parse)),{title:'M({Rain, Rain → Wet})',cls:'f-ok'});s+=kb.s;
   const n=L.worlds(syms).filter(w=>L.evaluate('Rain ∨ Wet',w)).length;
-  F['models-grid']=fig(s,`<b>Mỗi công thức là một tập mô hình.</b> Hàng là giá trị của Rain, cột là giá trị của Wet; ô tô màu là mô hình làm công thức đúng. Rain ∨ Wet đúng ở ${n} trong 4 mô hình. Cơ sở tri thức {Rain, Rain → Wet} ứng với phần giao của hai tập: chỉ còn mô hình mưa và ướt.`,112,'Tập mô hình của các công thức trên Rain và Wet');
+  F['models-grid']=fig(s,`Hàng biểu thị Rain, cột biểu thị Wet. Rain ∨ Wet đúng ở ${n} trong 4 ô. Ở lưới cuối, chỉ còn một ô thỏa cả Rain lẫn Rain → Wet, ứng với trời mưa và đường ướt.`,112,'Tập mô hình của các công thức trên Rain và Wet');
 }
 { // Ba quan hệ giữa KB và f
   const panel=(x,kind,title,ex,tell,ask)=>{
@@ -130,7 +130,7 @@ F['truth-table']=table([M('\\mathcal{I}(f,w)'),M('\\mathcal{I}(g,w)'),M('\\lnot 
   let s=panel(16,'entail','KB kéo theo f','Rain ∧ Snow ⊨ Snow','Tell: “Đã biết rồi”','Ask: “Có”');
   s+=panel(255,'contradict','KB mâu thuẫn với f','Rain ∧ Snow và ¬Snow','Tell: “Không tin”','Ask: “Không”');
   s+=panel(494,'contingent','f bất định','KB = {Rain}, f = Snow','Tell: “Đã ghi nhận”','Ask: “Không biết”');
-  F['three-cases']=fig(s,'<b>Ba quan hệ có thể có giữa KB và một công thức mới f.</b> Khung là mọi mô hình. Kéo theo: M(KB) nằm trọn trong M(f). Mâu thuẫn: hai tập không giao nhau. Bất định: giao nhau một phần, nên thêm f sẽ thu hẹp M(KB) thật sự.',255,'Kéo theo, mâu thuẫn, bất định');
+  F['three-cases']=fig(s,'Mỗi khung chứa tất cả các mô hình. Từ trái sang phải, phần giao với M(f) lần lượt chiếm toàn bộ M(KB), không chứa ô nào và chỉ chiếm một phần M(KB).',255,'Kéo theo, mâu thuẫn, bất định');
 }
 { // Quy Tell/Ask về thỏa được
   let s=box(20,40,210,40,'KB ∪ {¬f} thỏa được?','nd-violet','t-small t-b');
@@ -140,7 +140,7 @@ F['truth-table']=table([M('\\mathcal{I}(f,w)'),M('\\mathcal{I}(g,w)'),M('\\lnot 
   s+=arrow(422,80,422,140)+t(429,114,'không','t-small t-min','start')+box(337,142,170,36,'KB mâu thuẫn với f','nd-min','t-small t-b');
   s+=arrow(522,60,580,60)+t(551,52,'có','t-small t-ok');
   s+=box(582,40,120,40,'f bất định','nd-ch','t-small t-b');
-  F['sat-tree']=fig(s,'<b>Hai câu hỏi thỏa được đủ để phân loại.</b> Nếu thêm ¬f mà không còn mô hình nào thì mọi mô hình của KB đều thỏa f. Nếu không, hỏi tiếp với f: không còn mô hình nào nghĩa là f trái với KB; còn mô hình thì f bất định.',200,'Quy Ask và Tell về bài toán thỏa được');
+  F['sat-tree']=fig(s,'Nếu thêm ¬f mà không còn mô hình nào, ta có thể trả lời “Có” ngay. Nếu vẫn còn mô hình, phép thử với f giúp phân biệt “Không” với “Không biết”.',200,'Quy Ask và Tell về bài toán thỏa được');
 }
 { // SAT là CSP
   const kb=['A ∨ B','B ↔ ¬C'],sols=L.worlds(['A','B','C']).filter(w=>L.satisfies(w,kb.map(L.parse)));
@@ -160,7 +160,7 @@ F['truth-table']=table([M('\\mathcal{I}(f,w)'),M('\\mathcal{I}(g,w)'),M('\\lnot 
   const b=g2.bad[0];
   s+=t(W/2,132,'Phần giao nằm trọn trong M(Wet): modus ponens đúng đắn','t-small t-b t-ok');
   s+=t(W/2,268,`Mô hình Rain = ${b.Rain}, Wet = ${b.Wet} (viền đỏ) thuộc phần giao nhưng không thuộc M(Rain): luật này không đúng đắn`,'t-small t-b t-min');
-  F['mp-sound']=fig(s,'<b>Kiểm tra một luật bằng tập mô hình.</b> Hàng trên: Rain và Rain → Wet cho ra Wet. Hàng dưới: Wet và Rain → Wet cho ra Rain, tức suy ngược từ kết quả về nguyên nhân. Đường có thể ướt vì lý do khác (tưới cây), nên luật thứ hai sai.',280,'Modus ponens đúng đắn, suy ngược thì không');
+  F['mp-sound']=fig(s,'Hàng trên minh họa modus ponens. Ở hàng dưới, ô viền đỏ bác bỏ suy luận ngược. Đường có thể ướt do tưới cây dù trời không mưa.',280,'Modus ponens đúng đắn, suy ngược thì không');
 }
 { // Cốc nước: đúng đắn và đầy đủ
   const glass=(x,level,title,sub,over)=>{
@@ -179,7 +179,7 @@ F['truth-table']=table([M('\\mathcal{I}(f,w)'),M('\\mathcal{I}(g,w)'),M('\\lnot 
 { // Modus ponens không đầy đủ
   const syms=['Rain','Snow','Wet'],g=ruleCheck(syms,['Rain','Rain ∨ Snow → Wet'],'Wet',12,false);
   assert.equal(g.bad.length,0);
-  F['mp-incomplete']=fig(g.render((720-g.width)/2),'<b>Wet được kéo theo, nhưng modus ponens không suy ra được.</b> Hàng là Rain; cột là hai giá trị của Snow (dòng số trên) và Wet (dòng số dưới). Phần giao nằm trọn trong M(Wet), nên KB ⊨ Wet. Nhưng luật có tiền đề là Rain ∨ Snow, không phải Rain, nên modus ponens không khớp được với sự kiện Rain.',140,'Modus ponens không đầy đủ');
+  F['mp-incomplete']=fig(g.render((720-g.width)/2),'Mỗi hàng ứng với một giá trị của Rain. Hai dòng số trên các cột lần lượt chỉ Snow và Wet. Phần giao nằm trọn trong M(Wet), nên KB ⊨ Wet.',140,'Modus ponens không đầy đủ');
 }
 { // Số: P(Rain | KB) với phân phối đều trên mô hình, sau ba câu Tell đầu của mô phỏng
   const sc=configs('logic-1-menh-de.html','tell-ask')[0];
@@ -202,12 +202,12 @@ F['truth-table']=table([M('\\mathcal{I}(f,w)'),M('\\mathcal{I}(g,w)'),M('\\lnot 
   const cfg=configs('logic-2-phan-giai-bac-nhat.html','forward')[0],fc=L.forwardChain(cfg);
   const build=sym=>{const r=fc.known.get(sym);return r.from.length?{text:sym,derived:true,kids:[...r.from.map(build),{text:fc.kb[r.rule].text,rule:true}]}:{text:fc.kb[r.rule].text,leaf:true};};
   const tree=drawTree(build(cfg.goal),{slot:118,level:62,nodeCls:n=>n.derived?'nd-ok':'nd-acc',label:n=>n.text});
-  F['derivation']=fig(tree.s,'<b>Cây dẫn xuất của Traffic.</b> Lá (xanh dương) là công thức có sẵn trong KB; mỗi nút xanh lá được suy ra bằng một lần modus ponens từ các con của nó. Tiền đề nào dùng cho nhiều luật thì cây thành một DAG.',tree.h,'Cây dẫn xuất');
+  F['derivation']=fig(tree.s,'Các lá màu xanh dương là dữ kiện và quy tắc có sẵn. Mỗi nút xanh lá là kết quả của một lần áp dụng modus ponens. Nếu gộp các nút biểu diễn cùng một tiền đề được dùng nhiều lần, ta có một đồ thị có hướng không chu trình (DAG).',tree.h,'Cây dẫn xuất');
 }
 { // Phân giải đúng đắn
   const syms=['Rain','Snow','Traffic'],g=ruleCheck(syms,['Rain ∨ Snow','¬Snow ∨ Traffic'],'Rain ∨ Traffic',12,false);
   assert.equal(g.bad.length,0);
-  F['res-sound']=fig(g.render((720-g.width)/2),'<b>Phân giải đúng đắn.</b> Hàng là Rain; cột là Snow (dòng số trên) và Traffic (dòng số dưới). Mọi mô hình thỏa cả Rain ∨ Snow lẫn ¬Snow ∨ Traffic đều thỏa Rain ∨ Traffic. Lý do: nếu Snow sai thì Rain phải đúng; nếu Snow đúng thì Traffic phải đúng.',140,'Phân giải đúng đắn');
+  F['res-sound']=fig(g.render((720-g.width)/2),'Mỗi hàng ứng với một giá trị của Rain, mỗi cột ứng với một cặp giá trị của Snow và Traffic. Mọi ô thuộc phần giao đều thỏa Rain ∨ Traffic.',140,'Phân giải đúng đắn');
 }
 { // Các bước chuyển sang CNF
   const steps=L.cnfSteps('(Summer → Snow) → Bizarre');
@@ -231,7 +231,7 @@ F['truth-table']=table([M('\\mathcal{I}(f,w)'),M('\\mathcal{I}(g,w)'),M('\\lnot 
   s+=t(74,66,'alice','t-small t-ok t-b','end')+t(326,66,'bob, robert','t-small t-ok t-b','start')+t(200,198,'arithmetic','t-small t-ok t-b');
   const rows=['w(alice) = o₁','w(bob) = w(robert) = o₂','w(arithmetic) = o₃','w(Student) = {o₁}','w(Knows) = {(o₁, o₃), (o₂, o₃)}'];
   s+=t(440,42,'Mô hình gán','t-small t-b','start');rows.forEach((r,k)=>{s+=t(440,68+k*26,r,'t-small t-mono','start');});
-  F['fol-model']=fig(s,'<b>Một mô hình bậc nhất vẽ thành đồ thị.</b> Nút là đối tượng; nhãn xanh lá là ký hiệu hằng trỏ tới đối tượng; cạnh có hướng là vị từ hai ngôi; vị từ một ngôi là nhãn trên nút. Ở đây bob và robert là hai tên của cùng một người.',220,'Mô hình bậc nhất');
+  F['fol-model']=fig(s,'Mỗi nút là một đối tượng. Nhãn xanh lá chỉ tên của đối tượng. Vị từ một ngôi được ghi trên nút, còn vị từ hai ngôi được biểu diễn bằng một cạnh có hướng.',220,'Mô hình bậc nhất');
 }
 { // Tên duy nhất và đóng miền
   const panel=(x,title,objs,verdict,ok)=>{
@@ -302,7 +302,7 @@ const knowsWorld=edges=>(x,y)=>edges.some(([a,b])=>a===x&&b===y);
     s+=verdict('∀x ∃y Knows(x, y)',ae,252)+verdict('∃y ∀x Knows(x, y)',ea,278);
   });
   assert.deepEqual(res,[[true,false],[true,true]]);
-  F['quant-order']=fig(s,'<b>Đổi thứ tự lượng từ là đổi nghĩa.</b> Mũi tên từ x tới y nghĩa là Knows(x, y). Bên trái, mỗi người biết một người khác nhau: câu ∀x ∃y đúng, nhưng không ai được cả ba người biết, nên câu ∃y ∀x sai. Bên phải, cả ba đều biết carol (kể cả carol, vì x chạy qua mọi đối tượng), nên cả hai câu đều đúng. Câu ∃y ∀x đúng thì câu ∀x ∃y chắc chắn đúng; chiều ngược lại thì không.',318,'Thứ tự lượng từ');
+  F['quant-order']=fig(s,'Mũi tên từ x đến y biểu thị Knows(x, y). Bên trái, mỗi người biết ai đó nhưng không ai được cả nhóm biết. Bên phải, cả ba đều biết Carol, kể cả chính Carol. Vì vậy ∃y ∀x ở đây kéo theo ∀x ∃y, còn chiều ngược lại không đúng.',318,'Thứ tự lượng từ');
 }
 { // ∀ đi với →, ∃ đi với ∧
   const worlds=[{title:'Thế giới 1: mọi sinh viên đều biết số học',q:'∀',objs:[['alice',1,1],['bob',1,1],['cái bàn',0,0]]},
@@ -326,7 +326,7 @@ const knowsWorld=edges=>(x,y)=>edges.some(([a,b])=>a===x&&b===y);
     s+=t(gx+right*CW2+CW2/2,yb+48,'đúng ý','t-small t-b t-ok')+t(gx+wrong*CW2+CW2/2,yb+48,'sai ý','t-small t-b t-min');
   });
   assert.deepEqual(res,[[1,0],[1,0]]);
-  F['quant-connective']=fig(s,'<b>Vì sao ∀ đi với →, ∃ đi với ∧.</b> Mỗi hàng là một đối tượng; S = Student(x), K = Knows(x, arithmetic). Hai cột cuối là giá trị của hai cách viết với từng đối tượng; ∀ là hội cả cột, ∃ là tuyển cả cột. Thế giới 1 đúng là “mọi sinh viên đều biết số học”, nhưng cách viết bằng ∧ cho 0 vì cái bàn không phải sinh viên. Thế giới 2 không có sinh viên nào biết số học, nhưng cách viết ∃ bằng → vẫn cho 1, cũng vì cái bàn: vế trái sai nên phép kéo theo đúng.',232,'Lượng từ đi với phép nối nào');
+  F['quant-connective']=fig(s,'Mỗi hàng ứng với một đối tượng. S và K lần lượt viết tắt cho Student(x) và Knows(x, arithmetic). Để kiểm tra ∀, lấy phép hội của cả cột. Với ∃, lấy phép tuyển. Hàng cuối trong mỗi bảng cho thấy cái bàn ảnh hưởng đến kết quả ra sao.',232,'Lượng từ đi với phép nối nào');
 }
 { // Skolem hóa: hàm khi ∃ nằm trong ∀, hằng khi ∃ đứng ngoài
   const xs=['alice','bob','carol'],panel=(ox,title,formula,after,map,fname)=>{
@@ -341,7 +341,7 @@ const knowsWorld=edges=>(x,y)=>edges.some(([a,b])=>a===x&&b===y);
   };
   let s=panel(0,'∃ nằm trong ∀: người yêu phụ thuộc x','∀x ∃y Loves(y, x)','⇒ ∀x Loves(Z(x), x)',{alice:'dan',bob:'eve',carol:'dan'},'Z(x)');
   s+=panel(360,'∃ đứng ngoài: một người cho tất cả','∃y ∀x Loves(y, x)','⇒ ∀x Loves(c, x)',{alice:'dan',bob:'dan',carol:'dan'},'c');
-  F['skolem']=fig(s,'<b>Skolem hóa đặt tên cho điều được hứa là “tồn tại”.</b> Mũi tên từ y tới x nghĩa là Loves(y, x). Trái: mỗi người được một người nào đó yêu, và người đó có thể khác nhau theo x (alice và carol được dan yêu, bob được eve yêu); hàm mới Z chọn ra người ấy, Z(x). Phải: một người yêu tất cả, không phụ thuộc x, nên chỉ cần một hằng mới c. Công thức sau Skolem hóa thỏa được khi và chỉ khi công thức gốc thỏa được, và chứng minh bằng phản chứng chỉ cần chừng đó.',280,'Hàm Skolem và hằng Skolem');
+  F['skolem']=fig(s,'Mũi tên đi từ người yêu đến người được yêu. Bên trái, Z chọn Dan cho Alice và Carol, chọn Eve cho Bob. Bên phải, chỉ cần một tên c để chỉ Dan trong cả ba trường hợp.',280,'Hàm Skolem và hằng Skolem');
 }
 
 /* ---------- Ghi vào HTML ---------- */
