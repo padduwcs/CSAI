@@ -13,21 +13,21 @@
 <main class="home" id="main">
   <div class="eyebrow">Cơ sở Trí tuệ nhân tạo · theo Stanford CS221 (Spring 2025)</div>
   <h1>Học AI từ con số 0, từng bước một</h1>
-  <p class="lead">Mười bảy bài giảng bằng tiếng Việt, đi từ việc dạy máy học từ dữ liệu, ra quyết định khi có rủi ro và có đối thủ, giải các bài toán ràng buộc, suy luận với thông tin chưa chắc chắn, đến suy luận logic. Mỗi khái niệm bắt đầu từ một bài toán thực tế, giải thích trực giác trước rồi mới đến công thức. Mỗi thuật toán đều có ví dụ tính tay và mô phỏng chạy từng bước.</p>
+  <p class="lead">17 bài giảng tiếng Việt đưa bạn từ dự đoán giá nhà đến tìm đường, ra quyết định, suy luận xác suất và logic. Hãy thử giải từng bài toán bằng tay rồi đối chiếu với 30 mô phỏng tương tác.</p>
 
   <div class="road">
     <section class="ch">
       <div class="k">Chương 1</div><h2><a class="ch-go" href="chuong.html?c=1" title="Đọc cả chương">Học máy<span class="arr" aria-hidden="true">→</span></a></h2>
       <p>Dạy máy rút ra quy luật từ ví dụ: mô hình, hàm mất mát, gradient descent, mạng nơ-ron, tổng quát hóa.</p>
       <a class="l" href="ml-1-hoi-quy-phan-loai.html"><b>1.1</b><span>Hồi quy và phân loại tuyến tính<small>loss, gradient descent, SGD, hinge loss</small></span></a>
-      <a class="l" href="ml-2-phi-tuyen-mang-noron.html"><b>1.2</b><span>Đặc trưng phi tuyến, mạng nơ-ron, lan truyền ngược<small>Group DRO, feature templates, backprop</small></span></a>
+      <a class="l" href="ml-2-phi-tuyen-mang-noron.html"><b>1.2</b><span>Đặc trưng phi tuyến, mạng nơ-ron, lan truyền ngược<small>mẫu đặc trưng, backprop, Group DRO</small></span></a>
       <a class="l" href="ml-3-tong-quat-hoa-kmeans.html"><b>1.3</b><span>Tổng quát hóa, thực hành tốt, k‑means<small>overfitting, regularization, train/val/test</small></span></a>
     </section>
     <section class="ch">
       <div class="k">Chương 2</div><h2><a class="ch-go" href="chuong.html?c=2" title="Đọc cả chương">Tìm kiếm<span class="arr" aria-hidden="true">→</span></a></h2>
       <p>Tìm chuỗi hành động rẻ nhất trong thế giới tất định: từ duyệt cây đến UCS và A*.</p>
       <a class="l" href="search-1-mo-hinh-dp.html"><b>2.1</b><span>Mô hình hóa, tìm kiếm trên cây, quy hoạch động<small>trạng thái, DFS, BFS, DFS-ID, FutureCost</small></span></a>
-      <a class="l" href="search-2-ucs-astar.html"><b>2.2</b><span>UCS, học chi phí và A*<small>tính đúng của UCS, structured perceptron, heuristic, relaxation</small></span></a>
+      <a class="l" href="search-2-ucs-astar.html"><b>2.2</b><span>UCS, A* và học chi phí<small>tính đúng của UCS, heuristic, relaxation, structured perceptron</small></span></a>
     </section>
     <section class="ch">
       <div class="k">Chương 3</div><h2><a class="ch-go" href="chuong.html?c=3" title="Đọc cả chương">Quyết định Markov<span class="arr" aria-hidden="true">→</span></a></h2>
@@ -64,7 +64,7 @@
   </div>
 
   <h2 style="border:0;padding:0;margin-top:1rem">Cách đọc bài</h2>
-  <p>Các bài nối tiếp nhau, vì vậy nên học theo thứ tự. Mỗi bài mở đầu bằng “Bạn sẽ hiểu” và “Cần biết trước”, và kết thúc bằng “Ghi nhớ” cùng câu hỏi tự kiểm tra. Các khung màu có vai trò cố định:</p>
+  <p>Nếu mới bắt đầu, bạn nên học theo thứ tự. Đầu mỗi bài có mục tiêu và kiến thức cần biết trước. Hãy thử trả lời các câu tự kiểm tra trước khi mở lời giải. Cuối bài có phần tóm tắt để bạn ôn lại.</p>
   <div class="compare">
     <div class="box problem" style="margin:0"><div class="box-h">Bài toán / Vấn đề</div><p>Tình huống thực tế khiến khái niệm mới xuất hiện.</p></div>
     <div class="box idea" style="margin:0"><div class="box-h">Ý tưởng</div><p>Trực giác cốt lõi, đọc trước khi vào công thức.</p></div>
@@ -73,7 +73,7 @@
     <div class="box pitfall" style="margin:0"><div class="box-h">Dễ nhầm</div><p>Phân biệt các khái niệm, thuật toán hay bị lẫn.</p></div>
     <div class="box recap" style="margin:0"><div class="box-h">Ghi nhớ</div><p>Tóm tắt điều cốt lõi của bài.</p></div>
   </div>
-  <p style="margin-top:1.4rem">Các khung <b>mô phỏng</b> có nút “Bước tiếp ▶” để chạy thuật toán từng bước. Mọi con số trong mô phỏng đều được tính bằng code từ dữ liệu ví dụ, nên bạn có thể dùng chúng để đối chiếu khi tự tính tay.</p>
+  <p style="margin-top:1.4rem">Trong mỗi <b>mô phỏng</b>, hãy dự đoán kết quả rồi nhấn “Bước tiếp ▶” để kiểm tra. Chọn “Phóng to” để đọc nhãn trên hình và cuộn xem từng phần của sơ đồ.</p>
   <p class="src">Nguồn chính: <a href="https://stanford-cs221.github.io/spring2025/modules/">Stanford CS221 · Spring 2025 modules</a> và các slide thuyết trình của lớp.</p>
 </main>
 </body></html>

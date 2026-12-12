@@ -29,7 +29,7 @@
 <p>Có ba thùng, mỗi thùng chứa hai con số: <b>A = {−50, 50}</b>, <b>B = {1, 3}</b>, <b>C = {−5, 15}</b>. Bạn chọn một thùng. Sau đó <em>đối thủ</em> chọn một số trong thùng đó, và bạn nhận đúng số tiền ấy. Bạn muốn số càng lớn càng tốt. Nên chọn thùng nào?</p>
 </div>
 
-<p>Câu trả lời phụ thuộc hoàn toàn vào việc <strong>ta tin đối thủ chọn thế nào</strong>:</p>
+<p>Trước khi xem bảng, hãy ghi lại hai lựa chọn. Bạn chọn thùng nào nếu đối thủ tung đồng xu để chọn số? Bạn có đổi thùng nếu họ nhìn cả hai số rồi cố tình chọn số nhỏ hơn?</p>
 <div class="tbl-wrap"><table class="tbl">
 <tr><th>Giả định về đối thủ</th><th>A</th><th>B</th><th>C</th><th>Nên chọn</th></tr>
 <tr><td>Chọn ngẫu nhiên (mỗi số 50%)</td><td class="n">\(\frac{-50+50}{2} = 0\)</td><td class="n">\(2\)</td><td class="n">\(5\)</td><td><b>C</b> (kỳ vọng 5)</td></tr>
@@ -167,7 +167,7 @@
 <p>Minimax là tìm kiếm trên cây nên phải duyệt toàn bộ cây. Với hệ số phân nhánh \(b\) và \(d\) lượt mỗi người (cây sâu \(2d\)), thời gian là \(O(b^{2d})\), bộ nhớ \(O(d)\) nếu duyệt theo chiều sâu. Cờ vua có \(b \approx 35\) và một ván khoảng \(d \approx 50\) lượt mỗi bên, tức là \(35^{100}\) nút. Không máy tính nào chạy nổi. Bài 4.2 sẽ giải quyết vấn đề này.</p>
 
 <div class="box recap"><div class="box-h">Ghi nhớ</div>
-<p>Trò chơi = tìm kiếm + \(\text{Player}(s)\) + Utility cuối ván. Mọi thuật toán đều tính giá trị từ lá lên, chỉ khác phép tính ở nút đối thủ: <b>tổng theo xác suất</b> (game evaluation, expectimax) hoặc <b>min</b> (minimax). Minimax cho một mức đảm bảo dưới, nhưng chỉ tối ưu khi đối thủ thật sự chơi tối ưu.</p>
+<p>Khi chấm hai chính sách đã biết, ta lấy trung bình theo cách chơi của mỗi bên. Khi được tự chọn nước, ta lấy <b>max</b> ở lượt mình. Đến lượt đối thủ, <b>expectimax</b> lấy kỳ vọng theo xác suất đã giả định, còn <b>minimax</b> lấy giá trị nhỏ nhất. Minimax bảo đảm mức tốt nhất trong trường hợp xấu nhất. Nếu biết thói quen của đối thủ, đôi khi ta có thể đạt kỳ vọng cao hơn.</p>
 </div>
 
 <div class="box link"><div class="box-h">Bài tiếp theo</div>
@@ -175,7 +175,7 @@
 </div>
 
 <details class="quiz"><summary>Tự kiểm tra: trong trò ba thùng, nếu đối thủ chọn số nhỏ với xác suất 0.9 thì expectimax chọn thùng nào?</summary><div class="ans"><p>A: \(0.9(-50) + 0.1(50) = -40\). B: \(0.9(1) + 0.1(3) = 1.2\). C: \(0.9(-5) + 0.1(15) = -3\). Chọn B. Khi đối thủ gần như đối đầu, expectimax tự động tiến gần tới quyết định của minimax.</p></div></details>
-<details class="quiz"><summary>Tự kiểm tra: vì sao minimax là “cận dưới” cho agent nhưng không phải chiến lược tốt nhất mọi lúc?</summary><div class="ans"><p>Minimax tính giá trị tệ nhất có thể xảy ra, nên mọi đối thủ khác chỉ có thể cho agent bằng hoặc nhiều hơn. Nhưng chính sách tốt nhất phụ thuộc vào đối thủ thật. Nếu biết đối thủ hay mắc sai lầm, chọn nước “mạo hiểm” khai thác sai lầm đó sẽ có lợi hơn.</p></div></details>
+<details class="quiz"><summary>Tự kiểm tra: vì sao minimax là “cận dưới” cho agent nhưng không phải chiến lược tốt nhất mọi lúc?</summary><div class="ans"><p>Minimax tính giá trị tệ nhất có thể xảy ra, nên mọi đối thủ khác chỉ có thể cho agent bằng hoặc nhiều hơn. Nhưng chính sách tốt nhất phụ thuộc vào đối thủ thật. Nếu biết đối thủ hay mắc sai lầm, chọn nước “mạo hiểm” khai thác sai lầm đó có thể có lợi hơn.</p></div></details>
 
 <p class="src">Nguồn: Stanford CS221 Spring 2025 — <a href="https://stanford-cs221.github.io/spring2025/modules/">Games 1</a> (overview, modeling, game evaluation, expectimax, minimax); kịch bản thuyết trình Games 1 của lớp.</p>
 

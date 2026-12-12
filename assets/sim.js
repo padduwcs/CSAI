@@ -41,8 +41,8 @@ addEventListener('beforeprint',()=>STEPPERS.forEach(s=>s.toEnd()));
 addEventListener('afterprint',()=>STEPPERS.forEach(s=>s.restore()));
 function seg(ctl,options,cur,onChange){
   const s=document.createElement('span');s.className='seg';
-  options.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.v=v;if(v===cur)b.classList.add('on');s.append(b);});
-  s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));onChange(b.dataset.v);});
+  options.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.v=v;b.setAttribute('aria-pressed',String(v===cur));if(v===cur)b.classList.add('on');s.append(b);});
+  s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));});onChange(b.dataset.v);});
   ctl.append(s);return s;
 }
 function newSvg(parent,w,h){parent.innerHTML='';return S('svg',{viewBox:`0 0 ${w} ${h}`,role:'img'},parent);}
@@ -306,15 +306,17 @@ function viSim(root,cfg){
     states.forEach(s=>{if(ends.has(s)){Vn[s]=0;return;}let best=-Infinity,ba=null;for(const a in T[s]){const q=Q(s,a,Vp);if(q>best+1e-12){best=q;ba=a;}}Vn[s]=best;pn[s]=ba;});
     V.push(Vn);PI.push(pn);
   }
+  const wrap=document.createElement('div');
+  wrap.className='tbl-wrap';ui.viz.append(wrap);
   const steps=V.map((v,t)=>({t}));
   function render(step){
     const t=step.t;
-    let h=`<div class="tbl-wrap" style="margin:0"><table class="tbl"><tr><th>Vòng t</th>${states.map(s=>`<th class="n">V<sub>t</sub>(${s})</th>`).join('')}</tr>`;
+    let h=`<table class="tbl"><tr><th>Vòng t</th>${states.map(s=>`<th class="n">V<sub>t</sub>(${s})</th>`).join('')}</tr>`;
     const from=Math.max(0,t-5);
     if(from>0)h+=`<tr><td colspan="${states.length+1}" style="color:var(--muted)">… (ẩn ${from} vòng đầu)</td></tr>`;
     for(let k=from;k<=t;k++)h+=`<tr class="${k===t?'hl':''}"><td>${k}</td>${states.map(s=>`<td class="n">${ends.has(s)?'0':fmt(V[k][s])}</td>`).join('')}</tr>`;
     if(t>0)h+=`<tr class="good"><td>π<sub>${t}</sub></td>${states.map(s=>`<td class="n">${ends.has(s)?'—':PI[t][s]}</td>`).join('')}</tr>`;
-    h+='</table></div>';ui.viz.innerHTML=h;
+    wrap.innerHTML=h+'</table>';
     if(t===0){ui.side.innerHTML='<p style="margin:0">Vòng 0: chưa nhìn được bước nào về tương lai, nên mọi giá trị khởi tạo bằng 0.</p>';ui.note.innerHTML='Bấm “Bước tiếp” để thực hiện một vòng cập nhật Bellman cho mọi trạng thái.';return;}
     const Vp=V[t-1],s=focus;
     let d=`<h5>Chi tiết tại trạng thái ${s}, vòng ${t} (dùng V<sub>${t-1}</sub>)</h5>`;
@@ -400,12 +402,12 @@ function kmeansSim(root,cfg){
   const lossOf=(z,mu)=>z.reduce((s,k,i)=>k<0?s:s+d2(pts[i],mu[k]),0);
   steps.push({mu:mu.map(m=>m.slice()),z:z.slice(),phase:'init',note:`Khởi tạo ${K} tâm cụm (dấu ✕). Chưa điểm nào được gán cụm.`});
   for(let it=0;it<10;it++){
-    const nz=pts.map(p=>{let b=0;for(let k=1;k<K;k++)if(d2(p,mu[k])<d2(p,mu[b]))b=k;return b;});
+    const nz=pts.map((p,i)=>{let b=z[i]<0?0:z[i];for(let k=0;k<K;k++)if(d2(p,mu[k])<d2(p,mu[b]))b=k;return b;});
     const changed=nz.some((k,i)=>k!==z[i]);z=nz;
     steps.push({mu:mu.map(m=>m.slice()),z:z.slice(),phase:'assign',loss:lossOf(z,mu),note:`<b>Bước gán (cố định tâm, chọn z):</b> mỗi điểm về cụm có tâm gần nhất. ${changed?'Có điểm đổi cụm.':'Không điểm nào đổi cụm: thuật toán đã hội tụ.'} Loss = tổng bình phương khoảng cách = <b>${fmt(lossOf(z,mu))}</b>.`});
     if(!changed&&it>0)break;
     mu=mu.map((m,k)=>{const mem=pts.filter((p,i)=>z[i]===k);if(!mem.length)return m;return [mem.reduce((s,p)=>s+p[0],0)/mem.length,mem.reduce((s,p)=>s+p[1],0)/mem.length];});
-    steps.push({mu:mu.map(m=>m.slice()),z:z.slice(),phase:'update',loss:lossOf(z,mu),note:`<b>Bước cập nhật (cố định z, chọn tâm):</b> mỗi tâm dời về trung bình cộng các điểm của cụm mình. Loss giảm còn <b>${fmt(lossOf(z,mu))}</b>.`});
+    steps.push({mu:mu.map(m=>m.slice()),z:z.slice(),phase:'update',loss:lossOf(z,mu),note:`<b>Bước cập nhật (cố định z, chọn tâm):</b> mỗi tâm dời về trung bình cộng các điểm của cụm mình. Mất mát sau cập nhật là <b>${fmt(lossOf(z,mu))}</b>.`});
   }
   const xr=cfg.xr||[0,10],yr=cfg.yr||[0,8];
   function render(step){
@@ -813,18 +815,18 @@ function particleSim(root,cfg){
       });
       const ox=x0+m.obs[s.t]*bw+bw/2;S('polygon',{points:`${ox},${y0+22} ${ox-7},${y0+36} ${ox+7},${y0+36}`,class:'f-ok'},svg);
       haloText(svg,ox,y0+52,'đo E'+(s.t+1)+' = '+m.obs[s.t],'t-small t-ok t-b');
-      haloText(svg,x0,24,'t = '+(s.t+1)+' · '+({propose:'① đề xuất',weight:'② cân theo số đo',resample:'③ lấy lại'})[s.phase],'t-small t-b','start');
+      haloText(svg,x0,24,'t = '+(s.t+1)+' · '+({propose:'① đề xuất',weight:'② gán trọng số',resample:'③ lấy mẫu lại'})[s.phase],'t-small t-b','start');
     }
     let h='';
     if(s.phase!=='start'){
       const cur=s.phase==='weight'?s.mass:s.counts,ex=exact(s);
       const rows=m.dom.filter(v=>(cur[v]>0)||ex[v]>0.005).map(v=>[v,s.phase==='weight'?fmt(cur[v],3):cur[v]+' hạt',fmt(ex[v],3)]);
-      h='<h5>'+(s.phase==='weight'?'Khối lượng sau khi cân (đã chuẩn hóa)':'Số hạt mỗi vị trí')+'</h5>'+probTable(['Vị trí',s.phase==='weight'?'Hạt':'Đếm','Chính xác'],rows);
+      h='<h5>'+(s.phase==='weight'?'Trọng số (đã chuẩn hóa)':'Số hạt mỗi vị trí')+'</h5>'+probTable(['Vị trí',s.phase==='weight'?'Hạt':'Đếm','Chính xác'],rows);
       if(s.phase==='resample'){const tv=0.5*m.dom.reduce((a,v)=>a+Math.abs(s.estimate[v]-ex[v]),0);h+='<p>Khoảng cách biến phân toàn phần tới đáp án: <b>'+fmt(tv,3)+'</b> (0 là trùng khớp).</p>';}
     }else h='<h5>Thiết lập</h5><p>'+m.size+' vị trí, '+m.n+' số đo: '+m.obs.join(', ')+'. Seed cố định nên mỗi lần mở trang thấy cùng kết quả.</p>';
     ui.side.innerHTML=h;
     const died=s.reset?' <b>Mọi hạt đều có trọng số 0</b>, nên rải lại hạt đều trên miền rồi cân lại.':'';
-    ui.note.innerHTML=s.phase==='start'?'K = '+K+' hạt. Mỗi vòng có ba việc: đề xuất theo phép chuyển, cân theo số đo, lấy lại K hạt.':s.phase==='propose'?(s.t===0?'Lấy K vị trí ban đầu theo p(h₁). Vạch cam: phân phối chính xác trước khi thấy số đo.':'Mỗi hạt tự đi một bước theo p(hₜ | hₜ₋₁). Đây mới là đoán, chưa dùng số đo mới; vạch cam là dự đoán chính xác.'):s.phase==='weight'?'Nhân mỗi hạt với p(eₜ | hₜ): hạt ở gần số đo được trọng số lớn, hạt quá xa bị trọng số 0. Vạch cam giờ là xác suất lọc chính xác.'+died:'Lấy K lần, có hoàn lại, theo các trọng số đã chuẩn hóa. Hạt nặng có thể được nhân bản, hạt nhẹ có thể biến mất.'+(index===steps.length-1?' <b>Hết chuỗi số đo.</b> Tăng K hoặc chạy lại để thấy độ dao động của ước lượng.':'');
+    ui.note.innerHTML=s.phase==='start'?'K = '+K+' hạt. Mỗi vòng có ba việc: đề xuất theo phép chuyển, gán trọng số theo số đo, lấy mẫu lại K hạt.':s.phase==='propose'?(s.t===0?'Lấy K vị trí ban đầu theo p(h₁). Vạch cam: phân phối chính xác trước khi thấy số đo.':'Mỗi hạt tự đi một bước theo p(hₜ | hₜ₋₁). Đây mới là đoán, chưa dùng số đo mới; vạch cam là dự đoán chính xác.'):s.phase==='weight'?'Gán cho mỗi hạt trọng số p(eₜ | hₜ): hạt ở gần số đo được trọng số lớn, hạt quá xa bị trọng số 0. Vạch cam giờ là xác suất lọc chính xác.'+died:'Lấy K lần, có hoàn lại, theo các trọng số đã chuẩn hóa. Hạt nặng có thể được nhân bản, hạt nhẹ có thể biến mất.'+(index===steps.length-1?' <b>Hết chuỗi số đo.</b> Tăng K hoặc chạy lại để thấy độ dao động của ước lượng.':'');
     root.dataset.state=JSON.stringify({model:mk,K,run,phase:s.phase,t:s.t,counts:s.counts||null});
   }
   st.set(build());
@@ -1051,7 +1053,99 @@ function unifySim(root,cfg){
   st.set(build());
 }
 
-const REG={'tell-ask':tellAskSim,forward:forwardSim,resolution:resolutionSim,unify:unifySim,graph:graphSim,traverse:traverseSim,game:gameSim,vi:viSim,gd:gdSim,kmeans:kmeansSim,csp:cspSim,beam:beamSim,icm:icmSim,gibbs:gibbsSim,'image-gibbs':imageGibbsSim,conditioning:conditioningSim,alarm:alarmSim,'generative-path':generativePathSim,'forward-backward':forwardBackwardSim,particle:particleSim,em:emSim};
+
+/* Hai ví dụ tính tay: giữ lại các hàng trước để người học đối chiếu từng bước. */
+function traceRows(ui,heads,rows,step){
+  const visible=rows.filter(([from])=>from<=step);
+  const tr=(cells,tag)=>cells.map(v=>`<${tag}>${v}</${tag}>`).join('');
+  ui.side.innerHTML=`<table class="trace"><thead><tr>${tr(heads,'th')}</tr></thead><tbody>${
+    visible.map(([from,...cells])=>`<tr class="${from===step?'top':''}">${tr(cells,'td')}</tr>`).join('')
+  }</tbody></table>`;
+}
+
+function backpropSim(root){
+  const ui=shell(root,{title:'Lan truyền ngược qua một nơ-ron',sub:'x = 2 · y = 3 · w = 0.5 · η = 0.05',stack:true});
+  const x=2, y=3, w=0.5, eta=0.05;
+  const modes=[['1.5','v = 1.5'],['-1','v = −1'],['0','v = 0']];
+  seg(ui.ctl,modes,'1.5',value=>run(Number(value)));
+  const st=stepper(ui.ctl,render);
+  let nodes,rows;
+  const f=n=>fmt(n,4);
+  function run(v){
+    const z=v*x, h=Math.max(0,z), pred=w*h, r=pred-y, loss=r*r;
+    const dr=2*r, df=dr, dw=df*h, dh=df*w, dz=dh*(z>0?1:0), dv=dz*x;
+    const w1=w-eta*dw, v1=v-eta*dv, next=w1*Math.max(0,v1*x);
+    nodes=[['z',z,dz],['h',h,dh],['f',pred,df],['r',r,dr],['L',loss,1]];
+    rows=[
+      [0,'Đầu vào','v và x',f(v)+' và '+x],
+      [1,'Lớp ẩn','z = vx, h = ReLU(z)',`z = ${f(z)}, h = ${f(h)}`],
+      [2,'Dự đoán','f = wh, r = f − y',`f = ${f(pred)}, r = ${f(r)}`],
+      [3,'Mất mát','L = r²',f(loss)],
+      [4,'Sai số','∂L/∂r = 2r',f(dr)],
+      [5,'Đầu ra','∂L/∂f = 2r × 1',f(df)],
+      [6,'Trọng số w','∂L/∂w = 2r × h',f(dw)],
+      [6,'Lớp ẩn','∂L/∂h = 2r × w',f(dh)],
+      [7,'Qua ReLU','∂L/∂z = '+f(dh)+' × '+(z>0?1:0),f(dz)],
+      [8,'Trọng số v','∂L/∂v = '+f(dz)+' × '+x,f(dv)],
+      [9,'Cập nhật','w và v mới',`w = ${f(w1)}, v = ${f(v1)}`]
+    ];
+    st.set([
+      'Nhân v với x. Kết quả dương hay âm? Hãy đoán trước giá trị đi qua ReLU.',
+      'ReLU giữ phần dương và đưa phần còn lại về 0. Nhân h với w để dự đoán.',
+      'Lấy dự đoán trừ đáp án. Bình phương phần dư r để tính mất mát.',
+      'Kết thúc lượt xuôi. Bắt đầu từ ∂L/∂L = 1 và đi ngược từ phải sang trái.',
+      'Đạo hàm của r² là 2r. Đây là tín hiệu đầu tiên truyền từ hàm mất mát về dự đoán.',
+      'Vì r = f − y nên ∂r/∂f = 1. Tín hiệu đi ngược tới f giữ nguyên.',
+      'Phép nhân f = wh tách thành hai nhánh. Nhánh về w nhân với h, nhánh về h nhân với w.',
+      z>0?'z dương nên đạo hàm ReLU bằng 1. Tín hiệu truyền nguyên vẹn.':z<0?'z âm nên ReLU có đạo hàm bằng 0. Tín hiệu dừng ở đây.':'ReLU có điểm gấp tại 0. Ở đây ta chọn hệ số truyền ngược bằng 0.',
+      'Vì z = vx nên nhân tín hiệu vừa nhận với x. Đã có đủ hai gradient để cập nhật cùng lúc.',
+      `Dự đoán mới là <b>${f(next)}</b>. Mất mát ban đầu là ${f(loss)}, sau cập nhật ${next===pred?'vẫn là':'giảm xuống'} <b>${f((next-y)**2)}</b>. ${z<=0?'Cả hai gradient đều bằng 0 dù dự đoán còn sai.':'Thử v = −1 và so sánh.'}`
+    ]);
+  }
+  function render(note,i){
+    ui.viz.innerHTML=`<div class="trace-stage">${i<3?'Lượt xuôi →':i===9?'Cập nhật trọng số':'← Lượt ngược'}</div><div class="trace-nodes">${
+      nodes.map(([name,value,grad],k)=>{
+        const shown=i>=[1,1,2,2,3][k], back=i>=7-k;
+        return `<div class="${i===7-k||i===[1,1,2,2,3][k]?'active':''}"><span>${name}</span><b>${shown?f(value):'…'}</b><small>${back?f(grad):'—'}</small></div>`;
+      }).join('')
+    }</div>`;
+    ui.viz.insertAdjacentHTML('beforeend','<div class="trace-key">Hàng trên ghi giá trị, hàng dưới ghi đạo hàm của L theo từng ô.</div>');
+    traceRows(ui,['Bước','Phép tính','Kết quả'],rows,i);
+    ui.note.innerHTML=note;
+  }
+  run(1.5);
+}
+
+function tdCompareSim(root){
+  const ui=shell(root,{title:'SARSA và Q-learning trên cùng một bước đi',sub:'Vừa chơi tiếp, nhận 4 đô và vẫn ở trong ván. Chọn hành động kế tiếp.',stack:true});
+  const q={stay:3,quit:5}, reward=4, gamma=1, eta=0.5;
+  let action='stay';
+  seg(ui.ctl,[['stay','Chơi tiếp (stay)'],['quit','Dừng (quit)']],action,v=>{action=v;st.go(0);});
+  const st=stepper(ui.ctl,render);
+  st.set(['Cả hai cùng cập nhật Q(in, stay). Hành động kế tiếp sẽ ảnh hưởng tới thuật toán nào?',
+    'SARSA dùng giá trị của hành động sắp làm. Q-learning dùng giá trị lớn nhất trong hai lựa chọn.',
+    'Cộng phần thưởng vừa nhận với giá trị ở bước sau nhân γ. Đây là mục tiêu, chưa phải giá trị mới.',
+    'Với η = 0.5, giá trị mới nằm giữa giá trị cũ và mục tiêu.']);
+  function render(note,i){
+    const actual=q[action], best=Math.max(...Object.values(q));
+    const target=v=>reward+gamma*v, update=v=>q.stay+eta*(target(v)-q.stay);
+    const calc=v=>`${reward} + ${gamma} × ${v} = ${target(v)}`;
+    const mix=v=>`(${q.stay} + ${target(v)}) / 2 = <b>${update(v)}</b>`;
+    ui.viz.innerHTML=`<div class="trace-stage">Q hiện tại · γ = ${gamma} · η = ${eta}</div><div class="trace-nodes">${
+      Object.entries(q).map(([a,val])=>`<div class="${a===action?'active':''}"><span>${a}</span><b>${val}</b><small>${a===action?'Sắp chọn':'Còn lại'}</small></div>`).join('')
+    }</div>`;
+    traceRows(ui,['Đại lượng','SARSA','Q-learning'],[
+      [0,'Q cũ',q.stay,q.stay],
+      [1,'Bước sau',`Q(${action}) = ${actual}`,`max(${q.stay}, ${q.quit}) = ${best}`],
+      [2,'Mục tiêu',calc(actual),calc(best)],
+      [3,'Q mới',mix(actual),mix(best)]
+    ],i);
+    ui.note.innerHTML=note+(i===3?(actual===best?' Hai kết quả trùng nhau vì hành động đã chọn có Q lớn nhất.':' Thử đổi sang dừng để thấy khi nào hai kết quả trùng nhau.'):'');
+  }
+}
+
+
+const REG={backprop:backpropSim,'td-compare':tdCompareSim,'tell-ask':tellAskSim,forward:forwardSim,resolution:resolutionSim,unify:unifySim,graph:graphSim,traverse:traverseSim,game:gameSim,vi:viSim,gd:gdSim,kmeans:kmeansSim,csp:cspSim,beam:beamSim,icm:icmSim,gibbs:gibbsSim,'image-gibbs':imageGibbsSim,conditioning:conditioningSim,alarm:alarmSim,'generative-path':generativePathSim,'forward-backward':forwardBackwardSim,particle:particleSim,em:emSim};
 function initSims(scope){
   scope.querySelectorAll('.sim[data-sim]').forEach(root=>{
     const sc=root.querySelector('script[type="application/json"]');
@@ -1060,5 +1154,5 @@ function initSims(scope){
   });
 }
 window.CSAI_initSims=initSims;  /* trang in cả chương gọi lại sau khi ghép bài */
-document.addEventListener('DOMContentLoaded',()=>initSims(document));
+document.addEventListener('DOMContentLoaded',()=>{initSims(document);window.CSAI_enableReading?.(document);});
 })();

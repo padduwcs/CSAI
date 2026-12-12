@@ -16,21 +16,22 @@
 <header class="hero">
   <div class="eyebrow">Chương 1 · Học máy · Bài 3</div>
   <h1>Tổng quát hóa, thực hành tốt và k‑means</h1>
-  <p class="lead">Hai bài trước dạy cách làm TrainLoss nhỏ. Nhưng mục đích thật của học máy là dự đoán đúng trên dữ liệu <em>chưa từng thấy</em>. Bài này giải thích vì sao hai mục tiêu đó khác nhau và cách làm việc đúng quy trình. Cuối bài là k-means, một kiểu học không cần đáp án.</p>
+  <p class="lead">Một mô hình nhớ đúng mọi giá thuê đã thấy có dự đoán tốt giá của căn nhà mới không? Ta sẽ kiểm tra điều đó trên dữ liệu dành riêng để đánh giá. Cuối bài, ta thử một nhiệm vụ khác khi dữ liệu hoàn toàn thiếu nhãn.</p>
   <div class="meta">
     <div><h4>Bạn sẽ hiểu</h4><ul><li>Mô hình lớn được ghép từ các khối khả vi ra sao</li><li>Overfitting là gì, vì sao xảy ra, cách kiểm soát</li><li>Vì sao phải tách train / validation / test</li><li>K-means phân cụm dữ liệu như thế nào</li></ul></div>
     <div><h4>Cần biết trước</h4><p style="margin:0">Bài 1.1–1.2: TrainLoss, gradient descent, mạng nơ-ron, backprop.</p></div>
   </div>
 </header>
 
-<h2 id="diff-prog"><span class="sec">1</span>Lập trình khả vi: ghép mô hình như lắp Lego</h2>
+<h2 id="diff-prog"><span class="sec">1</span>Từ lan truyền ngược đến lập trình khả vi</h2>
 <p>Ở bài 1.2, ta thấy backprop tính được gradient cho <em>bất kỳ</em> đồ thị tính toán nào, miễn mỗi phép tính trong đó có đạo hàm. Điều đó mở ra một cách nghĩ mới gọi là <dfn>lập trình khả vi</dfn> (<span class="en">differentiable programming</span>). Thay vì coi mô hình là một công thức cố định, ta coi nó là một <em>chương trình</em> lắp từ các khối có đạo hàm. Ta viết chương trình, còn máy tự lo phần đạo hàm.</p>
 
+<p>Nếu đã hiểu cách ghép các phép tính ở bài 1.2, bạn có thể chuyển thẳng đến <a href="#generalization">ví dụ dự đoán giá nhà</a>. Bảng dưới đây dùng để tra cứu khi gặp một kiến trúc mới.</p>
 <div class="tbl-wrap"><table class="tbl">
 <tr><th>Khối</th><th>Dùng cho dữ liệu</th><th>Ý tưởng chính</th></tr>
 <tr><td><b>FeedForward</b> (mạng truyền thẳng, MLP)</td><td>vector đặc trưng</td><td>Lặp lại \(h \leftarrow \sigma(Vh)\) nhiều lớp, như mạng ở bài 1.2.</td></tr>
 <tr><td><b>Conv</b> (mạng tích chập, CNN)</td><td>ảnh</td><td>Một bộ lọc nhỏ trượt khắp ảnh và dùng <em>cùng</em> trọng số ở mọi vị trí. Nhờ vậy, đặc trưng như “cạnh dọc” được nhận ra ở bất cứ đâu, và số tham số ít hơn rất nhiều.</td></tr>
-<tr><td><b>RNN</b> (mạng hồi quy)</td><td>chuỗi: câu, âm thanh</td><td>Đọc lần lượt từng phần tử và cập nhật một “trí nhớ” \(h_t = \sigma(V h_{t-1} + U x_t)\).</td></tr>
+<tr><td><b>RNN</b> (mạng nơ-ron hồi tiếp)</td><td>chuỗi: câu, âm thanh</td><td>Đọc lần lượt từng phần tử và cập nhật một “trí nhớ” \(h_t = \sigma(V h_{t-1} + U x_t)\).</td></tr>
 <tr><td><b>Attention / Transformer</b></td><td>chuỗi</td><td>Mỗi vị trí tự quyết định nên “chú ý” tới những vị trí nào khác, bằng cách so độ tương đồng (tích vô hướng) giữa chúng. Đây là nền tảng của các mô hình ngôn ngữ lớn.</td></tr>
 </table></div>
 <figure class="fig" id="fig-ml3-blocks">
@@ -42,7 +43,7 @@
 
 <p>Dù kiến trúc phức tạp đến đâu, quy trình học vẫn y hệt bài 1.1: định nghĩa loss, chạy backprop để lấy gradient, cập nhật bằng SGD. Điều thay đổi chỉ là lớp giả thuyết (câu hỏi ①).</p>
 
-<h2 id="generalization"><span class="sec">2</span>Tổng quát hóa: mục tiêu thật không phải TrainLoss</h2>
+<h2 id="generalization"><span class="sec">2</span>Tổng quát hóa trên dữ liệu mới</h2>
 
 <div class="box problem"><div class="box-h">Một bộ dự đoán “hoàn hảo” vô dụng</div>
 <p>Xét bộ dự đoán sau: “nếu \(x\) có trong tập huấn luyện thì trả về đúng \(y\) đã lưu, ngược lại trả về 0”. TrainLoss của nó bằng <b>0</b>, không thể tốt hơn. Nhưng với một căn nhà mới, nó luôn đoán giá bằng 0. Nó đã <em>học thuộc lòng</em> (<span class="en">rote learning</span>) chứ không học được quy luật.</p>
@@ -109,7 +110,7 @@
   <text x="308" y="228" text-anchor="middle" class="t-small t-min t-b">overfitting</text>
   <text x="420" y="252" text-anchor="end" class="t-small t-muted">độ phức tạp của lớp giả thuyết →</text>
 </svg>
-<figcaption><b>Đường cong kinh điển.</b> Lỗi train luôn giảm khi mô hình phức tạp hơn, vì mô hình ngày càng khớp tốt dữ liệu đã thấy. Lỗi test giảm rồi tăng trở lại. Bên trái là <em>underfitting</em> (chưa khớp đủ): sai số xấp xỉ chiếm ưu thế. Bên phải là <em>overfitting</em> (quá khớp): mô hình học cả nhiễu, sai số ước lượng chiếm ưu thế.</figcaption>
+<figcaption><b>Một xu hướng thường gặp.</b> Khi lớp mô hình lớn hơn chứa cả lớp cũ, mức mất mát huấn luyện tốt nhất có thể đạt được sẽ không tăng. Trong hình, lỗi trên dữ liệu mới giảm lúc đầu rồi tăng khi mô hình bắt đầu học cả nhiễu. Hình dạng đường cong thực tế còn phụ thuộc dữ liệu và cách huấn luyện.</figcaption>
 </figure>
 
 <figure class="fig" id="fig-ml3-fits">
@@ -137,7 +138,7 @@
 </figure>
 
 <div class="box pitfall"><div class="box-h">Dễ nhầm</div>
-<p>TrainLoss thấp <b>không</b> chứng minh mô hình tốt. Thấp quá mức thậm chí còn là dấu hiệu đáng ngờ. Chỉ lỗi trên dữ liệu chưa thấy mới nói lên khả năng tổng quát hóa.</p>
+<p>TrainLoss thấp <b>không</b> chứng minh mô hình tốt. Hãy so với lỗi trên tập xác thực. Nếu lỗi huấn luyện tiếp tục giảm trong khi lỗi xác thực tăng, mô hình có dấu hiệu quá khớp. Chỉ lỗi trên dữ liệu chưa thấy mới nói lên khả năng tổng quát hóa.</p>
 </div>
 
 <h2 id="best-practices"><span class="sec">3</span>Thực hành tốt: train, validation, test</h2>
@@ -169,6 +170,7 @@
 
 <h2 id="kmeans"><span class="sec">4</span>K-means: học khi không có đáp án</h2>
 
+<p>Giả sử mất cả cột giá thuê. Ta vẫn có thể dùng diện tích, khoảng cách đến trung tâm và số phòng để tìm những căn nhà giống nhau. Khi ấy, điều ta muốn học là cách chia nhóm. Câu hỏi tương tự cũng xuất hiện khi tìm hiểu khách hàng.</p>
 <div class="box problem"><div class="box-h">Bài toán</div>
 <p>Một cửa hàng có dữ liệu mua sắm của hàng nghìn khách, nhưng không ai gắn nhãn “khách sinh viên”, “khách gia đình”… Họ muốn tự động chia khách thành vài <em>nhóm có hành vi giống nhau</em> để thiết kế khuyến mãi. Không có \(y\), nên mọi thứ ta học từ đầu chương (loss so với đáp án) đều không dùng được.</p>
 </div>
@@ -183,7 +185,7 @@
 <h3>Ý tưởng: luân phiên giải hai bài dễ</h3>
 <p>Tìm cả \(z\) và \(\mu\) cùng lúc thì khó. Nhưng nếu <em>cố định một thứ</em>, thứ còn lại lại rất dễ:</p>
 <ul>
-<li>Nếu đã biết các tâm \(\mu\), cách gán tốt nhất là cho mỗi điểm về <b>tâm gần nhất</b>. Hiển nhiên, vì mỗi điểm chỉ đóng góp khoảng cách tới tâm của chính nó.</li>
+<li>Giữ các tâm cố định. Mỗi điểm chỉ đóng góp bình phương khoảng cách tới tâm của chính nó. Đổi cụm của một điểm không làm thay đổi phần đóng góp của các điểm khác, nên ta có thể chọn riêng tâm gần nhất cho từng điểm.</li>
 <li>Nếu đã biết phân nhóm \(z\), vị trí tốt nhất của mỗi tâm là <b>trung bình cộng</b> các điểm trong cụm.</li>
 </ul>
 <div class="box math"><div class="box-h">Toán nền · Vì sao trung bình là tâm tốt nhất?</div>
@@ -195,7 +197,7 @@
 lặp cho đến khi phép gán không đổi:
     Bước 1 (gán):      z_i ← cụm k có μ_k gần φ(x_i) nhất     <span class="c"># cố định μ, tối ưu z</span>
     Bước 2 (cập nhật): μ_k ← trung bình các φ(x_i) có z_i = k  <span class="c"># cố định z, tối ưu μ</span></code></pre></div>
-
+<p>Khi hai tâm cùng gần nhất, giữ cụm cũ nếu có thể, nếu không thì chọn tâm có chỉ số nhỏ nhất. Nếu một cụm rỗng, giữ nguyên tâm của nó ở vòng này.</p>
 <div class="box example"><div class="box-h">Ví dụ · Tính tay trên trục số</div>
 <p>Bốn điểm \(0, 2, 10, 12\); \(K = 2\); khởi tạo \(\mu_1 = 0\), \(\mu_2 = 2\).</p>
 <div class="tbl-wrap" style="margin:.6rem 0"><table class="tbl">
@@ -207,6 +209,7 @@ lặp cho đến khi phép gán không đổi:
 <p>Điểm 2 ban đầu bị “kéo” sang cụm phải vì tâm khởi tạo rơi đúng chỗ nó. Khi tâm 2 dời sang 8, điểm 2 nhận ra mình gần tâm 1 hơn và đổi cụm. Kết quả cuối là hai cụm tự nhiên {0, 2} và {10, 12}.</p>
 </div>
 
+<details class="quiz"><summary>Tự kiểm tra · Sau vòng đầu, vì sao điểm 2 chuyển sang cụm có tâm 0?</summary><div class="ans"><p>Đóng góp vào mất mát là \((2-0)^2=4\) nếu vào cụm thứ nhất, còn \((2-8)^2=36\) nếu ở lại cụm thứ hai. Các tâm giữ nguyên trong bước gán.</p></div></details>
 <figure class="fig" id="fig-ml3-kmeans-1d">
 <svg viewBox="0 0 720 348" role="img" aria-label="Các bước của k-means trên bốn điểm 0, 2, 10, 12">
 <defs><marker id="mC6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" class="f-ch"/></marker></defs><text x="20" y="34" class="t-b">Khởi tạo</text><text x="20" y="51" class="t-small t-muted">chưa gán điểm nào</text><line x1="220.8" y1="36" x2="643.2" y2="36" class="ln-ink" style="stroke-width:1"/><circle cx="240" cy="36" r="7" class="f-muted"/><text x="240" y="23" text-anchor="middle" class="t-small t-muted">0</text><circle cx="304" cy="36" r="7" class="f-muted"/><text x="304" y="23" text-anchor="middle" class="t-small t-muted">2</text><circle cx="560" cy="36" r="7" class="f-muted"/><text x="560" y="23" text-anchor="middle" class="t-small t-muted">10</text><circle cx="624" cy="36" r="7" class="f-muted"/><text x="624" y="23" text-anchor="middle" class="t-small t-muted">12</text><path d="M240,45 L233,58 L247,58Z" class="f-acc"/><text x="240" y="72" text-anchor="middle" class="t-small t-b halo t-acc">μ₁ = 0</text><path d="M304,45 L297,58 L311,58Z" class="f-ch"/><text x="304" y="72" text-anchor="middle" class="t-small t-b halo t-ch">μ₂ = 2</text><line x1="20" y1="83" x2="704" y2="83" class="grid"/><text x="20" y="100" class="t-b">Vòng 1 · gán</text><text x="20" y="117" class="t-small t-muted">mỗi điểm về tâm gần nhất</text><line x1="220.8" y1="102" x2="643.2" y2="102" class="ln-ink" style="stroke-width:1"/><circle cx="240" cy="102" r="7" class="f-acc"/><text x="240" y="89" text-anchor="middle" class="t-small t-muted">0</text><circle cx="304" cy="102" r="7" class="f-ch"/><text x="304" y="89" text-anchor="middle" class="t-small t-muted">2</text><circle cx="560" cy="102" r="7" class="f-ch"/><text x="560" y="89" text-anchor="middle" class="t-small t-muted">10</text><circle cx="624" cy="102" r="7" class="f-ch"/><text x="624" y="89" text-anchor="middle" class="t-small t-muted">12</text><path d="M240,111 L233,124 L247,124Z" class="f-acc"/><text x="240" y="138" text-anchor="middle" class="t-small t-b halo t-acc">μ₁ = 0</text><path d="M304,111 L297,124 L311,124Z" class="f-ch"/><text x="304" y="138" text-anchor="middle" class="t-small t-b halo t-ch">μ₂ = 2</text><line x1="20" y1="149" x2="704" y2="149" class="grid"/><text x="20" y="166" class="t-b">Vòng 1 · cập nhật</text><text x="20" y="183" class="t-small t-muted">tâm dời về trung bình cụm</text><line x1="220.8" y1="168" x2="643.2" y2="168" class="ln-ink" style="stroke-width:1"/><circle cx="240" cy="168" r="7" class="f-acc"/><text x="240" y="155" text-anchor="middle" class="t-small t-muted">0</text><circle cx="304" cy="168" r="7" class="f-ch"/><text x="304" y="155" text-anchor="middle" class="t-small t-muted">2</text><circle cx="560" cy="168" r="7" class="f-ch"/><text x="560" y="155" text-anchor="middle" class="t-small t-muted">10</text><circle cx="624" cy="168" r="7" class="f-ch"/><text x="624" y="155" text-anchor="middle" class="t-small t-muted">12</text><path d="M304,194 Q400.0,208 487,193" class="ln-ch" marker-end="url(#mC6)" style="stroke-width:1.5" stroke-dasharray="4 3"/><path d="M240,177 L233,190 L247,190Z" class="f-acc"/><text x="240" y="204" text-anchor="middle" class="t-small t-b halo t-acc">μ₁ = 0</text><path d="M496,177 L489,190 L503,190Z" class="f-ch"/><text x="496" y="204" text-anchor="middle" class="t-small t-b halo t-ch">μ₂ = 8</text><text x="704" y="172" text-anchor="end" class="t-small t-b">loss 56</text><line x1="20" y1="215" x2="704" y2="215" class="grid"/><text x="20" y="232" class="t-b">Vòng 2 · gán</text><text x="20" y="249" class="t-small t-muted">điểm 2 đổi sang cụm 1</text><line x1="220.8" y1="234" x2="643.2" y2="234" class="ln-ink" style="stroke-width:1"/><circle cx="240" cy="234" r="7" class="f-acc"/><text x="240" y="221" text-anchor="middle" class="t-small t-muted">0</text><circle cx="304" cy="234" r="7" class="f-acc"/><text x="304" y="221" text-anchor="middle" class="t-small t-muted">2</text><circle cx="560" cy="234" r="7" class="f-ch"/><text x="560" y="221" text-anchor="middle" class="t-small t-muted">10</text><circle cx="624" cy="234" r="7" class="f-ch"/><text x="624" y="221" text-anchor="middle" class="t-small t-muted">12</text><path d="M240,243 L233,256 L247,256Z" class="f-acc"/><text x="240" y="270" text-anchor="middle" class="t-small t-b halo t-acc">μ₁ = 0</text><path d="M496,243 L489,256 L503,256Z" class="f-ch"/><text x="496" y="270" text-anchor="middle" class="t-small t-b halo t-ch">μ₂ = 8</text><line x1="20" y1="281" x2="704" y2="281" class="grid"/><text x="20" y="298" class="t-b">Vòng 2 · cập nhật</text><text x="20" y="315" class="t-small t-muted">tâm dời lần nữa, rồi đứng yên</text><line x1="220.8" y1="300" x2="643.2" y2="300" class="ln-ink" style="stroke-width:1"/><circle cx="240" cy="300" r="7" class="f-acc"/><text x="240" y="287" text-anchor="middle" class="t-small t-muted">0</text><circle cx="304" cy="300" r="7" class="f-acc"/><text x="304" y="287" text-anchor="middle" class="t-small t-muted">2</text><circle cx="560" cy="300" r="7" class="f-ch"/><text x="560" y="287" text-anchor="middle" class="t-small t-muted">10</text><circle cx="624" cy="300" r="7" class="f-ch"/><text x="624" y="287" text-anchor="middle" class="t-small t-muted">12</text><path d="M272,309 L265,322 L279,322Z" class="f-acc"/><text x="272" y="336" text-anchor="middle" class="t-small t-b halo t-acc">μ₁ = 1</text><path d="M592,309 L585,322 L599,322Z" class="f-ch"/><text x="592" y="336" text-anchor="middle" class="t-small t-b halo t-ch">μ₂ = 11</text><text x="704" y="304" text-anchor="end" class="t-small t-b">loss 4</text>
@@ -220,9 +223,9 @@ lặp cho đến khi phép gán không đổi:
 
 <h3>Đặc điểm và giới hạn</h3>
 <ul>
-<li><b>Luôn dừng.</b> Mỗi bước (gán hoặc cập nhật) đều không làm loss tăng, và số cách gán là hữu hạn. Vì vậy thuật toán không thể lặp mãi.</li>
-<li><b>Chỉ đạt cực tiểu địa phương.</b> Kết quả phụ thuộc vào tâm khởi tạo. Khởi tạo xấu có thể cho ra cụm vô lý. Cách khắc phục là chạy nhiều lần với khởi tạo ngẫu nhiên khác nhau rồi giữ lần có loss nhỏ nhất, hoặc dùng <em>k-means++</em> (chọn các tâm ban đầu xa nhau).</li>
-<li><b>Phải chọn \(K\) trước.</b> Tăng \(K\) luôn làm loss giảm: với \(K = n\), loss bằng 0. Vì vậy không thể chọn \(K\) chỉ bằng cách nhìn loss.</li>
+<li><b>Điều kiện dừng.</b> Với quy tắc giữ cụm cũ khi hòa, sau lần gán đầu tiên mỗi lần đổi cụm đều làm mất mát giảm nghiêm ngặt. Bước cập nhật tâm không làm mất mát tăng. Số cách gán hữu hạn nên cuối cùng phép gán ổn định.</li>
+<li><b>Có thể dừng ở nghiệm chưa tối ưu.</b> Kết quả phụ thuộc vào tâm khởi tạo. Khởi tạo xấu có thể cho ra cụm vô lý. Cách khắc phục là chạy nhiều lần với khởi tạo ngẫu nhiên khác nhau rồi giữ lần có loss nhỏ nhất, hoặc dùng <em>k-means++</em> (chọn các tâm ban đầu xa nhau).</li>
+<li><b>Phải chọn \(K\) trước.</b> Mức mất mát tối ưu không tăng khi tăng \(K\). Chẳng hạn với dữ liệu \(0,0,2,2\), hai tâm đã cho mất mát bằng 0, thêm tâm cũng không thể giảm nữa. Vì thế chỉ nhìn mất mát chưa đủ để chọn \(K\).</li>
 <li><b>Chi phí</b> mỗi vòng là \(O(nKd)\): mỗi điểm so với \(K\) tâm, mỗi phép so tốn \(d\) phép tính.</li>
 </ul>
 

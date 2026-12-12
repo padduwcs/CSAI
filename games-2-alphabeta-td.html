@@ -69,7 +69,7 @@
 </figure>
 
 <div class="box pitfall"><div class="box-h">Dễ nhầm · Eval và heuristic của A*</div>
-<p>Cả hai đều “ước lượng phần tương lai chưa tính”. Nhưng heuristic A* admissible có <b>đảm bảo</b> (không đoán quá, nên A* vẫn tối ưu). Hàm đánh giá trong trò chơi <b>không có đảm bảo nào</b>: một Eval tồi có thể khiến agent đi những nước rất dở. Cũng đừng nhầm Eval với “game evaluation” ở bài 4.1: game evaluation là <em>tính chính xác</em> giá trị khi biết hai chính sách.</p>
+<p>Cả hai đều ước lượng phần tương lai chưa tính. Ở bài 2.2, với đồ thị hữu hạn và chi phí cạnh không âm, heuristic <b>nhất quán</b> giúp A* chốt mỗi trạng thái một lần mà vẫn tìm được đường tối ưu nếu có đường đi. Trong trò chơi, hàm Eval có thể đánh giá sai thế cờ và dẫn tới một nước đi kém. Còn <em>game evaluation</em> ở bài 4.1 là tính giá trị khi đã biết hai chính sách.</p>
 </div>
 
 <h2 id="alpha-beta"><span class="sec">3</span>Alpha-beta: bỏ qua những nhánh không thể ảnh hưởng kết quả</h2>
@@ -175,9 +175,9 @@ gọi: V(s_start, −∞, +∞)</code></pre></div>
 <div><h4>TD learning (trò chơi)</h4><p>Học \(V(s)\), vì đã biết luật chơi (Succ): chọn nước bằng cách thử từng nước rồi so \(V\) của kết quả. On-policy, học qua tự chơi.</p></div>
 </div>
 <p>TD-Gammon (1992) dùng TD learning với mạng nơ-ron, chỉ tự chơi, và đạt trình độ ngang nhà vô địch cờ thỏ cáo (backgammon). Tiếp nối là AlphaGo/AlphaZero, kết hợp tìm kiếm (giống minimax) với mạng nơ-ron học từ tự chơi.</p>
-
+<details class="quiz"><summary>Dừng một chút · Vì sao alpha-beta có thể trả về 2 cho R dù giá trị thật của R là 0?</summary><div class="ans"><p>Nhánh L đã bảo đảm 5 cho MAX. Ta chỉ cần biết R không vượt quá 2 để loại nó. Cận này đủ để chọn L và xác định giá trị gốc là 5.</p></div></details>
 <h2 id="simultaneous"><span class="sec">5</span>Trò chơi đồng thời: khi không ai được đi sau</h2>
-<p>Minimax dựa trên một điều ngầm định: ở mỗi nút, người đến lượt đã thấy hết các nước trước đó, nên nút \(\min\) có thể chọn nước đáp trả tùy theo nước của agent. Có những tình huống cả hai phải quyết định cùng lúc, không ai biết bên kia chọn gì. Khi đó điều ngầm định trên không còn đúng.</p>
+<p>Hãy thử thay một luật. Nếu hai bên cùng ra tay, ai còn nhìn thấy lựa chọn của người kia trước khi quyết định? Vẽ cây như cũ sẽ vô tình cho người ở tầng thứ hai biết một thông tin mà họ chưa có.</p>
 
 <div class="box problem"><div class="box-h">Trò chơi Morra hai ngón (CS221)</div>
 <p>A và B <b>cùng lúc</b> giơ 1 hoặc 2 ngón tay. Cả hai giơ 1: B trả A 2 đô. Cả hai giơ 2: B trả A 4 đô. Khác nhau: A trả B 3 đô. Không ai được nhìn bên kia trước. Nếu vẽ cây cho A đi trước rồi B, B sẽ được chọn sau khi thấy nước của A, tức là có thông tin mà thực tế B không có.</p>

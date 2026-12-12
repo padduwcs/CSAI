@@ -264,15 +264,15 @@ details.quiz .ans{padding:6px 0 0 26px;font-size:.96rem}
 .chip{border:1px solid var(--line-2);border-radius:4px;padding:0 7px;font-size:.78rem;font-variant-numeric:tabular-nums}
 .chip.hot{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
-.sim svg .s-node{fill:var(--bg);stroke:var(--line-2);stroke-width:1.5;transition:fill .2s,stroke .2s}
-.sim svg .s-frontier{fill:var(--chance-soft);stroke:var(--chance);stroke-width:1.8}
-.sim svg .s-explored{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.8}
-.sim svg .s-current{fill:var(--ink);stroke:var(--ink);stroke-width:1.8}
-.sim svg .s-edge{stroke:var(--line-2);stroke-width:1.4}
-.sim svg .s-edge-tree{stroke:var(--chance);stroke-width:2.2}
-.sim svg .s-edge-path{stroke:var(--accent);stroke-width:3.2}
-.sim svg .s-pruned{opacity:.22}
-.sim svg text.on-current{fill:var(--bg);font-weight:600}
+:is(.sim,.diagram) svg .s-node{fill:var(--bg);stroke:var(--line-2);stroke-width:1.5;transition:fill .2s,stroke .2s}
+:is(.sim,.diagram) svg .s-frontier{fill:var(--chance-soft);stroke:var(--chance);stroke-width:1.8}
+:is(.sim,.diagram) svg .s-explored{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.8}
+:is(.sim,.diagram) svg .s-current{fill:var(--ink);stroke:var(--ink);stroke-width:1.8}
+:is(.sim,.diagram) svg .s-edge{stroke:var(--line-2);stroke-width:1.4}
+:is(.sim,.diagram) svg .s-edge-tree{stroke:var(--chance);stroke-width:2.2}
+:is(.sim,.diagram) svg .s-edge-path{stroke:var(--accent);stroke-width:3.2}
+:is(.sim,.diagram) svg .s-pruned{opacity:.22}
+:is(.sim,.diagram) svg text.on-current{fill:var(--bg);font-weight:600}
 
 /* ---------- Cuối bài ---------- */
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:5rem;padding-top:20px;border-top:1px solid var(--line);font-family:var(--sans)}
@@ -487,4 +487,50 @@ h1,h2,h3{text-wrap:balance}
   details.quiz{padding:6px 12px;margin:.3rem 0;break-inside:avoid}
   .box-h,.algo-h{break-after:avoid}
   .fig,.sim,.tbl-wrap,pre,.algo{break-inside:avoid}
+}
+
+/* Công cụ đọc hình và bảng */
+.content h3[id],.content .box[id]{scroll-margin-top:calc(var(--top) + 1rem)}
+.diagram-open,.diagram-bar button{font:500 .8rem var(--sans);color:var(--accent-ink);background:var(--surface);border:1px solid var(--line-2);border-radius:7px;padding:7px 10px}
+.diagram-open:hover,.diagram-bar button:hover{background:var(--accent-soft)}
+.sim-h .ttl .diagram-open,figcaption .diagram-open{float:right;margin:0 0 4px 10px}
+figcaption:after{content:"";display:block;clear:both}
+.sim-viz .diagram-open,figure>.diagram-open{display:block;margin:8px 0 0 auto}
+figure.fig svg,.sim-viz svg{cursor:zoom-in}
+body:has(.diagram[open]){overflow:hidden}
+.diagram{padding:0;width:96vw;height:92dvh;max-width:96vw;max-height:92dvh;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+.diagram[open]{display:flex;flex-direction:column}
+.diagram::backdrop{background:rgba(12,20,30,.66)}
+.diagram-bar{display:flex;align-items:center;gap:6px;padding:8px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.diagram-bar button{min-width:38px;min-height:38px}
+.diagram-bar button:last-child{margin-left:auto}
+.diagram-view{flex:1;overflow:auto;overscroll-behavior:contain;display:flex}
+.diagram-view svg{display:block;flex:none;margin:auto}
+.wide-table:before{content:"↔  Cuộn ngang để xem đủ bảng";position:sticky;left:0;display:block;padding:5px 10px;font:500 .75rem var(--sans);color:var(--accent-ink);background:var(--accent-soft)}
+/* Hai mô phỏng có bảng tính từng bước */
+.trace-stage{text-align:center;font-size:.82rem;color:var(--ink-2);font-weight:600;margin-bottom:10px}
+.trace-key{margin-top:8px;font-size:.78rem;color:var(--ink-2);text-align:center}
+.sim[data-sim="backprop"] .trace th:first-child{width:24%}
+.sim[data-sim="backprop"] .trace th:nth-child(2){width:42%}
+.trace-nodes{display:flex;gap:6px}
+.trace-nodes>div{flex:1;text-align:center;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 0}
+.trace-nodes .active{background:var(--accent-soft);border-color:var(--accent)}
+.trace-nodes span,.trace-nodes small,.trace-nodes b{display:block;font-size:.82rem}
+.trace-nodes small{color:var(--ok);font-weight:600}
+.trace-nodes b{font-variant-numeric:tabular-nums}
+.sim-side .trace{margin:0;table-layout:fixed}
+.trace td,.trace th{overflow-wrap:anywhere}
+@media screen and (max-width:520px){
+  .sim-ctl .seg{flex-wrap:wrap;max-width:100%;margin-right:0}
+  .sim-ctl .seg button{flex:1 1 auto}
+  .sim-ctl button{min-height:36px}
+  .sim-h,.sim-side,.sim-viz{padding:12px}
+  .trace-nodes{gap:3px}
+  .sim-side .trace{font-size:.76rem}
+  .content p,.content li{overflow-wrap:anywhere}
+}
+@media print{
+  .diagram-open,.diagram,.wide-table:before{display:none!important}
+  .trace-nodes>div{padding:1px}
+  .trace-stage{margin:0}
 }

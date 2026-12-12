@@ -180,9 +180,9 @@
 <p>Gọi \(V = V_\pi(\text{in})\). Áp dụng công thức, với \(V_\pi(\text{end}) = 0\):</p>
 \[V = \tfrac13\,(4 + 0) + \tfrac23\,(4 + V) = 4 + \tfrac23 V \;\Rightarrow\; \tfrac13 V = 4 \;\Rightarrow\; V = 12.\]
 <p>Chính sách “luôn quit” có giá trị đúng 10. Vậy <b>chơi tiếp tốt hơn</b>: trung bình được 12 đô so với 10. Trực giác: mỗi vòng có xác suất dừng là 1/3, nên trung bình chơi được 3 vòng, mỗi vòng 4 đô.</p>
-<p>Nếu \(\gamma = 0.5\): \(V = 4 + 0.5\cdot\frac23 V\), suy ra \(V = 6 < 10\), và lúc này nên quit. Người “sốt ruột” thì nên lấy tiền ngay.</p>
+<p>Thử giảm \(\gamma\) xuống \(0.5\). Phần thưởng đầu tiên vẫn là 4 đô. Mỗi khoản thưởng nhận muộn hơn một lượt chỉ còn đáng giá một nửa. Bạn còn muốn chơi tiếp không?</p>
 </div>
-
+<details class="quiz"><summary>Tự kiểm tra · Với γ = 0,5, nên dừng hay chơi tiếp?</summary><div class="ans"><p>Nếu luôn chơi tiếp thì \(V=4+0.5\cdot\tfrac23V\), suy ra \(V=6\). Dừng ngay được 10. Ngay cả khi chơi một lượt rồi dừng nếu còn cơ hội, giá trị cũng chỉ là \(4+0.5\cdot\tfrac23\cdot10\approx7.33\). Vì vậy ta nên dừng ngay.</p></div></details>
 <h3>Thuật toán khi không giải được tay</h3>
 <p>Trò chơi xúc xắc chỉ có một ẩn nên ta giải phương trình trực tiếp được. Với hàng nghìn trạng thái, ta có hàng nghìn phương trình phụ thuộc chéo nhau, và giải trực tiếp rất tốn kém. CS221 dùng cách <b>lặp</b>: bắt đầu bằng mọi giá trị bằng 0, rồi liên tục thay vế phải bằng giá trị vừa tính.</p>
 <div class="algo"><div class="algo-h">Đánh giá chính sách lặp (iterative policy evaluation)</div>

@@ -516,8 +516,8 @@ def pf_step():
     w=[TM[h][2] for h in new];wn=[x/sum(w) for x in w]
     cols=[('① Hạt cũ ≈ P(H₁, H₂ | E₁, E₂)',[f'H₁={a}, H₂={c}' for a,c in olds]),
           ('② Đề xuất H₃ ~ p(h₃ | h₂)',[f'H₁={a}, H₂={c}, H₃={h}' for (a,c),h in zip(olds,new)]),
-          ('③ Cân theo p(E₃ = 2 | h₃)',[f'trọng số {fstr(x)} → {fstr(y)}' for x,y in zip(w,wn)]),
-          ('④ Lấy lại 2 hạt',['H₃ = 2 (hạt thứ hai)','H₃ = 2 (hạt thứ hai)'])]
+          ('③ Trọng số p(E₃ = 2 | h₃)',[f'trọng số {fstr(x)} → {fstr(y)}' for x,y in zip(w,wn)]),
+          ('④ Lấy mẫu lại 2 hạt',['H₃ = 2 (hạt thứ hai)','H₃ = 2 (hạt thứ hai)'])]
     b=''
     for k,(title,items) in enumerate(cols):
         x=8+k*180
@@ -525,7 +525,7 @@ def pf_step():
         for j,s in enumerate(items):
             b+=rect(x,50+j*58,168,40,s,'nd-acc' if k==3 or (k==2 and j==1) else 'nd')
         if k<3: b+=arrow(x+170,100,x+186,100)
-    return fig(b,f'<b>Một vòng particle filtering với hai hạt.</b> Hai hạt đề xuất H₃ theo phép chuyển (ở đây lần lấy mẫu cho 1 và 2). Số đo E₃ = 2 cho trọng số {fstr(w[0])} và {fstr(w[1])}; chuẩn hóa được {fstr(wn[0])} và {fstr(wn[1])}. Lấy lại hai lần theo tỉ lệ ấy; lần này cả hai lần đều trúng hạt thứ hai, nhưng kết quả khác vẫn có thể xảy ra.',180,'Đề xuất cân và lấy lại hạt')
+    return fig(b,f'<b>Một vòng particle filtering với hai hạt.</b> Hai hạt đề xuất H₃ theo phép chuyển (ở đây lần lấy mẫu cho 1 và 2). Số đo E₃ = 2 cho trọng số {fstr(w[0])} và {fstr(w[1])}; chuẩn hóa được {fstr(wn[0])} và {fstr(wn[1])}. Lấy mẫu lại hai lần theo tỉ lệ ấy; lần này cả hai lần đều trúng hạt thứ hai, nhưng kết quả khác vẫn có thể xảy ra.',180,'Đề xuất, gán trọng số và lấy mẫu lại')
 
 
 def beam_vs_sample():

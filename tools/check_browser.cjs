@@ -25,6 +25,13 @@ let browser;
     assert.equal(await page.locator('.sim-note').filter({hasText:'Không tải được'}).count(),0,'Sim: '+file);
   }
   const files=fs.readdirSync(path.join(__dirname,'..')).filter(f=>f.endsWith('.html')&&!['chuong.html'].includes(f));
+  async function checkTrace(sim,expected){
+    await sim.locator('[data-a="end"]').click();
+    const cells=await sim.locator('.trace tbody tr').last().locator('td').allTextContents();
+    assert.deepEqual(cells,expected);
+    await sim.locator('[data-a="prev"]').click();
+    assert.equal(await sim.locator('[data-a="next"]').isEnabled(),true);
+  }
   for(const file of files){
     await load(file,file==='index.html'?'main.home':'article.content');
     const sims=page.locator('.sim');
@@ -32,7 +39,40 @@ let browser;
       const sim=sims.nth(i),end=sim.locator('[data-a="end"]');
       if(await end.count()){await end.click();await sim.locator('[data-a="reset"]').click();await sim.locator('[data-a="next"]').click();}
     }
-    reports.push({file,math:await page.locator('.katex').count(),sims:await sims.count()});
+    const bp=page.locator('[data-sim="backprop"]'),td=page.locator('[data-sim="td-compare"]');
+    if(file.startsWith('ml-2-')){
+      await checkTrace(bp,['Cập nhật','w và v mới','w = 0.95, v = 1.65']);
+      await bp.locator('[data-v="-1"]').click();
+      await checkTrace(bp,['Cập nhật','w và v mới','w = 0.5, v = −1']);
+      await bp.locator('[data-v="0"]').click();
+      await checkTrace(bp,['Cập nhật','w và v mới','w = 0.5, v = 0']);
+    }
+    if(file.startsWith('mdp-2-')){
+      await checkTrace(td,['Q mới','(3 + 7) / 2 = 5','(3 + 9) / 2 = 6']);
+      await td.locator('[data-v="quit"]').click();
+      await checkTrace(td,['Q mới','(3 + 9) / 2 = 6','(3 + 9) / 2 = 6']);
+    }
+    await page.setViewportSize({width:390,height:844});
+    const mobileOverflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+    assert.ok(mobileOverflow<=1,'Tràn ngang: '+file);
+    if(file.startsWith('ml-2-')||file.startsWith('mdp-2-')){
+      const sample=file.startsWith('ml-2-')?bp:td;
+      await sample.screenshot({path:path.join(out,file+'-trace.png')});
+    }
+    if(file.startsWith('logic-2-')){
+      for(const selector of ['figure.fig','.sim']){
+        const frame=page.locator(selector).first();
+        await frame.locator('.diagram-open').click();
+        const dialog=page.locator('dialog.diagram[open]');
+        await dialog.locator('button[aria-label="Phóng lớn hơn"]').click();
+        assert.ok(await dialog.locator('.diagram-view').evaluate(v=>v.scrollWidth>v.clientWidth));
+        await dialog.getByText('Vừa khung').click();
+        await page.keyboard.press('Escape');
+        await frame.locator('svg').first().waitFor({state:'visible'});
+      }
+    }
+    await page.setViewportSize({width:1400,height:1000});
+    reports.push({file,math:await page.locator('.katex').count(),sims:await sims.count(),mobileOverflow});
   }
   assert.equal(await page.locator('.katex-error').count(),0);
   for(const [file,prefix] of [['mn-1-markov-gibbs.html','mn'],['bn-1-mo-hinh-lap-trinh.html','bn'],['bn-2-suy-luan-hmm.html','bn2'],['bn-3-hoc-tham-so-em.html','bn3'],['logic-1-menh-de.html','lg1'],['logic-2-phan-giai-bac-nhat.html','lg2']]){
@@ -66,6 +106,16 @@ let browser;
   assert.equal(await page.locator('.sim-note').filter({hasText:'Không tải được'}).count(),0);
   await page.screenshot({path:path.join(out,'chapter7.png'),fullPage:true});
   await load('chuong.html?c=all','#chapter .ch-lesson');assert.equal(await page.locator('.ch-lesson').count(),17);
+  assert.equal(await page.locator('#chapter .sim').count(),30);
+  assert.ok(await page.locator('#chapter .diagram-open').count()>0);
+  assert.equal(await page.locator('#chapter details.quiz').count(),53);
+  await page.evaluate(()=>document.querySelectorAll('#chapter details').forEach(d=>d.open=true));
+  for(const width of [320,360,390,768]){
+    await page.setViewportSize({width,height:844});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Tràn trang khi mở đáp án ở '+width+'px');
+  }
+  await page.setViewportSize({width:1400,height:1000});
+  assert.deepEqual(await page.locator('#chapter a[href^="#"]').evaluateAll(links=>links.filter(a=>!document.getElementById(a.hash.slice(1))).map(a=>a.hash)),[]);
   await load('chuong.html?c=6&in=1','.pagedjs_page');
   await page.waitForFunction(()=>window.__printCalled===true,{timeout:60000});
   const print=await page.evaluate(()=>({pages:document.querySelectorAll('.pagedjs_page').length,toc:[...document.querySelectorAll('.print-toc a')].map(a=>({title:a.textContent,page:getComputedStyle(a,'after').content})),gibbs:document.querySelector('.sim[data-sim="gibbs"]')?.dataset.state}));
@@ -81,7 +131,12 @@ let browser;
     const pages=await page.locator('.pagedjs_page').count();
     assert.ok(pages>5);assert.equal(await page.locator('.katex-error').count(),0);
     reports.push({printChapter:c,pages,tocLinks:await page.locator('.print-toc a').count()});
-    if(c==='all')await page.pdf({path:path.join(out,'whole-course.pdf'),printBackground:true,preferCSSPageSize:true});
+    if(c==='all'){
+      assert.equal(await page.locator('.pagedjs_page .diagram-open').count(),0);
+      assert.ok((await page.locator('.pagedjs_page [data-sim="backprop"]').allTextContents()).join('').includes('w = 0.95'));
+      assert.ok((await page.locator('.pagedjs_page [data-sim="td-compare"]').allTextContents()).join('').includes('(3 + 9) / 2 = 6'));
+      await page.pdf({path:path.join(out,'whole-course.pdf'),printBackground:true,preferCSSPageSize:true});
+    }
   }
   fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({reports,errors},null,2));
   await browser.close();

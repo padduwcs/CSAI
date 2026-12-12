@@ -111,7 +111,8 @@
 <p>Trạng thái là bản tóm tắt <b>vừa đủ</b> về quá khứ để quyết định được tương lai: hành động nào hợp lệ, chi phí bao nhiêu, đã tới đích chưa. Thiếu thông tin thì mô hình sai. Thừa thông tin thì số trạng thái phình to vô ích.</p>
 </div>
 <div class="box example"><div class="box-h">Ví dụ · Thêm một ràng buộc</div>
-<p>Tìm đường từ thành phố 1 tới \(n\), nhưng phải ghé <b>ít nhất 3 thành phố lẻ</b>. Chỉ lưu “đang ở đâu” là chưa đủ, vì hai người cùng đứng ở thành phố 6, một người đã ghé 3 thành phố lẻ và một người mới ghé 1, có tương lai khác nhau. Lưu toàn bộ lịch sử thì thừa. Trạng thái vừa đủ là \((\text{vị trí},\ \min(\text{số thành phố lẻ đã ghé}, 3))\): khi đã đủ 3, ghé thêm cũng không thay đổi gì. Số trạng thái chỉ khoảng \(n \times 4\).</p>
+<p>Hai người cùng đứng ở thành phố 6. Nếu luật yêu cầu ghé ít nhất ba thành phố lẻ trước khi đến đích, bạn cần hỏi họ điều gì để biết hai người có thể tiếp tục theo cùng một kế hoạch?</p>
+<p>Tìm đường từ thành phố 1 tới \(n\), nhưng phải ghé <b>ít nhất 3 thành phố lẻ</b>. Chỉ lưu “đang ở đâu” là chưa đủ, vì hai người cùng đứng ở thành phố 6, một người đã ghé 3 thành phố lẻ và một người mới ghé 1, có tương lai khác nhau. Lưu toàn bộ lịch sử thì thừa. Ta lưu cặp \((s,\min(k,3))\), với \(s\) là vị trí hiện tại và \(k\) là số thành phố lẻ đã ghé. Khi đã đủ 3, ghé thêm cũng không làm thay đổi điều kiện này. Số trạng thái chỉ khoảng \(n \times 4\).</p>
 </div>
 
 <figure class="fig" id="fig-s1-state">
@@ -155,7 +156,7 @@
 <h3>DFS, BFS: dừng sớm khi có điều kiện đặc biệt</h3>
 <p>Backtracking phải duyệt hết cây vì không biết đường nào rẻ hơn cho tới khi xem hết. Nếu chi phí có cấu trúc đặc biệt, ta có thể dừng sớm:</p>
 <ul>
-<li><dfn>DFS</dfn> (<span class="en">depth-first search</span>, tìm theo chiều sâu): giống backtracking nhưng <b>dừng ngay khi gặp đích đầu tiên</b>. Chỉ đúng nếu mọi cạnh có chi phí 0, tức là ta chỉ cần <em>một</em> lời giải bất kỳ. Dùng <em>stack</em> (ngăn xếp: vào sau, ra trước).</li>
+<li><dfn>DFS</dfn> (<span class="en">depth-first search</span>, tìm theo chiều sâu): giống backtracking nhưng <b>dừng ngay khi gặp đích đầu tiên</b>. Trên cây hữu hạn, DFS tìm được một lời giải nếu có, bất kể chi phí cạnh. Lời giải đầu tiên có thể rất đắt. Nếu mọi cạnh đều có chi phí 0, mọi lời giải đều tối ưu. Dùng <em>stack</em> (ngăn xếp: vào sau, ra trước).</li>
 <li><dfn>BFS</dfn> (<span class="en">breadth-first search</span>, tìm theo chiều rộng): xét hết tầng 1, rồi tầng 2, …, và dừng khi gặp đích đầu tiên. Đích gặp đầu tiên nằm ở tầng nông nhất, nên là lời giải <b>ít bước nhất</b>. Đây là tối ưu nếu mọi cạnh <b>có cùng chi phí</b> \(c > 0\). Dùng <em>queue</em> (hàng đợi: vào trước, ra trước).</li>
 </ul>
 <p>Mô phỏng dưới đây chạy hai thuật toán trên cùng một cây với đích là G. Hãy chú ý cấu trúc dữ liệu (stack hay queue) thay đổi thế nào sau mỗi bước, vì đó là thứ duy nhất phân biệt DFS và BFS:</p>
@@ -165,7 +166,7 @@
 <p>DFS lặn xuống nhánh trái đến tận đáy trước, nên phải thăm 9 nút (cả nhánh B và nhánh F) mới tới G. BFS quét theo tầng, nên tới G ở tầng 2 sau 7 nút. Nhưng hãy để ý kích thước queue của BFS: nó phải giữ <em>cả một tầng</em> trong bộ nhớ, và tầng thứ \(d\) có tới \(b^d\) nút.</p>
 
 <h3>DFS với độ sâu tăng dần (DFS-ID)</h3>
-<p>Có cách nào lấy được ưu điểm của cả hai không? <dfn>Iterative deepening</dfn> chạy DFS với giới hạn độ sâu 1, rồi 2, rồi 3, … cho tới khi gặp đích. Nó tìm được lời giải nông nhất như BFS, nhưng mỗi lượt chỉ là một DFS nên bộ nhớ nhỏ như DFS. Việc lặp lại các tầng trên nghe có vẻ lãng phí, nhưng tầng cuối luôn có nhiều nút hơn tổng các tầng trên cộng lại (khi \(b \ge 2\)). Vì vậy chi phí tổng vẫn cỡ \(O(b^d)\).</p>
+<p>Có cách nào lấy được ưu điểm của cả hai không? <dfn>Iterative deepening</dfn> chạy DFS với giới hạn độ sâu 0, rồi 1, rồi 2, … cho tới khi gặp đích. Nó tìm được lời giải nông nhất như BFS, nhưng mỗi lượt chỉ là một DFS nên bộ nhớ nhỏ như DFS. Việc lặp lại các tầng trên nghe có vẻ lãng phí, nhưng trong cây phân nhánh đều, tầng cuối có nhiều nút hơn tổng các tầng trên cộng lại (khi \(b \ge 2\)). Vì vậy chi phí tổng vẫn cỡ \(O(b^d)\).</p>
 
 <figure class="fig" id="fig-s1-dfsid">
 <svg viewBox="0 0 720 264" role="img" aria-label="Ba lượt của DFS với độ sâu tăng dần">
@@ -177,7 +178,7 @@
 <div class="tbl-wrap"><table class="tbl">
 <tr><th>Thuật toán</th><th>Dùng khi chi phí cạnh</th><th>Thời gian</th><th>Bộ nhớ</th></tr>
 <tr><td>Backtracking</td><td>bất kỳ</td><td>\(O(b^D)\)</td><td>\(O(D)\)</td></tr>
-<tr><td>DFS</td><td>bằng 0 (chỉ cần có lời giải)</td><td>\(O(b^D)\)</td><td>\(O(D)\)</td></tr>
+<tr><td>DFS</td><td>bất kỳ nếu chỉ cần tìm một lời giải</td><td>\(O(b^D)\)</td><td>\(O(D)\)</td></tr>
 <tr><td>BFS</td><td>hằng số \(c > 0\)</td><td>\(O(b^d)\)</td><td>\(O(b^d)\)</td></tr>
 <tr><td>DFS-ID</td><td>hằng số \(c > 0\)</td><td>\(O(b^d)\)</td><td>\(O(d)\)</td></tr>
 <caption>\(D\): độ sâu tối đa của cây; \(d\): độ sâu của lời giải nông nhất (\(d \le D\), thường nhỏ hơn nhiều).</caption></table></div>
@@ -230,7 +231,7 @@ def FutureCost(s):
 <ul>
 <li><b>Hiệu quả:</b> mỗi trạng thái được tính đúng một lần, và mỗi lần xét các hành động của nó. Thời gian là \(O(\text{số trạng thái} \times \text{số hành động})\), chỉ <em>tuyến tính</em> theo số trạng thái thay vì hàm mũ theo độ sâu. Với bài đi bộ–tàu, đó là \(O(n)\) so với \(O(2^n)\) đường đi.</li>
 <li><b>Chính xác:</b> luôn cho lời giải tối ưu với chi phí cạnh bất kỳ (kể cả âm).</li>
-<li><b>Giới hạn quan trọng:</b> đồ thị trạng thái phải <b>không có chu trình</b> (<span class="en">acyclic</span>). Nếu A dẫn tới B và B lại dẫn về A, thì để tính FutureCost(A) ta cần FutureCost(B), mà FutureCost(B) lại cần FutureCost(A). Đệ quy chạy vòng tròn mãi mãi.</li>
+<li><b>Giới hạn quan trọng:</b> để dùng cách đệ quy có ghi nhớ ở trên, phần đồ thị cần tính phải <b>không có chu trình</b> (<span class="en">acyclic</span>). Nếu A dẫn tới B và B lại dẫn về A, thì để tính FutureCost(A) ta cần FutureCost(B), mà FutureCost(B) lại cần FutureCost(A). Đệ quy chạy vòng tròn mãi mãi.</li>
 </ul>
 
 <figure class="fig" id="fig-s1-cycle">
@@ -253,11 +254,11 @@ def FutureCost(s):
 </figure>
 
 <div class="box recap"><div class="box-h">Ghi nhớ</div>
-<p>Bài toán tìm kiếm = \((s_{\text{start}}, \text{Actions}, \text{Cost}, \text{Succ}, \text{IsEnd})\). Trạng thái chỉ chứa phần quá khứ cần cho tương lai. Tìm kiếm trên cây (backtracking, DFS, BFS, DFS-ID) đơn giản nhưng tốn thời gian hàm mũ. DFS/BFS chỉ tối ưu khi chi phí cạnh đặc biệt. Quy hoạch động dùng truy hồi FutureCost và ghi nhớ để tính mỗi trạng thái một lần, nhưng đòi hỏi đồ thị không có chu trình.</p>
+<p>Mô tả bài toán bằng trạng thái đầu, các hành động, chi phí, quy tắc chuyển trạng thái và điều kiện đến đích. Trạng thái chỉ chứa phần quá khứ cần cho tương lai. Tìm kiếm trên cây (backtracking, DFS, BFS, DFS-ID) đơn giản nhưng tốn thời gian hàm mũ. DFS tìm một lời giải, BFS tìm lời giải ít bước nhất. Trên đồ thị hữu hạn không có chu trình, ta dùng đệ quy FutureCost và ghi nhớ để tính mỗi trạng thái nhiều nhất một lần.</p>
 </div>
 
 <div class="box link"><div class="box-h">Bài tiếp theo giải quyết gì?</div>
-<p>Bản đồ thực tế đầy chu trình (đi A→B rồi quay về A là hợp lệ), nên quy hoạch động không dùng được. Bài 2.2 giới thiệu <b>UCS</b>: đi <em>xuôi</em> từ điểm đầu, mở rộng trạng thái theo thứ tự chi phí tăng dần, và chịu được chu trình. Sau đó là <b>A*</b>, phiên bản biết “nhìn về phía đích” để tìm nhanh hơn.</p>
+<p>Bản đồ thực tế đầy chu trình (đi A→B rồi quay về A là hợp lệ), nên cách đệ quy vừa học có thể gọi lại chính nó trước khi kịp lưu kết quả. Bài 2.2 giới thiệu <b>UCS</b>: đi <em>xuôi</em> từ điểm đầu, mở rộng trạng thái theo thứ tự chi phí tăng dần, và chịu được chu trình. Sau đó là <b>A*</b>, phiên bản biết “nhìn về phía đích” để tìm nhanh hơn.</p>
 </div>
 
 <details class="quiz"><summary>Tự kiểm tra: bài người nông dân chở sói, dê, bắp cải qua sông — trạng thái nên là gì?</summary><div class="ans"><p>Bờ hiện tại của 4 đối tượng (người, sói, dê, bắp cải), mỗi cái ở bờ trái hoặc phải, tức là \(2^4 = 16\) trạng thái. Hành động là người chèo thuyền qua sông, có thể chở theo tối đa một vật cùng bờ. Các trạng thái “sói với dê” hoặc “dê với bắp cải” ở một bờ không có người bị loại vì không hợp lệ. Vị trí con thuyền không cần lưu riêng vì thuyền luôn đi cùng người.</p></div></details>

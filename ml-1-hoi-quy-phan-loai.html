@@ -201,7 +201,8 @@
 <p>Ta không thể thử mọi giá trị \(w\), vì có vô số. Hãy hình dung TrainLoss như một <strong>thung lũng</strong>: mỗi vị trí \(w\) có một độ cao, chính là loss. Bạn đứng ở đâu đó trên sườn, mắt bị bịt, và muốn xuống đáy. Cách hợp lý là dò xem dưới chân dốc về phía nào, rồi bước một bước theo hướng xuống dốc. Lặp lại cho đến khi mặt đất phẳng. Đó là toàn bộ ý tưởng của <dfn>gradient descent</dfn> (hạ gradient). Để làm được, ta cần một công cụ đo “độ dốc”: đạo hàm.</p>
 
 <div class="box math"><div class="box-h">Toán nền · Đạo hàm và gradient</div>
-<p><dfn>Đạo hàm</dfn> của hàm một biến \(g(w)\) tại một điểm cho biết: nếu tăng \(w\) thêm một chút, \(g\) thay đổi nhanh cỡ nào và theo chiều nào. Ví dụ \(g(w) = (w-3)^2\) có đạo hàm \(g'(w) = 2(w-3)\), theo quy tắc “đạo hàm của \(u^2\) là \(2u\cdot u'\)”. Tại \(w = 0\), \(g'(0) = -6\) là số âm, nghĩa là tăng \(w\) thì \(g\) <em>giảm</em>. Vậy muốn giảm \(g\), ta nên tăng \(w\), tức là đi <strong>ngược dấu</strong> đạo hàm.</p>
+<p>Thử với \(g(w)=(w-3)^2\). Tại \(w=0\), ta có \(g(0)=9\). Tăng \(w\) thêm \(0.1\) thì \(g(0.1)=8.41\). Hàm giảm \(0.59\), tức tốc độ thay đổi trung bình là \(-0.59/0.1=-5.9\). Nếu chỉ tăng \(0.01\), ta được \(-5.99\). Bạn đoán con số này sẽ tiến đến đâu?</p>
+<p>Khi bước thử nhỏ dần về 0, tỉ số trên tiến đến \(-6\). Đó là <dfn>đạo hàm</dfn> tại \(w=0\). Dấu âm cho biết tăng \(w\) một chút sẽ làm \(g\) giảm. Ta cũng có thể tính trực tiếp bằng quy tắc \((u^2)'=2u\cdot u'\). Với \(u=w-3\), ta có \(u'=1\), nên \(g'(w)=2(w-3)\).</p>
 <p>Khi hàm có nhiều biến \(w = [w_0, w_1, \dots]\), ta lấy đạo hàm theo từng biến (coi các biến khác là hằng số) và xếp thành một vector, gọi là <dfn>gradient</dfn> \(\nabla_w g\) (ký hiệu \(\nabla\) đọc là “nabla”). Gradient chỉ hướng làm hàm <em>tăng</em> nhanh nhất, nên \(-\nabla_w g\) là hướng xuống dốc nhanh nhất.</p>
 </div>
 
@@ -219,7 +220,7 @@
   <text x="236" y="238" class="t-small t-muted">đáy: w = 3</text>
   <text x="150" y="40" class="t-small t-muted">g(w) = (w − 3)²,  η = 0.25</text>
 </svg>
-<figcaption><b>Gradient descent trên hàm một biến.</b> Bắt đầu tại \(w=0\), đạo hàm bằng \(-6\). Bước cập nhật là \(w \leftarrow 0 - 0.25\times(-6) = 1.5\). Tại \(1.5\), đạo hàm còn \(-3\), nên \(w \leftarrow 1.5 + 0.75 = 2.25\). Càng gần đáy, dốc càng thoải nên bước càng ngắn, và \(w\) tiến dần về \(3\). Hệ số \(\eta = 0.25\) là độ dài bước.</figcaption>
+<figcaption><b>Gradient descent trên hàm một biến.</b> Bắt đầu tại \(w=0\), đạo hàm bằng \(-6\). Bước cập nhật là \(w \leftarrow 0 - 0.25\times(-6) = 1.5\). Tại \(1.5\), đạo hàm còn \(-3\), nên \(w \leftarrow 1.5 + 0.75 = 2.25\). Càng gần đáy, dốc càng thoải nên bước càng ngắn, và \(w\) tiến dần về \(3\). Hệ số \(\eta = 0.25\) là tốc độ học. Độ dài bước còn phụ thuộc vào độ lớn của gradient.</figcaption>
 </figure>
 
 <p>Thuật toán viết gọn như sau. Số \(\eta\) (đọc là “eta”) gọi là <dfn>tốc độ học</dfn> (<span class="en">learning rate</span> hay <span class="en">step size</span>):</p>
@@ -288,7 +289,7 @@ lặp T lần:
 <h3>① Lớp giả thuyết: điểm số và dấu</h3>
 <p>Ý tưởng là vẫn tính một con số \(w\cdot\phi(x)\), gọi là <dfn>điểm số</dfn> (<span class="en">score</span>), rồi chỉ xem <strong>dấu</strong> của nó. Điểm số dương thì đoán \(+1\), âm thì đoán \(-1\):</p>
 \[f_w(x) = \operatorname{sign}\big(w\cdot\phi(x)\big).\]
-<p>Điểm số còn cho biết mức độ <em>tự tin</em>: điểm \(+5\) “chắc chắn \(+1\)” hơn nhiều so với điểm \(+0.1\). Những điểm có \(w\cdot\phi(x) = 0\) nằm trên ranh giới giữa hai phe, gọi là <dfn>biên quyết định</dfn> (<span class="en">decision boundary</span>). Với hai đặc trưng, biên này là một đường thẳng.</p>
+<p>Trong cùng một mô hình, điểm \(+5\) nằm sâu hơn về phía lớp \(+1\) so với điểm \(+0.1\). Điểm số này chưa phải xác suất dự đoán đúng. Những điểm có \(w\cdot\phi(x) = 0\) nằm trên ranh giới giữa hai phe, gọi là <dfn>biên quyết định</dfn> (<span class="en">decision boundary</span>). Với hai đặc trưng, biên này là một đường thẳng.</p>
 
 <figure class="fig">
 <svg viewBox="0 0 400 330" role="img" aria-label="Biên quyết định của bộ phân loại tuyến tính">
@@ -339,13 +340,13 @@ lặp T lần:
   <text x="150" y="98" class="t-small t-acc t-b">hinge</text>
   <text x="296" y="208" class="t-small t-ok t-b">logistic</text>
 </svg>
-<figcaption><b>Ba hàm loss cho phân loại, vẽ theo margin.</b> Zero-one (đen) là hàm bậc thang. Ở mọi chỗ trừ \(0\), đồ thị nằm ngang, nên đạo hàm bằng 0 và gradient descent “không biết đi đâu”. Hinge (xanh dương) và logistic (xanh lá) là các <em>xấp xỉ trơn hơn</em>: luôn nằm trên zero-one và có độ dốc khác 0 ở vùng sai, nên gradient chỉ được hướng sửa.</figcaption>
+<figcaption><b>Ba hàm mất mát theo margin.</b> Đường bậc thang 0–1 có độ dốc bằng 0 ở mọi điểm trừ điểm nhảy. Hinge (xanh dương) luôn lớn hơn hoặc bằng mất mát 0–1. Logistic (xanh lá) trơn và có độ dốc cả khi dự đoán sai. Ngay tại margin bằng 0, logistic chỉ bằng \(\ln 2\approx 0.693\), còn mất mát 0–1 theo quy ước ở trên bằng 1.</figcaption>
 </figure>
 
 <p>Gradient descent cần độ dốc để biết nên sửa \(w\) theo hướng nào. Zero-one loss bằng phẳng gần như khắp nơi, nên gradient bằng 0 và thuật toán đứng yên. Giải pháp là thay nó bằng một hàm “có dốc”. Hai lựa chọn phổ biến:</p>
 <ul>
 <li><dfn>Hinge loss</dfn>: \(\text{Loss}_{\text{hinge}} = \max\{1 - \text{margin},\ 0\}\). Margin từ 1 trở lên thì không phạt. Dưới 1 thì phạt tăng tuyến tính. Ngưỡng 1 (thay vì 0) đòi hỏi mô hình không chỉ đúng mà còn đúng <em>với khoảng cách an toàn</em>. Đây là loss của SVM.</li>
-<li><dfn>Logistic loss</dfn>: \(\text{Loss}_{\text{logistic}} = \log(1 + e^{-\text{margin}})\). Hàm này trơn ở mọi nơi và không bao giờ bằng hẳn 0, nên luôn khuyến khích tăng margin thêm một chút. Đây là loss của hồi quy logistic.</li>
+<li><dfn>Logistic loss</dfn>: \(\text{Loss}_{\text{logistic}} = \ln(1 + e^{-\text{margin}})\). Hàm này trơn ở mọi nơi và không bao giờ bằng hẳn 0, nên luôn khuyến khích tăng margin thêm một chút. Đây là loss của hồi quy logistic.</li>
 </ul>
 
 <figure class="fig" id="fig-ml1-margin-line">
@@ -356,7 +357,7 @@ lặp T lần:
 </figure>
 
 <h3>③ Tối ưu: SGD với hinge loss</h3>
-<p>Gradient của hinge loss theo \(w\): nếu margin \(\ge 1\) thì gradient bằng 0, vì loss đang bằng hằng số 0. Nếu margin \(< 1\), loss bằng \(1 - (w\cdot\phi(x))y\), nên gradient bằng \(-\phi(x)\,y\). Bước SGD \(w \leftarrow w + \eta\,\phi(x)\,y\) có nghĩa là: <em>nếu chưa đủ tự tin, kéo \(w\) về phía \(\phi(x)\) khi nhãn là \(+1\), hoặc đẩy ra xa khi nhãn là \(-1\)</em>.</p>
+<p>Gradient của hinge loss theo \(w\): khi margin \(> 1\), hàm mất mát bằng 0 trên một lân cận nên gradient bằng 0. Tại điểm gấp \(1\), đạo hàm theo margin không tồn tại. Ta quy ước không cập nhật ở điểm này. Nếu margin \(< 1\), loss bằng \(1 - (w\cdot\phi(x))y\), nên gradient bằng \(-\phi(x)\,y\). Bước SGD \(w \leftarrow w + \eta\,\phi(x)\,y\) có nghĩa là: <em>nếu chưa đủ tự tin, kéo \(w\) về phía \(\phi(x)\) khi nhãn là \(+1\), hoặc đẩy ra xa khi nhãn là \(-1\)</em>.</p>
 
 <div class="box example"><div class="box-h">Ví dụ · Sửa điểm D</div>
 <p>Điểm D: \(\phi = [1, 2]\), \(y = -1\), margin \(= -0.6 < 1\). Gradient \(= -\phi\,y = [1, 2]\). Với \(\eta = 0.1\): \(w \leftarrow [-0.6, 0.6] - 0.1[1, 2] = [-0.7,\ 0.4]\).</p>
@@ -386,7 +387,7 @@ lặp T lần:
 </div>
 
 <div class="box link"><div class="box-h">Bài tiếp theo giải quyết gì?</div>
-<p>Mô hình tuyến tính chỉ vẽ được đường thẳng. Nếu dữ liệu cong, ví dụ giá thuê tăng rồi giảm theo khoảng cách tới trung tâm, hoặc hai lớp nằm trong ngoài một vòng tròn, đường thẳng sẽ bất lực. Bài 1.2 giữ nguyên toàn bộ khung loss + gradient ở trên và chỉ nâng cấp câu hỏi ①. Ta sẽ làm \(\phi(x)\) giàu hơn (đặc trưng phi tuyến), rồi để máy tự học luôn đặc trưng (mạng nơ-ron).</p>
+<p>Với đặc trưng \([1,x]\), giá thuê dự đoán chỉ tăng, giảm hoặc giữ nguyên theo khoảng cách đến trung tâm. Nếu những căn phòng đắt nhất lại nằm ở khoảng giữa thì sao? Bài 1.2 bắt đầu bằng cách thêm \(x^2\) vào đặc trưng, rồi tìm cách để mạng nơ-ron tự học đặc trưng từ dữ liệu.</p>
 </div>
 
 <details class="quiz"><summary>Tự kiểm tra: vì sao không dùng luôn |phần dư| thay cho bình phương?</summary><div class="ans"><p>Hoàn toàn dùng được. Đó là <em>absolute deviation loss</em> \(|w\cdot\phi(x)-y|\). Nó ít bị ảnh hưởng bởi các điểm ngoại lai (outlier), vì sai 10 chỉ bị phạt 10 chứ không phải 100. Squared loss phổ biến vì trơn ở mọi nơi (kể cả tại 0) và có gradient gọn \(2(\text{phần dư})\phi(x)\). Hai loss này dẫn đến các đường “tốt nhất” khác nhau: squared loss hướng tới trung bình, absolute loss hướng tới trung vị.</p></div></details>

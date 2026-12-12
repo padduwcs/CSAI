@@ -7,7 +7,7 @@
       {id:'ml-3',file:'ml-3-tong-quat-hoa-kmeans.html',num:'1.3',title:'Tổng quát hóa, thực hành tốt và k‑means'}]},
     {name:'Chương 2 · Tìm kiếm',lessons:[
       {id:'search-1',file:'search-1-mo-hinh-dp.html',num:'2.1',title:'Mô hình hóa, tìm kiếm trên cây, quy hoạch động'},
-      {id:'search-2',file:'search-2-ucs-astar.html',num:'2.2',title:'UCS, học chi phí và A*'}]},
+      {id:'search-2',file:'search-2-ucs-astar.html',num:'2.2',title:'UCS, A* và học chi phí'}]},
     {name:'Chương 3 · Quyết định Markov',lessons:[
       {id:'mdp-1',file:'mdp-1-mo-hinh-danh-gia.html',num:'3.1',title:'MDP và đánh giá chính sách'},
       {id:'mdp-2',file:'mdp-2-value-iteration-rl.html',num:'3.2',title:'Value iteration và học tăng cường'}]},
@@ -32,6 +32,76 @@
   if(saved==='light'||saved==='dark')document.documentElement.dataset.theme=saved;
 
   function el(tag,attrs,html){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e;}
+
+  /* Giữ nguyên SVG và id của nó để các mũi tên, vùng cắt và kiểu tô vẫn hoạt động. */
+  function enlarge(svg){
+    if(!svg)return;
+    const dialog=el('dialog',{class:'diagram','aria-label':svg.getAttribute('aria-label')||'Sơ đồ phóng to'});
+    const bar=el('div',{class:'diagram-bar'},'<button type="button" aria-label="Thu nhỏ">−</button><button type="button">Vừa khung</button><button type="button" aria-label="Phóng lớn hơn">+</button><button type="button" autofocus>Đóng ×</button>');
+    const view=el('div',{class:'diagram-view',tabindex:'0','aria-label':'Cuộn để xem sơ đồ'});
+    const [minus,fit,plus,close]=bar.querySelectorAll('button');
+    const spacer=el('div',{'aria-hidden':'true'});
+    const rect=svg.getBoundingClientRect(), oldStyle=svg.getAttribute('style');
+    spacer.style.height=rect.height+'px';
+    svg.replaceWith(spacer);
+    dialog.append(bar,view);view.append(svg);document.body.append(dialog);
+    dialog.showModal();
+    const width=svg.viewBox.baseVal.width||rect.width;
+    const max=width*4;
+    function resize(next){
+      const size=Math.min(max,Math.max(100,next));
+      svg.style.cssText='width:'+size+'px;height:auto;max-width:none;max-height:none';
+      minus.disabled=size<=100;plus.disabled=size>=max;
+    }
+    const fitWidth=()=>Math.min(view.clientWidth,view.clientHeight*rect.width/rect.height);
+    resize(Math.max(fitWidth(),width*1.35,rect.width*1.25));
+    fit.onclick=()=>resize(fitWidth());
+    minus.onclick=()=>resize(svg.getBoundingClientRect().width/1.3);
+    plus.onclick=()=>resize(svg.getBoundingClientRect().width*1.3);
+    function restore(){
+      if(!dialog.isConnected)return;
+      window.removeEventListener('beforeprint',restore,true);
+      if(oldStyle===null)svg.removeAttribute('style');else svg.setAttribute('style',oldStyle);
+      spacer.replaceWith(svg);dialog.close();dialog.remove();
+    }
+    close.onclick=restore;
+    dialog.oncancel=e=>{e.preventDefault();restore();};
+    dialog.onclick=e=>{if(e.target===dialog)restore();};
+    window.addEventListener('beforeprint',restore,true);
+  }
+
+  function enableReading(scope){
+    if(!document.createElement('dialog').showModal)return;
+    scope.querySelectorAll('figure.fig,.sim-viz').forEach(frame=>{
+      const svg=frame.querySelector('svg[viewBox]');
+      if(!svg)return;
+      const button=el('button',{class:'diagram-open',type:'button','aria-haspopup':'dialog'},'Phóng to');
+      const caption=frame.querySelector('figcaption');
+      if(caption)caption.prepend(button);
+      else if(frame.matches('.sim-viz'))frame.closest('.sim').querySelector('.ttl').prepend(button);
+      else frame.append(button);
+      button.addEventListener('click',()=>enlarge(frame.querySelector('svg[viewBox]')));
+      frame.addEventListener('click',e=>{
+        const current=e.target.closest('svg[viewBox]');
+        if(current)enlarge(current);
+      });
+    });
+    if(!window.ResizeObserver)return;
+    const observer=new ResizeObserver(entries=>entries.forEach(({target})=>{
+      const wrap=target.closest('.tbl-wrap');
+      if(!wrap)return;
+      const wide=wrap.scrollWidth>wrap.clientWidth+2;
+      wrap.classList.toggle('wide-table',wide);
+      if(wide)wrap.tabIndex=0;else wrap.removeAttribute('tabindex');
+    }));
+    scope.querySelectorAll('.tbl-wrap').forEach(wrap=>{
+      observer.observe(wrap);
+      const table=wrap.querySelector('table');
+      if(table)observer.observe(table);
+    });
+  }
+  window.CSAI_enableReading=enableReading;
+
 
   document.addEventListener('DOMContentLoaded',()=>{
     const pageId=document.body.dataset.page||'';

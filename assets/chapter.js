@@ -70,6 +70,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
   if(window.CSAI_initSims)window.CSAI_initSims(box);
   if(window.renderMathInElement)renderMathInElement(box,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false,ignoredClasses:['no-math'],strict:'ignore'});
   box.querySelectorAll('figure.fig svg[viewBox]').forEach(s=>{const vb=s.getAttribute('viewBox').split(/[\s,]+/).map(Number);if(vb[2])s.style.maxWidth=Math.round(vb[2]*1.35)+'px';});
+  if(q.get('in')!=='1')window.CSAI_enableReading?.(box);
   if(window.CSAI_refreshToc)window.CSAI_refreshToc();
 
   /* Chuyển sang chương trước/sau */

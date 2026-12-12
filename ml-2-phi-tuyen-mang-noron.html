@@ -16,89 +16,20 @@
 <header class="hero">
   <div class="eyebrow">Chương 1 · Học máy · Bài 2</div>
   <h1>Đặc trưng phi tuyến, mạng nơ-ron và lan truyền ngược</h1>
-  <p class="lead">Bài trước đã có một khung học hoàn chỉnh: điểm số \(w\cdot\phi(x)\), một hàm loss và gradient descent. Bài này đặt ra ba câu hỏi mà khung đó chưa trả lời, và mỗi câu dẫn tới một ý tưởng mới.</p>
+  <p class="lead">Giá thuê phòng có thể tăng rồi giảm khi ta đi xa trung tâm. Làm thế nào để mô hình vẽ được đường cong ấy? Ta sẽ thử tự chọn đặc trưng, rồi để mạng nơ-ron học đặc trưng và lần ngược từng phép tính để tìm cách sửa trọng số.</p>
   <div class="meta">
-    <div><h4>Ba câu hỏi của bài</h4><ul><li>Mô hình tốt “trung bình” có tốt với <em>mọi nhóm</em> không? → Group DRO</li><li>Dữ liệu cong thì sao? → đặc trưng phi tuyến, mạng nơ-ron</li><li>Hàng triệu tham số thì lấy gradient thế nào? → lan truyền ngược</li></ul></div>
+    <div><h4>Bạn sẽ hiểu</h4><ul><li>Vì sao thêm đặc trưng có thể tạo đường cong</li><li>Mạng nơ-ron học đặc trưng như thế nào</li><li>Cách tính gradient bằng lan truyền ngược</li><li>Mở rộng · Khi sai số trung bình che khuất một nhóm</li></ul></div>
     <div><h4>Cần biết trước</h4><p style="margin:0">Bài 1.1: \(w\cdot\phi(x)\), squared loss, hinge loss, gradient descent.</p></div>
   </div>
 </header>
 
-<h2 id="group-dro"><span class="sec">1</span>Group DRO: đừng để trung bình che giấu một nhóm</h2>
-
-<div class="box problem"><div class="box-h">Vấn đề thực tế</div>
-<p>Năm 2018, nghiên cứu <em>Gender Shades</em> kiểm tra ba hệ thống nhận diện giới tính qua ảnh khuôn mặt của các công ty lớn. Độ chính xác trung bình rất cao. Với nhóm nam da sáng, kết quả gần như hoàn hảo. Nhưng với nhóm nữ da tối, tỉ lệ lỗi cao hơn rõ rệt. Con số “trung bình” đẹp đã che giấu một nhóm bị phục vụ kém.</p>
-</div>
-
-<p>Vì sao chuyện này xảy ra? Hãy nhớ lại: ta học bằng cách tối thiểu TrainLoss, tức là loss <em>trung bình trên từng ví dụ</em>. Nếu một nhóm chiếm phần lớn dữ liệu, mô hình sẽ ưu tiên làm tốt cho nhóm đó, vì đó là cách nhanh nhất để kéo trung bình xuống. Nhóm thiểu số ít ảnh hưởng tới trung bình, nên dễ bị “hy sinh”.</p>
-
-<div class="box example"><div class="box-h">Ví dụ (từ slide của lớp)</div>
-<p>Sáu điểm dữ liệu chia thành hai nhóm, mô hình chỉ có một tham số: \(f_w(x) = wx\).</p>
-<div class="tbl-wrap" style="margin:.6rem 0"><table class="tbl">
-<tr><th class="n">\(x\)</th><th class="n">1</th><th class="n">2</th><th class="n">5</th><th class="n">6</th><th class="n">7</th><th class="n">8</th></tr>
-<tr><td class="n">\(y\)</td><td class="n">4</td><td class="n">8</td><td class="n">5</td><td class="n">6</td><td class="n">7</td><td class="n">8</td></tr>
-<tr><td class="n">Nhóm \(g\)</td><td class="n">A</td><td class="n">A</td><td class="n">B</td><td class="n">B</td><td class="n">B</td><td class="n">B</td></tr>
-</table></div>
-<p>Nhóm A (2 điểm) theo quy luật \(y = 4x\). Nhóm B (4 điểm) theo quy luật \(y = x\). Thử \(w = 1\): nhóm B khớp hoàn hảo (loss 0). Nhóm A có loss từng điểm là \((1-4)^2 = 9\) và \((2-8)^2 = 36\).</p>
-<ul>
-<li>Loss trung bình toàn bộ: \((9 + 36 + 0+0+0+0)/6 = 7.5\). Nghe có vẻ chấp nhận được.</li>
-<li>Loss riêng nhóm A: \((9+36)/2 = 22.5\). Loss riêng nhóm B: \(0\).</li>
-</ul>
-</div>
-
-<figure class="fig" id="fig-ml2-dro-data">
-<svg viewBox="0 0 420 296" role="img" aria-label="Sáu điểm dữ liệu chia hai nhóm và đường dự đoán w bằng 1">
-<line x1="45" y1="270" x2="410" y2="270" class="grid"/><line x1="45" y1="14" x2="45" y2="270" class="grid"/><text x="45" y="288" text-anchor="middle" class="t-small t-muted">0</text><text x="125" y="288" text-anchor="middle" class="t-small t-muted">2</text><text x="205" y="288" text-anchor="middle" class="t-small t-muted">4</text><text x="285" y="288" text-anchor="middle" class="t-small t-muted">6</text><text x="365" y="288" text-anchor="middle" class="t-small t-muted">8</text><text x="410" y="288" text-anchor="end" class="t-small t-muted">x</text><text x="38" y="274" text-anchor="end" class="t-small t-muted">0</text><text x="38" y="218" text-anchor="end" class="t-small t-muted">2</text><text x="38" y="162" text-anchor="end" class="t-small t-muted">4</text><text x="38" y="106" text-anchor="end" class="t-small t-muted">6</text><text x="38" y="50" text-anchor="end" class="t-small t-muted">8</text><text x="52" y="22" class="t-small t-muted">y</text><line x1="45" y1="270" x2="135" y2="18" class="ln-dash" style="stroke:var(--chance)"/><line x1="45" y1="270" x2="405" y2="18" class="ln-acc"/><line x1="85" y1="242" x2="85" y2="158" class="ln-min" stroke-dasharray="3 3"/><text x="93" y="185.5" class="t-small t-min t-b halo">sai 3</text><line x1="125" y1="214" x2="125" y2="46" class="ln-min" stroke-dasharray="3 3"/><text x="133" y="97" class="t-small t-min t-b halo">sai 6</text><circle cx="85" cy="158" r="6" class="f-ch"/><circle cx="125" cy="46" r="6" class="f-ch"/><circle cx="245" cy="130" r="6" class="f-violet"/><circle cx="285" cy="102" r="6" class="f-violet"/><circle cx="325" cy="74" r="6" class="f-violet"/><circle cx="365" cy="46" r="6" class="f-violet"/><text x="139" y="24.8" class="t-small t-ch t-b halo">nhóm A (2 điểm): quy luật y = 4x</text><text x="285" y="58.6" text-anchor="end" class="t-small t-violet t-b halo">nhóm B (4 điểm): quy luật y = x</text><text x="401" y="152.4" text-anchor="end" class="t-small t-acc t-b halo">mô hình w = 1: ŷ = x</text><text x="401" y="167.4" text-anchor="end" class="t-small t-muted halo">trùng khít nhóm B</text>
-</svg>
-<figcaption><b>Sáu điểm của ví dụ và mô hình \(w = 1\).</b> Đường xanh đi xuyên qua cả bốn điểm tím của nhóm B, nhưng nằm rất xa hai điểm cam của nhóm A (các đoạn đỏ là sai số). Vì nhóm B đông gấp đôi, loss trung bình vẫn “trông ổn”.</figcaption>
-</figure>
-
-<p><strong>Ý tưởng cốt lõi</strong> của Group DRO (<span class="en">Group Distributionally Robust Optimization</span>) là thay vì giảm loss trung bình, ta giảm loss của <em>nhóm đang chịu thiệt nhất</em>:</p>
-\[\text{TrainLoss}_{\max}(w) = \max_{g}\ \text{TrainLoss}_g(w), \qquad \text{mục tiêu: } \min_w \text{TrainLoss}_{\max}(w).\]
-<p>Trong đó \(\text{TrainLoss}_g\) là loss trung bình chỉ tính trên các điểm thuộc nhóm \(g\). Ký hiệu \(\max_g\) nghĩa là “lấy giá trị lớn nhất khi xét qua mọi nhóm”. Với \(w=1\): \(\text{TrainLoss}_{\max} = \max(22.5, 0) = 22.5\). Con số này phản ánh đúng việc nhóm A đang bị bỏ rơi.</p>
-
-<figure class="fig">
-<svg viewBox="0 0 420 270" role="img" aria-label="Loss của nhóm A, nhóm B, trung bình và max theo w">
-  <g class="grid"><line x1="50" y1="230" x2="390" y2="230"/><line x1="50" y1="20" x2="50" y2="230"/><line x1="50" y1="125" x2="390" y2="125" stroke-dasharray="2 4"/></g>
-  <text x="50" y="248" text-anchor="middle" class="t-small t-muted">0.6</text><text x="135" y="248" text-anchor="middle" class="t-small t-muted">1.0</text><text x="220" y="248" text-anchor="middle" class="t-small t-muted">1.4</text><text x="305" y="248" text-anchor="middle" class="t-small t-muted">1.8</text><text x="390" y="248" text-anchor="middle" class="t-small t-muted">2.2 w</text>
-  <text x="44" y="234" text-anchor="end" class="t-small t-muted">0</text><text x="44" y="129" text-anchor="end" class="t-small t-muted">20</text><text x="44" y="24" text-anchor="end" class="t-small t-muted">40</text>
-  <path d="M50,78 L61,83 L71,87 L82,91 L92,96 L103,100 L114,104 L124,108 L135,112 L146,116 L156,120 L167,123 L178,127 L188,131 L199,134 L209,138 L220,141 L231,145 L241,148 L252,151 L262,154 L273,158 L284,161 L294,164 L305,166 L316,169 L326,172 L337,175 L347,178 L358,180 L369,183 L379,185 L390,187" class="ln" style="stroke:var(--chance);stroke-width:1.8"/>
-  <path d="M50,193 L61,202 L71,209 L82,216 L92,221 L103,225 L114,228 L124,229 L135,230 L146,229 L156,228 L167,225 L178,221 L188,216 L199,209 L209,202 L220,193 L231,184 L241,173 L252,161 L262,148 L273,134 L284,118 L294,102 L305,84 L316,65 L326,45 L337,24 L347,20" class="ln" style="stroke:var(--violet);stroke-width:1.8"/>
-  <path d="M50,155 L61,162 L71,169 L82,174 L92,179 L103,183 L114,186 L124,189 L135,191 L146,192 L156,192 L167,191 L178,190 L188,187 L199,184 L209,181 L220,176 L231,171 L241,165 L252,158 L262,150 L273,142 L284,132 L294,122 L305,111 L316,100 L326,87 L337,74 L347,60 L358,46 L369,30 L377,20" class="ln-dash" style="stroke-width:2"/>
-  <path d="M50,78 L61,83 L71,87 L82,91 L92,96 L103,100 L114,104 L124,108 L135,112 L146,116 L156,120 L167,123 L178,127 L188,131 L199,134 L209,138 L220,141 L231,145 L241,148 L252,151 L258,153 L262,148 L273,134 L284,118 L294,102 L305,84 L316,65 L326,45 L337,24 L341,20" class="ln-acc" style="stroke-width:3.4;opacity:.75"/>
-  <circle cx="153" cy="192" r="5" class="f-ink"/><text x="153" y="168" text-anchor="middle" class="t-small t-b">học chuẩn: w ≈ 1.09</text>
-  <circle cx="258" cy="153" r="6" class="f-acc"/><line x1="260" y1="160" x2="268" y2="194" class="ln-dash"/><text x="270" y="207" class="t-small t-acc t-b">Group DRO: w ≈ 1.58</text>
-  <text x="60" y="64" class="t-small t-ch t-b">loss nhóm A</text><text x="322" y="118" class="t-small t-b" style="fill:var(--violet)">loss nhóm B</text>
-  <text x="300" y="140" class="t-small t-muted">trung bình</text><text x="305" y="58" text-anchor="end" class="t-small t-acc t-b">max của hai nhóm</text>
-</svg>
-<figcaption><b>Hai mục tiêu cho hai đáp án khác nhau.</b> Đường đứt là loss trung bình, đáy của nó ở \(w \approx 1.09\). Tại đó nhóm B gần như hoàn hảo, nhưng nhóm A vẫn chịu loss ≈ 21. Đường xanh đậm là loss của nhóm tệ nhất (lấy max của hai đường cam và tím). Đáy của nó ở \(w\approx 1.58\), đúng chỗ hai nhóm có loss bằng nhau (≈ 14.6). Group DRO chấp nhận làm B kém đi một chút để A bớt thiệt.</figcaption>
-</figure>
-
-<figure class="fig" id="fig-ml2-dro-lines">
-<svg viewBox="0 0 420 296" role="img" aria-label="Đường dự đoán của học chuẩn và của Group DRO trên dữ liệu">
-<line x1="45" y1="270" x2="410" y2="270" class="grid"/><line x1="45" y1="14" x2="45" y2="270" class="grid"/><text x="45" y="288" text-anchor="middle" class="t-small t-muted">0</text><text x="125" y="288" text-anchor="middle" class="t-small t-muted">2</text><text x="205" y="288" text-anchor="middle" class="t-small t-muted">4</text><text x="285" y="288" text-anchor="middle" class="t-small t-muted">6</text><text x="365" y="288" text-anchor="middle" class="t-small t-muted">8</text><text x="410" y="288" text-anchor="end" class="t-small t-muted">x</text><text x="38" y="274" text-anchor="end" class="t-small t-muted">0</text><text x="38" y="218" text-anchor="end" class="t-small t-muted">2</text><text x="38" y="162" text-anchor="end" class="t-small t-muted">4</text><text x="38" y="106" text-anchor="end" class="t-small t-muted">6</text><text x="38" y="50" text-anchor="end" class="t-small t-muted">8</text><text x="52" y="22" class="t-small t-muted">y</text><line x1="45" y1="270" x2="377.2" y2="18" class="ln-dash" style="stroke:var(--ink-2);stroke-width:2"/><line x1="45" y1="270" x2="272.8" y2="18" class="ln-acc"/><circle cx="85" cy="158" r="6" class="f-ch"/><circle cx="125" cy="46" r="6" class="f-ch"/><circle cx="245" cy="130" r="6" class="f-violet"/><circle cx="285" cy="102" r="6" class="f-violet"/><circle cx="325" cy="74" r="6" class="f-violet"/><circle cx="365" cy="46" r="6" class="f-violet"/><line x1="214" y1="196" x2="240" y2="196" class="ln-acc"/><text x="248" y="200" class="t-small t-acc t-b">Group DRO: w ≈ 1.58</text><text x="248" y="215" class="t-small t-muted">loss A ≈ loss B ≈ 14.6</text><line x1="214" y1="236" x2="240" y2="236" class="ln-dash" style="stroke:var(--ink-2);stroke-width:2"/><text x="248" y="240" class="t-small t-b">học chuẩn: w ≈ 1.09</text><text x="248" y="255" class="t-small t-muted">loss A ≈ 21.3 · loss B ≈ 0.3</text><text x="114" y="50" text-anchor="end" class="t-small t-ch t-b halo">nhóm A</text><text x="369" y="68" class="t-small t-violet t-b halo">nhóm B</text>
-</svg>
-<figcaption><b>Hai đáp án đó trên dữ liệu.</b> Đường đứt (học chuẩn) gần như bám theo nhóm B và bỏ mặc nhóm A. Đường xanh (Group DRO) dốc hơn: nó rời xa nhóm B một chút để tiến lại gần nhóm A, cho tới khi hai nhóm chịu thiệt bằng nhau.</figcaption>
-</figure>
-
-<h3>Tối ưu bằng gradient descent</h3>
-<p>Gradient của một hàm max chính là gradient của thành phần đang lớn nhất. Vì vậy mỗi bước gồm hai việc. Đầu tiên, tìm nhóm đang tệ nhất \(g^* = \arg\max_g \text{TrainLoss}_g(w)\); ký hiệu \(\arg\max\) trả về <em>nhóm đạt</em> giá trị lớn nhất chứ không phải bản thân giá trị đó. Sau đó, đi một bước gradient chỉ cho nhóm ấy: \(w \leftarrow w - \eta\nabla_w\text{TrainLoss}_{g^*}(w)\).</p>
-<div class="box example"><div class="box-h">Ví dụ · Một bước</div>
-<p>Tại \(w = 1\), nhóm tệ nhất là A. \(\text{TrainLoss}_A(w) = \frac{(w-4)^2 + (2w-8)^2}{2} = \frac52(w-4)^2\), nên đạo hàm là \(5(w-4)\). Tại \(w=1\), đạo hàm bằng \(-15\). Với \(\eta = 0.01\): \(w \leftarrow 1 - 0.01\times(-15) = 1.15\). Mô hình dịch về phía phục vụ nhóm A tốt hơn.</p>
-</div>
-
-<div class="box pitfall"><div class="box-h">Dễ nhầm</div>
-<p>Group DRO <b>không đổi lớp giả thuyết</b>: mô hình vẫn là \(wx\). Nó chỉ đổi <b>cách tổng hợp loss</b> (câu hỏi ② trong ba câu hỏi thiết kế), từ “trung bình theo ví dụ” sang “max theo nhóm”. Nó cũng cần biết mỗi ví dụ thuộc nhóm nào khi huấn luyện.</p>
-</div>
-
-<p>Group DRO cho mô hình công bằng hơn, nhưng mô hình vẫn chỉ là đường thẳng. Nếu dữ liệu vốn không thẳng thì sao? Đó là câu hỏi tiếp theo.</p>
-
-<h2 id="phi-tuyen"><span class="sec">2</span>Đặc trưng phi tuyến</h2>
+<h2 id="phi-tuyen"><span class="sec">1</span>Đặc trưng phi tuyến</h2>
 
 <div class="box problem"><div class="box-h">Bài toán</div>
 <p>Giá thuê phòng theo khoảng cách tới trung tâm: sát trung tâm thì ồn ào, kẹt xe nên giá không cao; cách vừa phải thì được chuộng nhất nên giá cao nhất; quá xa thì bất tiện nên rẻ. Dữ liệu tạo thành một đường <em>cong lên rồi cong xuống</em>. Mọi đường thẳng \(w_0 + w_1x\) đều chỉ có thể đi lên hoặc đi xuống, nên không bao giờ khớp được dữ liệu này.</p>
 </div>
 
-<p><strong>Ý tưởng</strong> rất đơn giản: giữ nguyên \(w\cdot\phi(x)\), nhưng cho \(\phi(x)\) chứa thêm những phép biến đổi của \(x\). Thử \(\phi(x) = [1,\ x,\ x^2]\):</p>
+<p>Giữ nguyên \(w\cdot\phi(x)\), nhưng cho \(\phi(x)\) chứa thêm những phép biến đổi của \(x\). Thử \(\phi(x) = [1,\ x,\ x^2]\):</p>
 \[f_w(x) = w\cdot\phi(x) = w_0 + w_1 x + w_2 x^2.\]
 <p>Đây là một parabol. Với \(w = [2, 1, -0.2]\), ta có \(f(0) = 2\), \(f(2.5) = 3.25\) (đỉnh), \(f(5) = 2\). Đường cong lên rồi xuống, đúng như dữ liệu.</p>
 
@@ -116,7 +47,7 @@
 </figure>
 
 <div class="box pitfall"><div class="box-h">Dễ nhầm · “Tuyến tính” theo cái gì?</div>
-<p>Mô hình \(w_0 + w_1x + w_2x^2\) <b>phi tuyến theo \(x\)</b> (đồ thị cong), nhưng vẫn <b>tuyến tính theo \(w\)</b> (chỉ là tổng các \(w_j\) nhân với một con số). Trong học máy, chữ “tuyến tính” nói về mối quan hệ với \(w\). Đây là điều rất có lợi: loss vẫn có dạng “cái bát” đơn giản, nên gradient descent vẫn dễ tìm đáy. Đặc trưng có thể phức tạp tùy ý mà việc học vẫn dễ.</p>
+<p>Mô hình \(w_0+w_1x+w_2x^2\) vẽ được đường cong theo \(x\). Khi cố định \(x\), mỗi trọng số vẫn chỉ nhân với một số đã biết. Ta gọi mô hình này là <b>tuyến tính theo trọng số</b>. Với các đặc trưng cố định và mất mát bình phương, bài toán tối ưu theo \(w\) vẫn là bài toán lồi.</p>
 </div>
 
 <p>Ý tưởng này áp dụng được cho nhiều loại quy luật. Dữ liệu tuần hoàn thì thêm \(\cos(x)\), \(\sin(x)\). Dữ liệu thay đổi theo từng khoảng thì thêm các đặc trưng chỉ báo như \(\mathbf 1[0 < x \le 1]\), \(\mathbf 1[1 < x \le 2]\). Mô hình khi đó có thể học một giá trị riêng cho mỗi khoảng.</p>
@@ -138,7 +69,7 @@
 <figcaption><b>Cong ở không gian gốc, thẳng ở không gian đặc trưng.</b> Bên trái, không đường thẳng nào tách được các chấm tròn (nhãn \(+1\)) khỏi các ô vuông (nhãn \(-1\)). Bên phải, mỗi điểm được thay bằng một con số \(z = x_1^2 + x_2^2\) (bình phương khoảng cách tới gốc). Trên trục \(z\), hai lớp nằm hai bên một mốc duy nhất \(z = 1\): một bộ phân loại tuyến tính là đủ.</figcaption>
 </figure>
 
-<h2 id="feature-templates"><span class="sec">3</span>Mẫu đặc trưng (feature templates)</h2>
+<h2 id="feature-templates"><span class="sec">2</span>Mẫu đặc trưng (feature templates)</h2>
 <p>Khi đầu vào là văn bản, địa chỉ email hay URL, có hàng nghìn đặc trưng tiềm năng. Viết tay từng cái là không khả thi. <dfn>Mẫu đặc trưng</dfn> (<span class="en">feature template</span>) là một “khuôn” có chỗ trống. Mỗi cách điền chỗ trống sinh ra một đặc trưng.</p>
 <div class="box example"><div class="box-h">Ví dụ · Đoán một chuỗi có phải email hợp lệ</div>
 <p>Đầu vào \(x = \texttt{abc@gmail.com}\). Một số mẫu và các đặc trưng chúng sinh ra:</p>
@@ -159,7 +90,7 @@
 
 <p>Template giúp ta suy nghĩ ở mức “loại thông tin nào có ích”, còn việc quyết định đặc trưng cụ thể nào quan trọng thì để thuật toán học qua trọng số \(w\). Dù vậy, ta vẫn phải tự nghĩ ra template. Liệu máy có thể tự học luôn đặc trưng không? Đó là động lực của mạng nơ-ron.</p>
 
-<h2 id="neural-net"><span class="sec">4</span>Mạng nơ-ron: để máy tự học đặc trưng</h2>
+<h2 id="neural-net"><span class="sec">3</span>Mạng nơ-ron: để máy tự học đặc trưng</h2>
 
 <div class="box problem"><div class="box-h">Bài toán (ví dụ của CS221)</div>
 <p>Hai xe trên một con đường thẳng, ở vị trí \(x_1\) và \(x_2\). Ta cần dự đoán tình huống có <b>an toàn</b> không, nghĩa là hai xe cách nhau ít nhất 1: \(|x_1 - x_2| \ge 1\). Với \(\phi(x) = [1, x_1, x_2]\), không bộ phân loại tuyến tính nào làm được. Vùng an toàn gồm <em>hai</em> dải nằm hai bên đường chéo, trong khi một đường thẳng chỉ chia mặt phẳng làm hai nửa.</p>
@@ -195,11 +126,11 @@
 <figcaption><b>Từ một nơ-ron đến một mạng.</b> Trái: mô hình của bài 1.1. Phải: thêm một lớp ẩn \(h_1, h_2\) ở giữa. Câu hỏi trong ngoặc kép là điều ta mong mạng tự học được, không ai viết sẵn cho nó.</figcaption>
 </figure>
 
-<h3>Hàm kích hoạt: làm trơn bậc thang</h3>
-<p>Hàm \(\mathbf 1[\cdot]\) lại là hàm bậc thang, nên không có gradient, giống hệt vấn đề của zero-one loss. Vì vậy ta thay nó bằng một <dfn>hàm kích hoạt</dfn> (<span class="en">activation function</span>) có dốc:</p>
+<h3>Hàm kích hoạt và độ dốc</h3>
+<p>Hàm bậc thang \(\mathbf{1}[\cdot]\) có đạo hàm bằng 0 ngoài điểm nhảy và không có đạo hàm tại điểm nhảy. Muốn gradient chỉ được hướng sửa trọng số, ta cần một <dfn>hàm kích hoạt</dfn> (<span class="en">activation function</span>) có độ dốc khác 0 ít nhất trên một phần miền đầu vào.</p>
 <ul>
 <li><b>Logistic (sigmoid)</b>: \(\sigma(z) = \dfrac{1}{1 + e^{-z}}\), một chữ S mượt đi từ 0 lên 1. Đạo hàm của nó là \(\sigma(z)(1-\sigma(z))\).</li>
-<li><b>ReLU</b>: \(\text{ReLU}(z) = \max(0, z)\). Âm thì trả về 0, dương thì giữ nguyên. Đạo hàm bằng 1 khi \(z > 0\) và bằng 0 khi \(z < 0\). Rất rẻ để tính nên được dùng phổ biến.</li>
+<li><b>ReLU</b>: \(\text{ReLU}(z) = \max(0, z)\). Âm thì trả về 0, dương thì giữ nguyên. Đạo hàm bằng 1 khi \(z > 0\) và bằng 0 khi \(z < 0\). Tại \(z=0\) hàm có điểm gấp. Trong bài này, ta chọn giá trị 0 cho bước truyền ngược tại đó.</li>
 </ul>
 
 <figure class="fig" id="fig-ml2-activations">
@@ -269,7 +200,7 @@
 <div><h4>Mạng nơ-ron</h4><p>Máy tự học đặc trưng trung gian \(h\). Mô hình biểu diễn được quy luật phức tạp hơn nhiều. Đổi lại, loss không còn dạng “cái bát” (có thể có nhiều đáy), cần nhiều dữ liệu hơn, và phải có cách tính gradient hiệu quả.</p></div>
 </div>
 
-<h2 id="backprop"><span class="sec">5</span>Lan truyền ngược (backpropagation)</h2>
+<h2 id="backprop"><span class="sec">4</span>Lan truyền ngược (backpropagation)</h2>
 
 <div class="box problem"><div class="box-h">Bài toán</div>
 <p>Muốn chạy gradient descent cho mạng nơ-ron, ta cần đạo hàm của loss theo <em>từng</em> trọng số: mọi phần tử trong \(V_1, V_2, \dots, w\). Mạng thật có hàng triệu trọng số. Viết tay công thức đạo hàm cho từng cái là bất khả thi và rất dễ sai. Cần một quy trình tự động.</p>
@@ -296,6 +227,9 @@
 <div class="box example"><div class="box-h">Ví dụ · Mạng một nơ-ron ẩn, tính tay toàn bộ</div>
 <p>Mô hình \(f = w\cdot\text{ReLU}(v\,x)\), loss \(L = (f - y)^2\). Dữ liệu: \(x = 2\), \(y = 3\). Tham số hiện tại: \(v = 1.5\), \(w = 0.5\).</p>
 </div>
+
+<p>Trước khi nhìn lời giải, hãy dự đoán dấu của hai gradient. Nếu dự đoán đang thấp hơn đáp án, ta nên tăng hay giảm \(w\)? Đổi sang \(v=-1\) và xem tín hiệu dừng lại ở đâu.</p>
+<div class="sim" data-sim="backprop"></div>
 
 <figure class="fig wide">
 <svg viewBox="0 0 760 250" role="img" aria-label="Đồ thị tính toán với lượt xuôi và lượt ngược">
@@ -337,14 +271,14 @@
 <tr><td>\(h = \text{ReLU}(z)\)</td><td>\(z = 3 > 0\) nên đạo hàm \(= 1\)</td><td>\(\partial L/\partial z = -1.5\)</td></tr>
 <tr><td>\(z = v\cdot x\)</td><td>\(\partial z/\partial v = x = 2\)</td><td>\(\partial L/\partial v = -1.5\times 2 = \mathbf{-3}\)</td></tr>
 </table></div>
-<p>Cả hai gradient đều âm, tức là tăng \(v\) hoặc \(w\) sẽ giảm loss. Điều này hợp lý vì dự đoán \(1.5\) đang thấp hơn đáp án \(3\). Một bước gradient descent với \(\eta = 0.05\) cho \(w \leftarrow 0.5 + 0.45 = 0.95\), \(v \leftarrow 1.5 + 0.15 = 1.65\). Dự đoán mới là \(0.95 \times \text{ReLU}(3.3) \approx 3.14\), rất gần 3.</p>
+<p>Cả hai gradient đều âm, tức là tăng nhẹ \(v\) hoặc \(w\) sẽ giảm loss. Điều này hợp lý vì dự đoán \(1.5\) đang thấp hơn đáp án \(3\). Một bước gradient descent với \(\eta = 0.05\) cho \(w \leftarrow 0.5 + 0.45 = 0.95\), \(v \leftarrow 1.5 + 0.15 = 1.65\). Dự đoán mới là \(0.95 \times \text{ReLU}(3.3) \approx 3.14\), rất gần 3.</p>
 
 <p>Vài “khối lắp ghép” thường gặp và cách chúng truyền gradient:</p>
 <div class="tbl-wrap"><table class="tbl">
 <tr><th>Phép tính</th><th>Gradient chuyển về mỗi đầu vào</th><th>Trực giác</th></tr>
 <tr><td>\(a + b\)</td><td>cả \(a\) và \(b\) nhận nguyên gradient</td><td>phép cộng “phân phát” gradient</td></tr>
 <tr><td>\(a \cdot b\)</td><td>\(a\) nhận gradient × \(b\); \(b\) nhận gradient × \(a\)</td><td>phép nhân “hoán đổi” hai đầu vào</td></tr>
-<tr><td>\(\max(a, b)\)</td><td>chỉ đầu vào lớn hơn nhận gradient</td><td>phép max là “công tắc”</td></tr>
+<tr><td>\(\max(a, b)\)</td><td>đầu vào lớn hơn nhận gradient. Khi hòa, có thể chọn một bên</td><td>phép max là “công tắc”</td></tr>
 <tr><td>\(\sigma(a)\)</td><td>gradient × \(\sigma(a)(1-\sigma(a))\)</td><td>gần 0 hoặc 1 thì gradient gần như tắt</td></tr>
 </table></div>
 
@@ -359,16 +293,89 @@
 <p>Lượt ngược chỉ tốn khoảng bằng lượt xuôi, và nó cho ra gradient theo <em>mọi</em> tham số cùng lúc. Nếu tính riêng từng đạo hàm, chi phí sẽ phải nhân lên theo số tham số. Nhờ vậy, việc huấn luyện mạng có hàng tỉ tham số mới khả thi. Các thư viện như PyTorch tự dựng đồ thị tính toán và chạy backprop cho bạn. Đây chính là ý tưởng “lập trình khả vi” (<span class="en">differentiable programming</span>) ở bài sau.</p>
 </div>
 
-<div class="box recap"><div class="box-h">Ghi nhớ</div>
-<p><b>Group DRO</b> thay loss trung bình bằng loss của nhóm tệ nhất, tức là đổi câu hỏi ②. <b>Đặc trưng phi tuyến</b> và <b>mạng nơ-ron</b> làm lớp giả thuyết giàu hơn, tức là đổi câu hỏi ①. Đặc trưng phi tuyến do người chọn và vẫn tuyến tính theo \(w\). Mạng nơ-ron tự học đặc trưng qua các lớp \(\sigma(V\phi(x))\). <b>Backpropagation</b> là cách tính gradient hiệu quả, phục vụ câu hỏi ③: lượt xuôi tính giá trị, lượt ngược nhân các đạo hàm cục bộ theo quy tắc dây chuyền.</p>
+<details class="quiz"><summary>Tự kiểm tra: mạng nơ-ron không có hàm kích hoạt (bỏ σ) thì sao?</summary><div class="ans"><p>Khi đó \(f(x) = w\cdot(V\phi(x)) = (V^\top w)\cdot\phi(x)\). Đây vẫn chỉ là <em>một</em> vector trọng số nhân với \(\phi(x)\), tức là quay về mô hình tuyến tính. Xếp bao nhiêu lớp tuyến tính chồng lên nhau cũng vẫn là tuyến tính. Chính hàm kích hoạt phi tuyến mới làm mạng mạnh hơn.</p></div></details>
+<details class="quiz"><summary>Tự kiểm tra: trong ví dụ backprop, nếu v = −1 thì ∂L/∂v bằng bao nhiêu?</summary><div class="ans"><p>Khi đó \(z = vx = -2 < 0\), nên ReLU trả về 0 và đạo hàm cục bộ của ReLU bằng 0. Gradient bị “chặn” tại ReLU: \(\partial L/\partial v = 0\). Nơ-ron này không học được gì từ ví dụ này. Đây là hiện tượng “nơ-ron chết” của ReLU.</p></div></details>
+
+<h2 id="group-dro"><span class="sec">5</span>Mở rộng · Khi sai số trung bình che khuất một nhóm (Group DRO)</h2>
+<p>Đến đây bạn đã có thể chuyển sang phần <a href="#ghi-nho">Ghi nhớ</a> nếu muốn ôn lại mạng nơ-ron. Mục này quay lại câu hỏi thứ hai của bài 1.1. Khi hai nhóm người dùng có kết quả rất khác nhau, ta nên đo chất lượng mô hình bằng cách nào?</p>
+<div class="box problem"><div class="box-h">Vấn đề thực tế</div>
+<p>Năm 2018, nghiên cứu <em>Gender Shades</em> kiểm tra ba hệ thống nhận diện giới tính qua ảnh khuôn mặt của các công ty lớn. Độ chính xác trung bình rất cao. Với nhóm nam da sáng, kết quả gần như hoàn hảo. Nhưng với nhóm nữ da tối, tỉ lệ lỗi cao hơn rõ rệt. Con số “trung bình” đẹp đã che giấu một nhóm bị phục vụ kém.</p>
+</div>
+
+<p>Vì sao chuyện này xảy ra? Hãy nhớ lại: ta học bằng cách tối thiểu TrainLoss, tức là loss <em>trung bình trên từng ví dụ</em>. Nếu một nhóm chiếm phần lớn dữ liệu, mô hình sẽ ưu tiên làm tốt cho nhóm đó, vì đó là cách nhanh nhất để kéo trung bình xuống. Nhóm thiểu số ít ảnh hưởng tới trung bình, nên dễ bị “hy sinh”.</p>
+
+<div class="box example"><div class="box-h">Ví dụ (từ slide của lớp)</div>
+<p>Sáu điểm dữ liệu chia thành hai nhóm, mô hình chỉ có một tham số: \(f_w(x) = wx\).</p>
+<div class="tbl-wrap" style="margin:.6rem 0"><table class="tbl">
+<tr><th class="n">\(x\)</th><th class="n">1</th><th class="n">2</th><th class="n">5</th><th class="n">6</th><th class="n">7</th><th class="n">8</th></tr>
+<tr><td class="n">\(y\)</td><td class="n">4</td><td class="n">8</td><td class="n">5</td><td class="n">6</td><td class="n">7</td><td class="n">8</td></tr>
+<tr><td class="n">Nhóm \(g\)</td><td class="n">A</td><td class="n">A</td><td class="n">B</td><td class="n">B</td><td class="n">B</td><td class="n">B</td></tr>
+</table></div>
+<p>Nhóm A (2 điểm) theo quy luật \(y = 4x\). Nhóm B (4 điểm) theo quy luật \(y = x\). Thử \(w = 1\): nhóm B khớp hoàn hảo (loss 0). Nhóm A có loss từng điểm là \((1-4)^2 = 9\) và \((2-8)^2 = 36\).</p>
+<ul>
+<li>Loss trung bình toàn bộ: \((9 + 36 + 0+0+0+0)/6 = 7.5\). Nếu chỉ tính trên hai điểm của nhóm A, con số này sẽ thay đổi thế nào?</li>
+<li>Loss riêng nhóm A: \((9+36)/2 = 22.5\). Loss riêng nhóm B: \(0\).</li>
+</ul>
+</div>
+
+<figure class="fig" id="fig-ml2-dro-data">
+<svg viewBox="0 0 420 296" role="img" aria-label="Sáu điểm dữ liệu chia hai nhóm và đường dự đoán w bằng 1">
+<line x1="45" y1="270" x2="410" y2="270" class="grid"/><line x1="45" y1="14" x2="45" y2="270" class="grid"/><text x="45" y="288" text-anchor="middle" class="t-small t-muted">0</text><text x="125" y="288" text-anchor="middle" class="t-small t-muted">2</text><text x="205" y="288" text-anchor="middle" class="t-small t-muted">4</text><text x="285" y="288" text-anchor="middle" class="t-small t-muted">6</text><text x="365" y="288" text-anchor="middle" class="t-small t-muted">8</text><text x="410" y="288" text-anchor="end" class="t-small t-muted">x</text><text x="38" y="274" text-anchor="end" class="t-small t-muted">0</text><text x="38" y="218" text-anchor="end" class="t-small t-muted">2</text><text x="38" y="162" text-anchor="end" class="t-small t-muted">4</text><text x="38" y="106" text-anchor="end" class="t-small t-muted">6</text><text x="38" y="50" text-anchor="end" class="t-small t-muted">8</text><text x="52" y="22" class="t-small t-muted">y</text><line x1="45" y1="270" x2="135" y2="18" class="ln-dash" style="stroke:var(--chance)"/><line x1="45" y1="270" x2="405" y2="18" class="ln-acc"/><line x1="85" y1="242" x2="85" y2="158" class="ln-min" stroke-dasharray="3 3"/><text x="93" y="185.5" class="t-small t-min t-b halo">sai 3</text><line x1="125" y1="214" x2="125" y2="46" class="ln-min" stroke-dasharray="3 3"/><text x="133" y="97" class="t-small t-min t-b halo">sai 6</text><circle cx="85" cy="158" r="6" class="f-ch"/><circle cx="125" cy="46" r="6" class="f-ch"/><circle cx="245" cy="130" r="6" class="f-violet"/><circle cx="285" cy="102" r="6" class="f-violet"/><circle cx="325" cy="74" r="6" class="f-violet"/><circle cx="365" cy="46" r="6" class="f-violet"/><text x="139" y="24.8" class="t-small t-ch t-b halo">nhóm A (2 điểm): quy luật y = 4x</text><text x="285" y="58.6" text-anchor="end" class="t-small t-violet t-b halo">nhóm B (4 điểm): quy luật y = x</text><text x="401" y="152.4" text-anchor="end" class="t-small t-acc t-b halo">mô hình w = 1: ŷ = x</text><text x="401" y="167.4" text-anchor="end" class="t-small t-muted halo">trùng khít nhóm B</text>
+</svg>
+<figcaption><b>Sáu điểm của ví dụ và mô hình \(w = 1\).</b> Đường xanh đi xuyên qua cả bốn điểm tím của nhóm B, nhưng nằm rất xa hai điểm cam của nhóm A (các đoạn đỏ là sai số). Bốn điểm của nhóm B có sai số bằng 0, khiến mức mất mát trung bình của cả sáu điểm chỉ bằng một phần ba mức của nhóm A.</figcaption>
+</figure>
+
+<p><strong>Ý tưởng cốt lõi</strong> của Group DRO (<span class="en">Group Distributionally Robust Optimization</span>) là thay vì giảm loss trung bình, ta giảm loss của <em>nhóm đang chịu thiệt nhất</em>:</p>
+\[\text{TrainLoss}_{\max}(w) = \max_{g}\ \text{TrainLoss}_g(w), \qquad \text{mục tiêu: } \min_w \text{TrainLoss}_{\max}(w).\]
+<p>Trong đó \(\text{TrainLoss}_g\) là loss trung bình chỉ tính trên các điểm thuộc nhóm \(g\). Ký hiệu \(\max_g\) nghĩa là “lấy giá trị lớn nhất khi xét qua mọi nhóm”. Với \(w=1\): \(\text{TrainLoss}_{\max} = \max(22.5, 0) = 22.5\). Con số này phản ánh đúng việc nhóm A đang bị bỏ rơi.</p>
+
+<figure class="fig">
+<svg viewBox="0 0 420 270" role="img" aria-label="Loss của nhóm A, nhóm B, trung bình và max theo w">
+  <g class="grid"><line x1="50" y1="230" x2="390" y2="230"/><line x1="50" y1="20" x2="50" y2="230"/><line x1="50" y1="125" x2="390" y2="125" stroke-dasharray="2 4"/></g>
+  <text x="50" y="248" text-anchor="middle" class="t-small t-muted">0.6</text><text x="135" y="248" text-anchor="middle" class="t-small t-muted">1.0</text><text x="220" y="248" text-anchor="middle" class="t-small t-muted">1.4</text><text x="305" y="248" text-anchor="middle" class="t-small t-muted">1.8</text><text x="390" y="248" text-anchor="middle" class="t-small t-muted">2.2 w</text>
+  <text x="44" y="234" text-anchor="end" class="t-small t-muted">0</text><text x="44" y="129" text-anchor="end" class="t-small t-muted">20</text><text x="44" y="24" text-anchor="end" class="t-small t-muted">40</text>
+  <path d="M50,78 L61,83 L71,87 L82,91 L92,96 L103,100 L114,104 L124,108 L135,112 L146,116 L156,120 L167,123 L178,127 L188,131 L199,134 L209,138 L220,141 L231,145 L241,148 L252,151 L262,154 L273,158 L284,161 L294,164 L305,166 L316,169 L326,172 L337,175 L347,178 L358,180 L369,183 L379,185 L390,187" class="ln" style="stroke:var(--chance);stroke-width:1.8"/>
+  <path d="M50,193 L61,202 L71,209 L82,216 L92,221 L103,225 L114,228 L124,229 L135,230 L146,229 L156,228 L167,225 L178,221 L188,216 L199,209 L209,202 L220,193 L231,184 L241,173 L252,161 L262,148 L273,134 L284,118 L294,102 L305,84 L316,65 L326,45 L337,24 L347,20" class="ln" style="stroke:var(--violet);stroke-width:1.8"/>
+  <path d="M50,155 L61,162 L71,169 L82,174 L92,179 L103,183 L114,186 L124,189 L135,191 L146,192 L156,192 L167,191 L178,190 L188,187 L199,184 L209,181 L220,176 L231,171 L241,165 L252,158 L262,150 L273,142 L284,132 L294,122 L305,111 L316,100 L326,87 L337,74 L347,60 L358,46 L369,30 L377,20" class="ln-dash" style="stroke-width:2"/>
+  <path d="M50,78 L61,83 L71,87 L82,91 L92,96 L103,100 L114,104 L124,108 L135,112 L146,116 L156,120 L167,123 L178,127 L188,131 L199,134 L209,138 L220,141 L231,145 L241,148 L252,151 L258,153 L262,148 L273,134 L284,118 L294,102 L305,84 L316,65 L326,45 L337,24 L341,20" class="ln-acc" style="stroke-width:3.4;opacity:.75"/>
+  <circle cx="153" cy="192" r="5" class="f-ink"/><text x="153" y="168" text-anchor="middle" class="t-small t-b">học chuẩn: w ≈ 1.09</text>
+  <circle cx="258" cy="153" r="6" class="f-acc"/><line x1="260" y1="160" x2="268" y2="194" class="ln-dash"/><text x="270" y="207" class="t-small t-acc t-b">Group DRO: w ≈ 1.58</text>
+  <text x="60" y="64" class="t-small t-ch t-b">loss nhóm A</text><text x="322" y="118" class="t-small t-b" style="fill:var(--violet)">loss nhóm B</text>
+  <text x="300" y="140" class="t-small t-muted">trung bình</text><text x="305" y="58" text-anchor="end" class="t-small t-acc t-b">max của hai nhóm</text>
+</svg>
+<figcaption><b>Hai mục tiêu cho hai đáp án khác nhau.</b> Đường đứt là loss trung bình, đáy của nó ở \(w \approx 1.09\). Tại đó nhóm B gần như hoàn hảo, nhưng nhóm A vẫn chịu loss ≈ 21. Đường xanh đậm là loss của nhóm tệ nhất (lấy max của hai đường cam và tím). Đáy của nó ở \(w\approx 1.58\), đúng chỗ hai nhóm có loss bằng nhau (≈ 14.6). Group DRO chấp nhận làm B kém đi một chút để A bớt thiệt.</figcaption>
+</figure>
+
+<figure class="fig" id="fig-ml2-dro-lines">
+<svg viewBox="0 0 420 296" role="img" aria-label="Đường dự đoán của học chuẩn và của Group DRO trên dữ liệu">
+<line x1="45" y1="270" x2="410" y2="270" class="grid"/><line x1="45" y1="14" x2="45" y2="270" class="grid"/><text x="45" y="288" text-anchor="middle" class="t-small t-muted">0</text><text x="125" y="288" text-anchor="middle" class="t-small t-muted">2</text><text x="205" y="288" text-anchor="middle" class="t-small t-muted">4</text><text x="285" y="288" text-anchor="middle" class="t-small t-muted">6</text><text x="365" y="288" text-anchor="middle" class="t-small t-muted">8</text><text x="410" y="288" text-anchor="end" class="t-small t-muted">x</text><text x="38" y="274" text-anchor="end" class="t-small t-muted">0</text><text x="38" y="218" text-anchor="end" class="t-small t-muted">2</text><text x="38" y="162" text-anchor="end" class="t-small t-muted">4</text><text x="38" y="106" text-anchor="end" class="t-small t-muted">6</text><text x="38" y="50" text-anchor="end" class="t-small t-muted">8</text><text x="52" y="22" class="t-small t-muted">y</text><line x1="45" y1="270" x2="377.2" y2="18" class="ln-dash" style="stroke:var(--ink-2);stroke-width:2"/><line x1="45" y1="270" x2="272.8" y2="18" class="ln-acc"/><circle cx="85" cy="158" r="6" class="f-ch"/><circle cx="125" cy="46" r="6" class="f-ch"/><circle cx="245" cy="130" r="6" class="f-violet"/><circle cx="285" cy="102" r="6" class="f-violet"/><circle cx="325" cy="74" r="6" class="f-violet"/><circle cx="365" cy="46" r="6" class="f-violet"/><line x1="214" y1="196" x2="240" y2="196" class="ln-acc"/><text x="248" y="200" class="t-small t-acc t-b">Group DRO: w ≈ 1.58</text><text x="248" y="215" class="t-small t-muted">loss A ≈ loss B ≈ 14.6</text><line x1="214" y1="236" x2="240" y2="236" class="ln-dash" style="stroke:var(--ink-2);stroke-width:2"/><text x="248" y="240" class="t-small t-b">học chuẩn: w ≈ 1.09</text><text x="248" y="255" class="t-small t-muted">loss A ≈ 21.3 · loss B ≈ 0.3</text><text x="114" y="50" text-anchor="end" class="t-small t-ch t-b halo">nhóm A</text><text x="369" y="68" class="t-small t-violet t-b halo">nhóm B</text>
+</svg>
+<figcaption><b>Hai đáp án đó trên dữ liệu.</b> Đường đứt (học chuẩn) gần như bám theo nhóm B và bỏ mặc nhóm A. Đường xanh (Group DRO) dốc hơn: nó rời xa nhóm B một chút để tiến lại gần nhóm A, cho tới khi hai nhóm chịu thiệt bằng nhau.</figcaption>
+</figure>
+
+<h3>Tối ưu bằng gradient descent</h3>
+<p>Khi chỉ một nhóm có mức mất mát cao nhất, gradient của hàm max bằng gradient của nhóm đó. Ta thực hiện hai việc ở mỗi bước. Đầu tiên, tìm nhóm đang tệ nhất \(g^* = \arg\max_g \text{TrainLoss}_g(w)\); ký hiệu \(\arg\max\) trả về <em>nhóm đạt</em> giá trị lớn nhất chứ không phải bản thân giá trị đó. Sau đó, đi một bước gradient chỉ cho nhóm ấy: \(w \leftarrow w - \eta\nabla_w\text{TrainLoss}_{g^*}(w)\).</p>
+<p>Ngay tại giao điểm \(w\approx 1.58\) trong hình, hai nhóm cùng đạt mức cao nhất. Đường bao có điểm gấp, nên không có một đạo hàm duy nhất. Với các hàm lồi ở đây, ta có thể chọn gradient của một trong các nhóm đang hòa làm <em>subgradient</em> để cập nhật.</p>
+<div class="box example"><div class="box-h">Ví dụ · Một bước</div>
+<p>Tại \(w = 1\), nhóm tệ nhất là A. \(\text{TrainLoss}_A(w) = \frac{(w-4)^2 + (2w-8)^2}{2} = \frac52(w-4)^2\), nên đạo hàm là \(5(w-4)\). Tại \(w=1\), đạo hàm bằng \(-15\). Với \(\eta = 0.01\): \(w \leftarrow 1 - 0.01\times(-15) = 1.15\). Mô hình dịch về phía phục vụ nhóm A tốt hơn.</p>
+</div>
+
+<div class="box pitfall"><div class="box-h">Dễ nhầm</div>
+<p>Group DRO <b>không đổi lớp giả thuyết</b>: mô hình vẫn là \(wx\). Nó chỉ đổi <b>cách tổng hợp loss</b> (câu hỏi ② trong ba câu hỏi thiết kế), từ “trung bình theo ví dụ” sang “max theo nhóm”. Nó cũng cần biết mỗi ví dụ thuộc nhóm nào khi huấn luyện.</p>
+</div>
+
+<details class="quiz"><summary>Tự kiểm tra · Nếu cả hai nhóm đều có mức mất mát trung bình bằng 4, Group DRO cho giá trị nào?</summary><div class="ans"><p>Giá trị lớn nhất vẫn là 4. Trong trường hợp này, trung bình trên toàn bộ dữ liệu cũng bằng 4, dù số ví dụ mỗi nhóm khác nhau.</p></div></details>
+
+<div class="box recap" id="ghi-nho"><div class="box-h">Ghi nhớ</div>
+<p>Thêm <b>đặc trưng phi tuyến</b> giúp mô hình biểu diễn đường cong. <b>Mạng nơ-ron</b> học cả cách tạo đặc trưng. Trong <b>lan truyền ngược</b>, ta dùng các giá trị đã lưu ở lượt xuôi để nhân đạo hàm dọc từng nhánh và cộng các đóng góp khi nhiều nhánh gặp nhau. <b>Group DRO</b> thay đổi cách chấm mô hình bằng cách tập trung vào nhóm có mức mất mát cao nhất.</p>
 </div>
 
 <div class="box link"><div class="box-h">Bài tiếp theo</div>
 <p>Mô hình càng mạnh thì càng dễ “học thuộc” tập huấn luyện mà dự đoán dở trên dữ liệu mới. Bài 1.3 trả lời câu hỏi quan trọng nhất của học máy: làm sao biết mô hình thật sự tốt, và làm sao để nó tổng quát hóa tốt? Bài cũng giới thiệu k-means, một bài toán học <em>không có đáp án</em>.</p>
 </div>
 
-<details class="quiz"><summary>Tự kiểm tra: mạng nơ-ron không có hàm kích hoạt (bỏ σ) thì sao?</summary><div class="ans"><p>Khi đó \(f(x) = w\cdot(V\phi(x)) = (V^\top w)\cdot\phi(x)\). Đây vẫn chỉ là <em>một</em> vector trọng số nhân với \(\phi(x)\), tức là quay về mô hình tuyến tính. Xếp bao nhiêu lớp tuyến tính chồng lên nhau cũng vẫn là tuyến tính. Chính hàm kích hoạt phi tuyến mới làm mạng mạnh hơn.</p></div></details>
-<details class="quiz"><summary>Tự kiểm tra: trong ví dụ backprop, nếu v = −1 thì ∂L/∂v bằng bao nhiêu?</summary><div class="ans"><p>Khi đó \(z = vx = -2 < 0\), nên ReLU trả về 0 và đạo hàm cục bộ của ReLU bằng 0. Gradient bị “chặn” tại ReLU: \(\partial L/\partial v = 0\). Nơ-ron này không học được gì từ ví dụ này. Đây là hiện tượng “nơ-ron chết” của ReLU.</p></div></details>
+
+
 
 <p class="src">Nguồn: Stanford CS221 Spring 2025 — <a href="https://stanford-cs221.github.io/spring2025/modules/">Machine Learning 2</a> (group DRO, non-linear features, feature templates, neural networks, backpropagation); slide buổi 2 của lớp.</p>
 

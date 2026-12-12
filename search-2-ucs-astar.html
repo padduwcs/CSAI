@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="vi"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2.2 UCS, học chi phí và A* · CSAI</title>
-<meta name="description" content="Bài 2.2: Uniform Cost Search và chứng minh tính đúng, structured perceptron, A* với heuristic admissible/consistent, tạo heuristic bằng relaxation.">
+<title>2.2 UCS, A* và học chi phí · CSAI</title>
+<meta name="description" content="Bài 2.2: Uniform Cost Search và chứng minh tính đúng, A* với heuristic admissible/consistent, tạo heuristic bằng relaxation, học chi phí bằng structured perceptron.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/vendor/katex/katex.min.css"><link rel="stylesheet" href="assets/style.css">
@@ -15,10 +15,10 @@
 
 <header class="hero">
   <div class="eyebrow">Chương 2 · Tìm kiếm · Bài 2</div>
-  <h1>UCS, học chi phí và A*</h1>
-  <p class="lead">Quy hoạch động gặp bế tắc khi đồ thị có chu trình. UCS giải quyết bằng cách đi xuôi từ điểm đầu và chốt dần các trạng thái theo thứ tự chi phí tăng dần. A* làm UCS nhanh hơn nhờ một “la bàn” ước lượng khoảng cách tới đích.</p>
+  <h1>UCS, A* và học chi phí</h1>
+  <p class="lead">Nếu một con đường đưa ta trở lại điểm xuất phát, làm sao tránh đi vòng mãi? UCS chốt dần các trạng thái theo chi phí đã đi. A* dùng thêm ước lượng cho đoạn đường còn lại. Cuối bài, ta sẽ thử học chi phí từ những lộ trình do chuyên gia chọn.</p>
   <div class="meta">
-    <div><h4>Bạn sẽ hiểu</h4><ul><li>UCS hoạt động ra sao, vì sao nó đúng</li><li>Học chi phí từ ví dụ mẫu (structured perceptron)</li><li>A*, heuristic admissible và consistent</li><li>Cách tự chế heuristic bằng relaxation</li></ul></div>
+    <div><h4>Bạn sẽ hiểu</h4><ul><li>Vì sao UCS phải đợi đến khi lấy đích ra khỏi hàng đợi</li><li>Hai điều kiện thường gặp của heuristic trong A*</li><li>Cách tạo heuristic bằng cách nới lỏng ràng buộc</li><li>Cách học chi phí từ lộ trình mẫu</li></ul></div>
     <div><h4>Cần biết trước</h4><p style="margin:0">Bài 2.1: mô hình bài toán tìm kiếm, FutureCost, quy hoạch động.</p></div>
   </div>
 </header>
@@ -26,7 +26,7 @@
 <h2 id="ucs"><span class="sec">1</span>Uniform Cost Search (UCS)</h2>
 
 <div class="box problem"><div class="box-h">Bài toán</div>
-<p>Bản đồ thật có chu trình: từ S tới A rồi quay về S là hợp lệ. Quy hoạch động tính ngược từ đích sẽ quay vòng mãi. Ta cần một thuật toán xử lý được chu trình, với điều kiện mọi chi phí cạnh <b>không âm</b>.</p>
+<p>Bản đồ thật có chu trình: từ S tới A rồi quay về S là hợp lệ. Đệ quy FutureCost ở bài 2.1 có thể quay vòng trên bản đồ này. Ta cần một thuật toán xử lý được chu trình, với điều kiện mọi chi phí cạnh <b>không âm</b>.</p>
 </div>
 
 <p><strong>Ý tưởng cốt lõi:</strong> hãy hình dung nước loang ra từ S với tốc độ đều. Nước chạm tới những nơi gần (rẻ) trước, nơi xa (đắt) sau. Thời điểm nước <em>lần đầu</em> chạm tới một nơi chính là khoảng cách ngắn nhất tới nơi đó. UCS mô phỏng đúng điều này: nó luôn xử lý tiếp trạng thái có <dfn>PastCost</dfn> (chi phí đã đi từ S, ký hiệu \(g\)) nhỏ nhất trong số các trạng thái đã biết tới.</p>
@@ -62,7 +62,7 @@ while frontier không rỗng:
 <p>Là một cấu trúc dữ liệu chứa các cặp (phần tử, độ ưu tiên) và cho phép lấy ra nhanh phần tử có độ ưu tiên <em>nhỏ nhất</em>. Nó cũng cho phép cập nhật độ ưu tiên. Mỗi thao tác tốn khoảng \(O(\log n)\) với \(n\) phần tử.</p>
 </div>
 
-<p>Hãy chạy UCS trên bản đồ của bài trước (các đường đi hai chiều). Mỗi bước lấy ra phần tử đứng đầu frontier. Bạn hãy quan sát kỹ bước lấy A ra: G xuất hiện trong frontier với giá 11, nhưng UCS <b>chưa dừng</b>.</p>
+<p>Chạy UCS trên bản đồ của bài trước. Khi lấy A ra, bạn sẽ thấy G xuất hiện với chi phí 11. Hãy dừng ở đó. Nếu chấp nhận ngay con đường này, ta sẽ bỏ qua cơ hội đi qua đỉnh nào?</p>
 
 <div class="sim" data-sim="graph"><script type="application/json">{"title":"UCS trên bản đồ ví dụ","sub":"Đồ thị vô hướng, chi phí ghi trên cạnh; dừng khi LẤY RA G","nodes":{"S":[60,120],"A":[190,50],"B":[190,190],"C":[340,50],"D":[340,190],"G":[470,120]},"edges":[["S","A",2],["S","B",1],["A","C",2],["A","G",9],["C","G",2],["B","D",1],["D","G",10]],"start":"S","goal":"G","algos":["ucs"]}</script></div>
 
@@ -92,47 +92,16 @@ while frontier không rỗng:
 </figure>
 
 <div class="tbl-wrap"><table class="tbl">
-<tr><th></th><th>Quy hoạch động (bài 2.1)</th><th>UCS</th></tr>
+<tr><th></th><th>Đệ quy FutureCost (bài 2.1)</th><th>UCS</th></tr>
 <tr><td>Hướng tính</td><td>ngược từ đích (FutureCost)</td><td>xuôi từ điểm đầu (PastCost)</td></tr>
 <tr><td>Chu trình</td><td>không chịu được</td><td>chịu được</td></tr>
 <tr><td>Chi phí âm</td><td>được</td><td>không được</td></tr>
-<tr><td>Phạm vi xét</td><td>mọi trạng thái</td><td>chỉ các trạng thái có PastCost nhỏ hơn PastCost của đích</td></tr>
-<tr><td>Thời gian</td><td>\(O(N)\) với \(N\) trạng thái</td><td>\(O(n\log n)\) với \(n\) trạng thái được khám phá</td></tr>
+<tr><td>Phạm vi xét</td><td>các trạng thái cần cho truy hồi</td><td>trước khi dừng, có thể xét cả trạng thái có chi phí bằng chi phí tối ưu tới đích</td></tr>
+<tr><td>Thời gian</td><td>\(O(N+E)\)</td><td>\(O((N+E)\log N)\) với hàng đợi ưu tiên dùng heap nhị phân có cập nhật khóa</td></tr>
 </table></div>
-<p>UCS thực chất là thuật toán Dijkstra quen thuộc, chỉ khác là nó dừng ngay khi tới đích và sinh trạng thái “theo nhu cầu” thay vì có sẵn cả đồ thị.</p>
+<p>Ở đây \(N\) là số trạng thái và \(E\) là số cạnh trong phần đồ thị được xét. UCS dùng cùng nguyên tắc với Dijkstra. Ta sinh trạng thái khi cần và dừng khi <b>lấy đích ra</b> khỏi hàng đợi.</p>
 
-<h2 id="perceptron"><span class="sec">2</span>Học chi phí: structured perceptron</h2>
-
-<div class="box problem"><div class="box-h">Bài toán ngược</div>
-<p>Đến giờ ta luôn <em>biết</em> chi phí rồi đi tìm đường. Nhưng trong thực tế, chi phí thường không ai biết chính xác. Ví dụ, một tài xế giỏi “cảm thấy” đường nào nên đi, nhưng không viết ra được mỗi đoạn tốn bao nhiêu. Ta chỉ có các <em>lộ trình mẫu</em> mà chuyên gia đã chọn. Liệu có thể học ngược ra chi phí để thuật toán tìm kiếm tự đưa ra lộ trình giống chuyên gia?</p>
-</div>
-
-<p>Đây là chỗ học máy (chương 1) gặp tìm kiếm. Ta cho chi phí phụ thuộc vào trọng số \(w\), ví dụ \(\text{Cost}(s, a) = w[a]\), và học \(w\) từ các cặp (đầu vào, đường đi đúng \(y\)). <strong>Ý tưởng</strong> giống perceptron: dùng \(w\) hiện tại để tìm đường \(y'\). Nếu \(y'\) khác \(y\), giảm chi phí các hành động trong đường đúng và tăng chi phí các hành động trong đường đoán sai, để lần sau đường đúng trở nên rẻ hơn.</p>
-
-<p id="add-perceptron"><b>Perceptron</b> là một thuật toán phân loại kinh điển: đoán sai thì sửa \(w\) một chút về phía đáp án đúng, đoán đúng thì giữ nguyên. Ở đây cách làm y hệt, chỉ khác là “đáp án” không còn là một nhãn mà là cả một đường đi.</p>
-
-<div class="algo"><div class="algo-h">Structured perceptron <small>(Collins, 2002)</small></div>
-<pre><code>khởi tạo w[a] = 0 cho mọi hành động a
-lặp qua các ví dụ (x, y) cho đến khi không còn sai:
-    y' = đường tối ưu tìm được với chi phí w hiện tại     <span class="c"># dùng DP/UCS</span>
-    for a in y:  w[a] ← w[a] − 1     <span class="c"># làm đường đúng rẻ hơn</span>
-    for a in y': w[a] ← w[a] + 1     <span class="c"># làm đường đoán sai đắt hơn</span></code></pre></div>
-
-<div class="box example"><div class="box-h">Ví dụ · Bài đi bộ–tàu với n = 4</div>
-<p>Chuyên gia đi: <b>bộ, bộ, bộ</b> (1→2→3→4). Ban đầu \(w[\text{bộ}] = w[\text{tàu}] = 0\), mọi đường đều tốn 0. Giả sử thuật toán tìm kiếm trả về một trong các đường ít bước nhất: <b>bộ, tàu</b> (1→2→4).</p>
-<p>Cập nhật: đường đúng có 3 lần “bộ” nên \(w[\text{bộ}] = 0 - 3 = -3\). Đường đoán có 1 “bộ” và 1 “tàu” nên \(w[\text{bộ}] = -3 + 1 = -2\) và \(w[\text{tàu}] = 0 + 1 = 1\).</p>
-<p>Lượt sau, với \(w = (-2, 1)\): đường bộ–bộ–bộ tốn \(-6\), tàu–bộ–bộ tốn \(1 - 4 = -3\), bộ–tàu tốn \(-1\), tàu–tàu tốn \(2\). Thuật toán chọn đường rẻ nhất là bộ–bộ–bộ, trùng chuyên gia, nên ngừng cập nhật. Máy đã “hiểu” rằng chuyên gia coi đi bộ rẻ hơn đi tàu. Lưu ý đồ thị này không có chu trình, nên chi phí âm vẫn giải được bằng quy hoạch động.</p>
-</div>
-<figure class="fig" id="fig-s2-perceptron">
-<svg viewBox="0 0 720 200" role="img" aria-label="Đường của chuyên gia, đường đoán và cách cập nhật trọng số">
-<defs><marker id="mE2o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" class="f-ok"/></marker><marker id="mE2m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" class="f-min"/></marker></defs><line x1="89" y1="118" x2="151" y2="118" class="ln-ok" marker-end="url(#mE2o)"/><line x1="189" y1="118" x2="251" y2="118" class="ln-ok" marker-end="url(#mE2o)"/><line x1="289" y1="118" x2="351" y2="118" class="ln-ok" marker-end="url(#mE2o)"/><path d="M78,100 Q120.0,66 161,99" class="ln-min" marker-end="url(#mE2m)"/><path d="M178,100 Q270,8 361,99" class="ln-min" marker-end="url(#mE2m)"/><circle cx="70" cy="118" r="17" class="nd-acc"/><text x="70" y="123" text-anchor="middle" class="t-b">1</text><circle cx="170" cy="118" r="17" class="nd"/><text x="170" y="123" text-anchor="middle" class="t-b">2</text><circle cx="270" cy="118" r="17" class="nd"/><text x="270" y="123" text-anchor="middle" class="t-b">3</text><circle cx="370" cy="118" r="17" class="nd-ok"/><text x="370" y="123" text-anchor="middle" class="t-b">4</text><text x="120" y="76" text-anchor="middle" class="t-small t-min t-b halo">bộ</text><text x="270" y="46" text-anchor="middle" class="t-small t-min t-b halo">tàu</text><text x="120" y="136" text-anchor="middle" class="t-small t-ok t-b">bộ</text><text x="220" y="136" text-anchor="middle" class="t-small t-ok t-b">bộ</text><text x="320" y="136" text-anchor="middle" class="t-small t-ok t-b">bộ</text><text x="220" y="170" text-anchor="middle" class="t-small t-ok t-b">đường của chuyên gia y: bộ, bộ, bộ</text><text x="220" y="20" text-anchor="middle" class="t-small t-min t-b">đường thuật toán đoán y′: bộ, tàu</text><line x1="420" y1="10" x2="420" y2="196" class="grid"/><text x="450" y="28" class="t-b">Cập nhật trọng số</text><text x="450" y="56" class="t-b t-mono">w[bộ] = 0 − 3 + 1 = −2</text><text x="450" y="73" class="t-small t-muted">−1 cho mỗi “bộ” của y, +1 cho “bộ” của y′</text><text x="450" y="102" class="t-b t-mono">w[tàu] = 0 + 1 = +1</text><text x="450" y="119" class="t-small t-muted">+1 cho “tàu” của y′</text><text x="450" y="150" class="t-b">Chi phí theo w mới</text><text x="450" y="170" class="t-small t-ok t-b">bộ–bộ–bộ: 3 × (−2) = −6</text><text x="450" y="187" class="t-small t-min t-b">bộ–tàu: −2 + 1 = −1</text>
-</svg>
-<figcaption><b>Một lượt cập nhật của ví dụ.</b> Hai đường chung nhau đoạn 1→2 rồi tách ra. Hành động chỉ có trên đường của chuyên gia được giảm giá, hành động chỉ có trên đường đoán sai bị tăng giá; phần chung thì trừ rồi cộng, triệt tiêu nhau. Sau cập nhật, đường của chuyên gia rẻ hơn hẳn đường đoán.</figcaption>
-</figure>
-
-<p>Thuật toán chỉ quan tâm việc đường tìm được có trùng đường mẫu hay không. Nó không cố khôi phục đúng con số chi phí “thật”, vì những bộ chi phí khác nhau vẫn có thể cho cùng hành vi.</p>
-
-<h2 id="astar"><span class="sec">3</span>A*: tìm kiếm có định hướng</h2>
+<h2 id="astar"><span class="sec">2</span>A*: tìm kiếm có định hướng</h2>
 
 <div class="box problem"><div class="box-h">Hạn chế của UCS</div>
 <p>UCS loang đều <em>mọi hướng</em>. Tìm đường từ Hà Nội vào TP.HCM, nó sẽ xét cả các đường đi lên Lạng Sơn, chỉ vì chúng có PastCost nhỏ. Rõ ràng là lãng phí: ta biết Lạng Sơn nằm ngược hướng với đích.</p>
@@ -206,15 +175,15 @@ lặp qua các ví dụ (x, y) cho đến khi không còn sai:
 <figcaption><b>Cùng bản đồ, trước và sau khi đổi chi phí.</b> Bên phải, mỗi cạnh mang \(\text{Cost}' = \text{Cost} + h(\text{nút đến}) - h(\text{nút đi})\). Dọc đường tối ưu (xanh), các cạnh gần như miễn phí (1, 0, 0); các cạnh đi lệch hướng thì đắt lên. Cả ba đường đi đều giảm đúng \(h(S) = 5\) (6→1, 11→6, 12→7), nên thứ hạng giữa chúng không đổi. A* chính là UCS chạy trên bản đồ bên phải.</figcaption>
 </figure>
 
-<h3>Heuristic càng sát, A* càng nhanh</h3>
-<p>A* chỉ mở rộng những trạng thái có \(g(s) + h(s) \le\) chi phí tối ưu. Vì vậy \(h\) càng lớn (nhưng vẫn admissible), càng nhiều trạng thái bị loại. Hai trường hợp đặc biệt:</p>
+<h3>Ước lượng sát hơn giúp giảm số trạng thái phải xét thế nào?</h3>
+<p>Với heuristic nhất quán, A* chỉ mở rộng trạng thái có \(g(s)+h(s)\) không vượt quá chi phí tối ưu. Ước lượng sát hơn có thể giúp loại thêm trạng thái. Khi nhiều trạng thái cùng điểm, thứ tự phá hòa cũng ảnh hưởng số lần mở rộng.</p>
 <ul>
 <li>\(h(s) = 0\) với mọi \(s\): A* trở thành UCS. Heuristic này đúng nhưng vô dụng.</li>
-<li>\(h(s) = \text{FutureCost}(s)\): A* chỉ đi thẳng trên đường tối ưu. Nhưng để có \(h\) này, ta phải giải xong bài toán rồi.</li>
+<li>\(h(s) = \text{FutureCost}(s)\): A* chỉ mở rộng trạng thái nằm trên ít nhất một đường tối ưu. Có thể có nhiều đường như vậy. Nhưng để có \(h\) này, ta phải giải xong bài toán rồi.</li>
 </ul>
 <p>Heuristic tốt nằm ở giữa: đủ sát để cắt nhiều, nhưng đủ rẻ để tính. Câu hỏi là làm sao chế ra nó.</p>
 
-<h2 id="relaxation"><span class="sec">4</span>Tạo heuristic bằng relaxation</h2>
+<h2 id="relaxation"><span class="sec">3</span>Tạo heuristic bằng relaxation</h2>
 <p><strong>Ý tưởng:</strong> lấy bài toán gốc, <em>bỏ bớt ràng buộc</em> để được một bài toán dễ hơn (<span class="en">relaxed problem</span>). Rồi lấy chi phí tối ưu của bài dễ làm heuristic cho bài gốc. Vì bài dễ cho phép nhiều lựa chọn hơn, chi phí tối ưu của nó không thể lớn hơn bài gốc. Do đó heuristic tự động admissible. Hơn nữa, nó còn consistent: chi phí tối ưu của bài dễ tự thỏa bất đẳng thức tam giác trên chính bài dễ, và mỗi bước của bài gốc vẫn đi được trong bài dễ với chi phí không lớn hơn, nên bất đẳng thức vẫn đúng khi tính bằng chi phí của bài gốc.</p>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -233,11 +202,42 @@ lặp qua các ví dụ (x, y) cho đến khi không còn sai:
 
 <p>Trường hợp thứ ba cho thấy điểm hay của relaxation. Bài gốc cần trạng thái \((\text{vị trí}, \text{số lần tàu} - \text{số lần bộ})\), lớn và có ràng buộc. Bài nới lỏng chỉ cần trạng thái là vị trí, đủ nhỏ để quy hoạch động tính trước toàn bộ. Nếu có nhiều heuristic consistent, \(\max(h_1, h_2)\) cũng consistent và còn sát hơn từng cái.</p>
 
+<h2 id="perceptron"><span class="sec">4</span>Học chi phí: structured perceptron</h2>
+
+<div class="box problem"><div class="box-h">Bài toán ngược</div>
+<p>Đến giờ ta luôn <em>biết</em> chi phí rồi đi tìm đường. Nhưng trong thực tế, chi phí thường không ai biết chính xác. Ví dụ, một tài xế giỏi “cảm thấy” đường nào nên đi, nhưng không viết ra được mỗi đoạn tốn bao nhiêu. Ta chỉ có các <em>lộ trình mẫu</em> mà chuyên gia đã chọn. Liệu có thể học ngược ra chi phí để thuật toán tìm kiếm tự đưa ra lộ trình giống chuyên gia?</p>
+</div>
+
+<p>Đây là chỗ học máy (chương 1) gặp tìm kiếm. Ta cho chi phí phụ thuộc vào trọng số \(w\), ví dụ \(\text{Cost}(s, a) = w[a]\), và học \(w\) từ các cặp (đầu vào, đường đi đúng \(y\)). <strong>Ý tưởng</strong> giống perceptron: dùng \(w\) hiện tại để tìm đường \(y'\). Nếu \(y'\) khác \(y\), giảm chi phí các hành động trong đường đúng và tăng chi phí các hành động trong đường đoán sai, để lần sau đường đúng trở nên rẻ hơn.</p>
+
+<p id="add-perceptron"><b>Perceptron</b> là một thuật toán phân loại kinh điển: đoán sai thì sửa \(w\) một chút về phía đáp án đúng, đoán đúng thì giữ nguyên. Ở đây cách làm y hệt, chỉ khác là “đáp án” không còn là một nhãn mà là cả một đường đi.</p>
+
+<div class="algo"><div class="algo-h">Structured perceptron <small>(Collins, 2002)</small></div>
+<pre><code>khởi tạo w[a] = 0 cho mọi hành động a
+lặp qua các ví dụ (x, y) cho đến khi không còn sai:
+    y' = đường tối ưu tìm được với chi phí w hiện tại     <span class="c"># dùng DP/UCS</span>
+    for a in y:  w[a] ← w[a] − 1     <span class="c"># làm đường đúng rẻ hơn</span>
+    for a in y': w[a] ← w[a] + 1     <span class="c"># làm đường đoán sai đắt hơn</span></code></pre></div>
+
+<div class="box example"><div class="box-h">Ví dụ · Bài đi bộ–tàu với n = 4</div>
+<p>Chuyên gia đi: <b>bộ, bộ, bộ</b> (1→2→3→4). Ban đầu \(w[\text{bộ}] = w[\text{tàu}] = 0\), mọi đường đều tốn 0. Giả sử thuật toán tìm kiếm trả về một trong các đường ít bước nhất: <b>bộ, tàu</b> (1→2→4).</p>
+<p>Cập nhật: đường đúng có 3 lần “bộ” nên \(w[\text{bộ}] = 0 - 3 = -3\). Đường đoán có 1 “bộ” và 1 “tàu” nên \(w[\text{bộ}] = -3 + 1 = -2\) và \(w[\text{tàu}] = 0 + 1 = 1\).</p>
+<p>Lượt sau, với \(w = (-2, 1)\): đường bộ–bộ–bộ tốn \(-6\), tàu–bộ–bộ tốn \(1 - 4 = -3\), bộ–tàu tốn \(-1\), tàu–tàu tốn \(2\). Thuật toán chọn đường rẻ nhất là bộ–bộ–bộ, trùng chuyên gia, nên ngừng cập nhật. Máy đã “hiểu” rằng chuyên gia coi đi bộ rẻ hơn đi tàu. Lưu ý đồ thị này không có chu trình, nên chi phí âm vẫn giải được bằng quy hoạch động.</p>
+</div>
+<figure class="fig" id="fig-s2-perceptron">
+<svg viewBox="0 0 720 200" role="img" aria-label="Đường của chuyên gia, đường đoán và cách cập nhật trọng số">
+<defs><marker id="mE2o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" class="f-ok"/></marker><marker id="mE2m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" class="f-min"/></marker></defs><line x1="89" y1="118" x2="151" y2="118" class="ln-ok" marker-end="url(#mE2o)"/><line x1="189" y1="118" x2="251" y2="118" class="ln-ok" marker-end="url(#mE2o)"/><line x1="289" y1="118" x2="351" y2="118" class="ln-ok" marker-end="url(#mE2o)"/><path d="M78,100 Q120.0,66 161,99" class="ln-min" marker-end="url(#mE2m)"/><path d="M178,100 Q270,8 361,99" class="ln-min" marker-end="url(#mE2m)"/><circle cx="70" cy="118" r="17" class="nd-acc"/><text x="70" y="123" text-anchor="middle" class="t-b">1</text><circle cx="170" cy="118" r="17" class="nd"/><text x="170" y="123" text-anchor="middle" class="t-b">2</text><circle cx="270" cy="118" r="17" class="nd"/><text x="270" y="123" text-anchor="middle" class="t-b">3</text><circle cx="370" cy="118" r="17" class="nd-ok"/><text x="370" y="123" text-anchor="middle" class="t-b">4</text><text x="120" y="76" text-anchor="middle" class="t-small t-min t-b halo">bộ</text><text x="270" y="46" text-anchor="middle" class="t-small t-min t-b halo">tàu</text><text x="120" y="136" text-anchor="middle" class="t-small t-ok t-b">bộ</text><text x="220" y="136" text-anchor="middle" class="t-small t-ok t-b">bộ</text><text x="320" y="136" text-anchor="middle" class="t-small t-ok t-b">bộ</text><text x="220" y="170" text-anchor="middle" class="t-small t-ok t-b">đường của chuyên gia y: bộ, bộ, bộ</text><text x="220" y="20" text-anchor="middle" class="t-small t-min t-b">đường thuật toán đoán y′: bộ, tàu</text><line x1="420" y1="10" x2="420" y2="196" class="grid"/><text x="450" y="28" class="t-b">Cập nhật trọng số</text><text x="450" y="56" class="t-b t-mono">w[bộ] = 0 − 3 + 1 = −2</text><text x="450" y="73" class="t-small t-muted">−1 cho mỗi “bộ” của y, +1 cho “bộ” của y′</text><text x="450" y="102" class="t-b t-mono">w[tàu] = 0 + 1 = +1</text><text x="450" y="119" class="t-small t-muted">+1 cho “tàu” của y′</text><text x="450" y="150" class="t-b">Chi phí theo w mới</text><text x="450" y="170" class="t-small t-ok t-b">bộ–bộ–bộ: 3 × (−2) = −6</text><text x="450" y="187" class="t-small t-min t-b">bộ–tàu: −2 + 1 = −1</text>
+</svg>
+<figcaption><b>Một lượt cập nhật của ví dụ.</b> Hai đường chung nhau đoạn 1→2 rồi tách ra. Hành động chỉ có trên đường của chuyên gia được giảm giá, hành động chỉ có trên đường đoán sai bị tăng giá; phần chung thì trừ rồi cộng, triệt tiêu nhau. Sau cập nhật, đường của chuyên gia rẻ hơn hẳn đường đoán.</figcaption>
+</figure>
+
+<p>Thuật toán chỉ quan tâm việc đường tìm được có trùng đường mẫu hay không. Nó không cố khôi phục đúng con số chi phí “thật”, vì những bộ chi phí khác nhau vẫn có thể cho cùng hành vi.</p>
+
 <div class="box recap"><div class="box-h">Tổng kết chương 2</div>
 <div class="tbl-wrap" style="margin:.4rem 0 0"><table class="tbl">
 <tr><th>Thuật toán</th><th>Điều kiện chi phí</th><th>Chu trình?</th><th>Ý tưởng một dòng</th></tr>
 <tr><td>BFS / DFS-ID</td><td>mọi cạnh bằng nhau</td><td>cần xử lý riêng</td><td>tìm lời giải ít bước nhất</td></tr>
-<tr><td>Quy hoạch động</td><td>bất kỳ</td><td>không</td><td>FutureCost tính ngược, ghi nhớ</td></tr>
+<tr><td>Đệ quy FutureCost</td><td>bất kỳ</td><td>không</td><td>FutureCost tính ngược, ghi nhớ</td></tr>
 <tr><td>UCS</td><td>\(\ge 0\)</td><td>có</td><td>chốt trạng thái theo PastCost tăng dần</td></tr>
 <tr><td>A*</td><td>\(\ge 0\), \(h\) consistent</td><td>có</td><td>UCS ưu tiên \(g + h\), bớt khám phá lan man</td></tr>
 </table></div>
@@ -247,7 +247,7 @@ lặp qua các ví dụ (x, y) cho đến khi không còn sai:
 <p>Tìm kiếm giả định thế giới <em>tất định</em>: đi tàu thì chắc chắn tới. Nhưng nếu tàu có thể hỏng giữa đường thì sao? Khi kết quả của hành động là ngẫu nhiên, một <em>chuỗi</em> hành động cố định không còn đủ. Ta cần biết phải làm gì trong <em>mọi</em> tình huống có thể xảy ra. Đó là bài toán quyết định Markov (MDP) ở chương 3.</p>
 </div>
 
-<details class="quiz"><summary>Tự kiểm tra: h(s) = 2 × khoảng cách chim bay có dùng được cho A* không?</summary><div class="ans"><p>Thường là không. Gấp đôi khoảng cách chim bay có thể lớn hơn chi phí thật còn lại, tức là vi phạm admissible. A* khi đó chạy nhanh hơn (cắt mạnh hơn) nhưng có thể trả về đường không tối ưu. Đây là một mánh “đánh đổi độ chính xác lấy tốc độ” có chủ ý (weighted A*), chứ không còn là A* đúng nghĩa.</p></div></details>
+<details class="quiz"><summary>Tự kiểm tra: h(s) = 2 × khoảng cách chim bay có dùng được cho A* không?</summary><div class="ans"><p>Thường là không. Gấp đôi khoảng cách chim bay có thể lớn hơn chi phí thật còn lại, tức là vi phạm admissible. A* khi đó có thể mở rộng ít trạng thái hơn nhưng có thể trả về đường không tối ưu. Đây là một mánh “đánh đổi độ chính xác lấy tốc độ” có chủ ý (weighted A*), chứ không còn là A* đúng nghĩa.</p></div></details>
 <details class="quiz"><summary>Tự kiểm tra: vì sao UCS không chạy được với cạnh âm?</summary><div class="ans"><p>Lập luận chứng minh cần “đi thêm thì không rẻ đi”. Với cạnh âm, một trạng thái \(s\) đã chốt vẫn có thể được tới bằng đường rẻ hơn đi qua một cạnh âm phía sau. UCS đã đóng \(s\) nên bỏ lỡ đường đó.</p></div></details>
 
 <p class="src">Nguồn: Stanford CS221 Spring 2025 — <a href="https://stanford-cs221.github.io/spring2025/modules/">Search 2</a> (UCS, UCS correctness, structured perceptron, A*, A* relaxations); slide “Search II” của lớp.</p>
