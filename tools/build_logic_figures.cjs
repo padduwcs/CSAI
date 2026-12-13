@@ -95,12 +95,12 @@ const F={},NUM={};
   s+=arrow(224,107,478,107,'ln-dash','f-muted')+t(350,100,'hàm diễn giải','t-small t-muted');
   s+=arrow(224,213,478,213,'ln-dash','f-muted')+t(350,206,'hàm diễn giải','t-small t-muted');
   s+=t(640,117,'1 mô hình','t-small t-muted','start')+t(640,223,'2 mô hình','t-small t-muted','start');
-  F['ingredients']=fig(s,'Mỗi ô bên phải là một tình huống, ô tô màu là tình huống làm công thức đúng. Ô duy nhất của Rain ∧ Wet cũng nằm trong vùng của Rain, nên rút Rain từ Rain ∧ Wet không thể sai.',256,'Cú pháp, ngữ nghĩa và luật suy diễn');
+  F['ingredients']=fig(s,'Mỗi ô bên phải là một tình huống; ô tô màu là tình huống làm công thức bên trái đúng.',256,'Cú pháp, ngữ nghĩa và luật suy diễn');
 }
 const W0={A:1,B:1,C:0},TR=L.trace('(¬A ∧ B) ↔ C',W0);
 {
   const tree=drawTree(TR,{slot:150,level:60,nodeCls:()=> 'nd',label:n=>n.text});
-  F['formula-tree']=fig(tree.s,'Cây cú pháp của (¬A ∧ B) ↔ C: lá là ký hiệu, mỗi nút trong là một phép nối. Mục 3 tính giá trị trên chính cây này.',tree.h,'Cây cú pháp của (¬A ∧ B) ↔ C');
+  F['formula-tree']=fig(tree.s,'Cây cú pháp của (¬A ∧ B) ↔ C. Mục 3 sẽ tính đúng sai trên chính cây này.',tree.h,'Cây cú pháp của (¬A ∧ B) ↔ C');
   const vt=drawTree(TR,{slot:150,level:60,nodeCls:n=>n.v?'nd-ok':'nd-min',label:n=>n.text,sub:n=>({text:'= '+n.v,cls:'t-small t-b '+(n.v?'t-ok':'t-min')})});
   F['interp-tree']=fig(vt.s,'Tính I(f, w) với w = {A: 1, B: 1, C: 0}. ¬A = 0 nên ¬A ∧ B = 0; vế C cũng bằng 0; hai vế bằng nhau nên cả công thức đúng. Xanh là 1, đỏ là 0.',vt.h,'Cây diễn giải với giá trị');
 }
@@ -326,7 +326,7 @@ const knowsWorld=edges=>(x,y)=>edges.some(([a,b])=>a===x&&b===y);
     s+=t(gx+right*CW2+CW2/2,yb+48,'đúng ý','t-small t-b t-ok')+t(gx+wrong*CW2+CW2/2,yb+48,'sai ý','t-small t-b t-min');
   });
   assert.deepEqual(res,[[1,0],[1,0]]);
-  F['quant-connective']=fig(s,'S là Student(x), K là Knows(x, arithmetic). ∀ lấy hội theo cột, ∃ lấy tuyển theo cột. Bên trái, cái bàn làm S ∧ K sai; bên phải, nó làm S → K đúng dù không sinh viên nào biết số học.',232,'Lượng từ đi với phép nối nào');
+  F['quant-connective']=fig(s,'S là Student(x), K là Knows(x, arithmetic), mỗi cột là một đối tượng. ∀ lấy hội theo cột, ∃ lấy tuyển theo cột.',232,'Lượng từ đi với phép nối nào');
 }
 { // Skolem hóa: hàm khi ∃ nằm trong ∀, hằng khi ∃ đứng ngoài
   const xs=['alice','bob','carol'],panel=(ox,title,formula,after,map,fname)=>{
