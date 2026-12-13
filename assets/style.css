@@ -202,6 +202,13 @@ table.tbl{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:
 .compare>div>:last-child{margin-bottom:0}
 
 /* Tự kiểm tra */
+@media screen and (max-width:375px){
+  :is(body[data-page^="logic-"],.ch-lesson[id^="logic-"]) .katex-display{font-size:.88em}
+}
+details.logic-extra{margin:.8rem 0}
+details.logic-extra>summary{font:500 .9rem/1.55 var(--sans);color:var(--ink-2);cursor:pointer;padding:.3rem 0}
+details.logic-extra>summary::marker,details.logic-extra>summary:hover{color:var(--accent)}
+details.logic-extra[open]>summary{color:var(--ink);font-weight:600}
 details.quiz{border-top:1px solid var(--line);padding:12px 0;margin:0}
 details.quiz+details.quiz{margin-top:0}
 details.quiz:last-of-type{border-bottom:1px solid var(--line)}

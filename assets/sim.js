@@ -874,7 +874,7 @@ function boxLabel(g,x,y,w,h,label,cls,tcls){S('rect',{x,y,width:w,height:h,rx:5,
 /* Trợ lý Tell/Ask: thẻ mô hình bị loại dần khi KB lớn lên */
 function tellAskSim(root,cfg){
   const L=logicApi(),ops=cfg.ops.slice();let run;
-  const ui=shell(root,{title:cfg.title,sub:cfg.sub,legend:'<span><i style="border-color:var(--ink-2)"></i>Mô hình còn khả dĩ, thuộc M(KB)</span><span><i style="border-color:var(--ok);background:var(--ok-soft)"></i>… và thỏa f</span><span><i style="border-color:var(--min);background:var(--min-soft)"></i>… nhưng không thỏa f</span><span><i style="border-color:var(--line-2);opacity:.5"></i>Đã bị loại</span>'});
+  const ui=shell(root,{title:cfg.title,sub:cfg.sub,legend:'<span><i style="border-color:var(--ink-2)"></i>Còn có thể xảy ra</span><span><i style="border-color:var(--ok);background:var(--ok-soft)"></i>Câu đang xét đúng</span><span><i style="border-color:var(--min);background:var(--min-soft)"></i>Câu đang xét sai</span><span><i style="border-color:var(--line-2);opacity:.5"></i>Đã bị loại</span>'});
   const st=stepper(ui.ctl,render);
   const form=document.createElement('div');form.className='sim-input';
   form.innerHTML='<label>Câu của bạn <input type="text" spellcheck="false" autocomplete="off" placeholder="vd: Snow -> Wet, ¬Rain, Rain & Wet"></label><button type="button" data-op="tell">Tell</button><button type="button" data-op="ask">Ask</button><span class="sim-input-msg" aria-live="polite"></span>';
@@ -902,24 +902,26 @@ function tellAskSim(root,cfg){
       if(!on){g.setAttribute('opacity','0.38');S('line',{x1:x+8,y1:y+8,x2:x+cw-8,y2:y+chh-8,class:'ln-thin'},g);S('line',{x1:x+cw-8,y1:y+8,x2:x+8,y2:y+chh-8,class:'ln-thin'},g);}
     });
     const left=s.op?s.before.length:s.models.length;
-    haloText(svg,W/2,H-12,s.op?`M(KB) có ${left} mô hình; ${s.yes.length} trong số đó thỏa f = ${s.f}`:`Chưa biết gì: cả ${left} mô hình đều khả dĩ`,'t-small t-b');
-    const kbList=(s.op&&s.op==='tell'&&s.rel==='contingent'?s.kb.slice(0,-1):s.kb);
-    let h='<h5>Cơ sở tri thức (KB)</h5>'+(kbList.length?'<table>'+kbList.map((f,k)=>`<tr><td>${k+1}</td><td>${esc(f)}</td></tr>`).join('')+'</table>':'<p>Trống: chưa được Tell câu nào.</p>');
+    haloText(svg,W/2,H-12,s.op?'Đang xét '+left+' tình huống':'Cả '+left+' tình huống đều có thể xảy ra','t-small t-b');
+    const kbList=s.op==='tell'&&s.rel==='contingent'?s.kb.slice(0,-1):s.kb;
+    const heading=s.op==='tell'?'KB trước khi nhận tin':'Cơ sở tri thức (KB)';
+    let h='<h5>'+heading+'</h5>'+(kbList.length?'<table>'+kbList.map((f,k)=>`<tr><td>${k+1}</td><td>${esc(f)}</td></tr>`).join('')+'</table>':'<p>Chưa có dữ kiện.</p>');
+    let note='Bắt đầu với cả '+all.length+' tình huống. Chọn <b>Bước tiếp</b> để lần lượt nhận ba dữ kiện của bản tin.';
     if(s.op){
-      const OP=s.op==='tell'?'Tell':'Ask';
-      h+=`<h5>${OP}[${esc(s.f)}]</h5><table><tr><td>KB ∪ {¬f} thỏa được?</td><td>${s.satNotF?'có':'<b>không</b>'}</td></tr><tr><td>KB ∪ {f} thỏa được?</td><td>${s.satNotF?(s.satF?'có':'<b>không</b>'):'không cần xét'}</td></tr></table>`;
-      h+=`<p>Quan hệ: <b>${{entail:'KB kéo theo f',contradict:'KB mâu thuẫn với f',contingent:'f bất định'}[s.rel]}</b>. Trả lời: <b>${s.response}</b>.</p>`;
+      const tell=s.op==='tell',a=s.yes.length,b=left-a;
+      const label=(tell?'Tell':'Ask')+'['+esc(s.f)+']';
+      h+=`<h5>${label}</h5><p>Đúng trong <b>${a}/${left}</b> tình huống còn lại.</p><p>Trợ lý trả lời “<b>${esc(s.response)}</b>”.</p>`;
+      if(tell){
+        note=s.rel==='contingent'?`Trợ lý thêm <b>${esc(s.f)}</b> vào KB. Loại ${b} ô màu đỏ, còn ${a} tình huống phù hợp.`
+          :s.rel==='entail'?'Mọi tình huống còn lại đều thỏa câu này. KB đã có đủ thông tin để kết luận như vậy.'
+          :'Câu này mâu thuẫn với dữ kiện đã biết. Nếu chấp nhận, ta sẽ loại hết các tình huống còn lại.';
+      }else{
+        note=s.rel==='entail'?'Câu được hỏi đúng trong mọi tình huống còn lại.'
+          :s.rel==='contradict'?'Câu được hỏi sai trong mọi tình huống còn lại.'
+          :`Câu được hỏi đúng trong ${a} tình huống và sai trong ${b} tình huống. Ta chưa biết tình huống nào đang xảy ra.`;
+      }
     }
     ui.side.innerHTML=h;
-    const n=s.op?s.before.length:0,a=s.op?s.yes.length:0,b=n-a;
-    let note;
-    if(!s.op)note=`Chưa biết gì về thế giới, nên cả ${all.length} mô hình đều khả dĩ. Mỗi lần <b>Tell</b> một câu mới, những mô hình trái với câu đó bị loại; <b>Ask</b> chỉ hỏi, không loại mô hình nào.`;
-    else if(s.op==='tell')note=s.rel==='contingent'?`<b>Tell[${esc(s.f)}]</b>: trong ${n} mô hình còn khả dĩ, ${a} thỏa f và ${b} không. f mang thông tin mới, nên trợ lý trả lời “Đã ghi nhận”, thêm f vào KB và loại ${b} mô hình màu đỏ; còn lại ${a}.`
-      :s.rel==='entail'?`<b>Tell[${esc(s.f)}]</b>: cả ${n} mô hình còn khả dĩ đều thỏa f. f không loại được mô hình nào, tức không thêm thông tin: “Đã biết rồi”.`
-      :`<b>Tell[${esc(s.f)}]</b>: không mô hình nào còn khả dĩ thỏa f. Thêm f thì M(KB) thành rỗng, nên trợ lý trả lời “Không tin” và giữ nguyên KB.`;
-    else note=s.rel==='entail'?`<b>Ask[${esc(s.f)}]</b>: cả ${n} mô hình còn khả dĩ đều thỏa f, nên dù thế giới thật là mô hình nào, f vẫn đúng: “Có”.`
-      :s.rel==='contradict'?`<b>Ask[${esc(s.f)}]</b>: không mô hình nào còn khả dĩ thỏa f, nên f chắc chắn sai: “Không”.`
-      :`<b>Ask[${esc(s.f)}]</b>: ${a} mô hình thỏa f, ${b} mô hình không. Chưa đủ thông tin để chọn: “Không biết”.`;
     ui.note.innerHTML=note;
     root.dataset.state=JSON.stringify({i,op:s.op,rel:s.rel||null,models:s.op?s.before.length:s.models.length,kb:s.kb.length});
   }
@@ -940,7 +942,7 @@ function forwardSim(root,cfg){
   function render(s,i){
     const svg=newSvg(ui.viz,W,H);svg.setAttribute('aria-label','Đồ thị dẫn xuất của suy diễn tiến');
     const have=new Set(s.known);
-    cols.forEach((c,ci)=>haloText(svg,12+ci*colW+colW/2,20,ci===ncol-1&&never.length?'không suy ra được':ci===0?'có sẵn trong KB':'suy ra, tầng '+ci,'t-small t-muted'));
+    cols.forEach((c,ci)=>haloText(svg,12+ci*colW+colW/2,20,ci===ncol-1&&never.length?'không suy ra được':ci===0?'đã biết':'bước '+ci,'t-small t-muted'));
     for(const sym of s.known){const r=known.get(sym);if(!r.from.length)continue;const p=pos[sym],hot=s.derived===sym;
       r.from.forEach(f=>{const q=pos[f];S('line',{x1:q.x+q.w,y1:q.y+q.h/2,x2:p.x-3,y2:p.y+p.h/2,class:hot?'ln-acc':'ln-ink'},svg);S('circle',{cx:p.x-3,cy:p.y+p.h/2,r:2.6,class:hot?'f-acc':'f-ink'},svg);});}
     fc.syms.forEach(sym=>{const p=pos[sym],on=have.has(sym),r=known.get(sym);
@@ -955,7 +957,7 @@ function forwardSim(root,cfg){
     let note;
     if(i===0)note=`Bắt đầu với các sự kiện có sẵn: <b>${s.known.join(', ')}</b>. Mỗi bước tìm luật đầu tiên mà mọi tiền đề đều đã biết, áp modus ponens để thêm kết luận.`;
     else if(!s.done){const r=fc.kb[s.fired];note=`Luật <b>${esc(r.text)}</b>: tiền đề ${r.body.map(p=>'<b>'+esc(p)+'</b>').join(' và ')} đã biết, nên modus ponens cho thêm <b>${esc(s.derived)}</b>.`;}
-    else note=`Không còn luật nào dùng được thêm: thuật toán hội tụ với ${s.known.length} ký hiệu đã biết.`+(never.length?` Không suy ra được ${never.map(x=>'<b>'+esc(x)+'</b>').join(', ')}.`:'')+(fc.goal?` Đích <b>${esc(fc.goal)}</b> ${fc.proved?'đã được suy ra: KB ⊢ '+esc(fc.goal)+'.':'không được suy ra.'}`:'')+(cfg.endNote?' '+cfg.endNote:'');
+    else note=`Không còn quy tắc nào cho kết luận mới.`+(never.length?` Không suy ra được ${never.map(x=>'<b>'+esc(x)+'</b>').join(', ')}.`:'')+(fc.goal?` ${fc.proved?'KB ⊢ '+esc(fc.goal)+'.':'Chưa suy ra được '+esc(fc.goal)+'.'}`:'')+(cfg.endNote?' '+cfg.endNote:'');
     ui.note.innerHTML=note;
     root.dataset.state=JSON.stringify({i,known:s.known.length,done:!!s.done});
   }
@@ -1007,7 +1009,7 @@ function resolutionSim(root,cfg){
     else if(s.phase==='cnf')note=`Chuyển từng công thức sang CNF rồi tách thành ${run.initial} clause. Từ đây chỉ còn một luật duy nhất: phân giải hai clause có cặp literal đối nhau.`;
     else if(s.phase==='resolve'){const c=run.clauses[s.k],[a,b]=c.parents;note=`Phân giải (${a+1}) <b>${esc(L.clauseText(run.clauses[a].lits))}</b> và (${b+1}) <b>${esc(L.clauseText(run.clauses[b].lits))}</b> trên cặp ${esc(c.lit)} / ${esc(L.neg(c.lit))}: bỏ cặp này, gộp phần còn lại thành <b>${esc(L.clauseText(c.lits))}</b>.`+(c.lits.length?'':' Clause rỗng nghĩa là false: hai clause cha mâu thuẫn trực tiếp.');}
     else note=run.entailed?`Đã suy ra false, nên KB ∪ {¬f} không thỏa được. Vậy <b>KB ⊨ ${esc(L.show(p.query))}</b>. Các clause mờ không tham gia chứng minh.`
-      :`Không sinh thêm được clause mới nào mà vẫn chưa có false. Vì phân giải đầy đủ, KB ∪ {¬f} thỏa được: <b>KB không kéo theo ${esc(L.show(p.query))}</b>. Mô hình bên phải, tìm riêng bằng kiểm tra mô hình, là một phản ví dụ.`;
+      :`Đã xét hết các cặp mà không thu được clause rỗng. Do đó <b>KB không kéo theo ${esc(L.show(p.query))}</b>. Phần kiểm tra mô hình cho ta một phản ví dụ.`;
     ui.note.innerHTML=note+(s.phase==='end'&&p.endNote?' '+p.endNote:'');
     root.dataset.state=JSON.stringify({preset:pk,phase:s.phase,clauses:shown+1,entailed:run.entailed});
   }
@@ -1040,11 +1042,11 @@ function unifySim(root,cfg){
       if(p.then)v+=`<div class="uni-row"><span class="uni-k">⇒</span><span class="uni-e">Subst[θ, ${esc(p.then)}] = <b>${esc(L.showTerm(L.substTerm(run.theta,p.then)))}</b></span></div>`;}
     ui.viz.innerHTML=v+'</div>';
     const upto=s.start?0:s.end?run.trace.length:i;
-    let h='<h5>Các lần so khớp</h5><table><tr><th>#</th><th>cặp</th><th>việc làm</th></tr>';
+    let h='<h5>Các lần so khớp</h5><table><tr><th>#</th><th>cặp</th><th>thao tác</th></tr>';
     run.trace.slice(0,upto).forEach((x,k)=>{h+=`<tr${k===upto-1&&!s.end?' class="new"':''}><td>${k+1}</td><td>${esc(x.x)} ≟ ${esc(x.y)}</td><td>${ACT[x.action]}${x.action==='bind'?' '+esc(x.v+'/'+x.t):''}</td></tr>`;});
     ui.side.innerHTML=h+'</table>';
     let note;
-    if(s.start)note=`Tìm phép thế θ tổng quát nhất làm hai vế giống hệt nhau. Biến là chữ thường đứng một mình (<span class="uni-var">x</span>, <span class="uni-var">y</span>); hằng là tên dài (alice, cs221). ${p.note?esc(p.note):''}`;
+    if(s.start)note=`Tìm phép thế θ để hai dòng trùng nhau. Ở đây <span class="uni-var">x</span>, <span class="uni-var">y</span> là biến, còn alice và cs221 là hằng. ${p.note?esc(p.note):''}`;
     else if(s.end)note=run.ok?`Hợp nhất thành công với θ = <b>${esc(L.showTheta(run.theta))}</b>: áp θ vào hai vế cho cùng một biểu thức.`+(p.then?` Thế θ vào kết luận của luật cho <b>${esc(L.showTerm(L.substTerm(run.theta,p.then)))}</b>.`:''):`Hợp nhất thất bại: không có phép thế nào làm hai vế giống nhau.`;
     else{const x=t;note=`So <b>${esc(x.x)}</b> với <b>${esc(x.y)}</b> (đã áp θ hiện tại): `+(x.action==='bind'?`một vế là biến, gán <b>${esc(x.v)}/${esc(x.t)}</b> và thế luôn vào các phần đã gán trước.`:x.action==='split'?`cùng vị từ/hàm <b>${esc(x.n)}</b> với cùng số đối số, nên so lần lượt từng cặp đối số.`:x.action==='same'?'hai vế đã giống hệt nhau, không cần làm gì.':x.action==='clash'?'hai hằng hoặc hai tên hàm khác nhau, không phép thế nào sửa được: thất bại.':x.action==='arity'?'cùng tên nhưng khác số đối số, không thể giống nhau: thất bại.':`không được gán <b>${esc(x.v)}/${esc(x.t)}</b> vì ${esc(x.v)} nằm ngay trong ${esc(x.t)}; thế vào nhau mãi sẽ thành một hạng thức vô hạn. Thất bại (kiểm tra xuất hiện, occurs check).`);}
     ui.note.innerHTML=note;

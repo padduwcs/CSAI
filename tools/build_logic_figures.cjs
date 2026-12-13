@@ -140,7 +140,7 @@ F['truth-table']=table([M('\\mathcal{I}(f,w)'),M('\\mathcal{I}(g,w)'),M('\\lnot 
   s+=arrow(422,80,422,140)+t(429,114,'không','t-small t-min','start')+box(337,142,170,36,'KB mâu thuẫn với f','nd-min','t-small t-b');
   s+=arrow(522,60,580,60)+t(551,52,'có','t-small t-ok');
   s+=box(582,40,120,40,'f bất định','nd-ch','t-small t-b');
-  F['sat-tree']=fig(s,'Hai lần kiểm tra thỏa được là đủ để xếp mọi câu f vào một trong ba quan hệ.',200,'Quy Ask và Tell về bài toán thỏa được');
+  F['sat-tree']=fig(s,'Nếu không tìm được phản ví dụ sau khi xét hết các khả năng, ta kết luận KB kéo theo f. Nếu có phản ví dụ, cần kiểm tra thêm KB cùng với f.',200,'Quy Ask và Tell về bài toán thỏa được');
 }
 { // SAT là CSP
   const kb=['A ∨ B','B ↔ ¬C'],sols=L.worlds(['A','B','C']).filter(w=>L.satisfies(w,kb.map(L.parse)));
@@ -174,7 +174,7 @@ F['truth-table']=table([M('\\mathcal{I}(f,w)'),M('\\mathcal{I}(g,w)'),M('\\lnot 
   };
   let s=glass(90,0.5,'Đúng đắn','chưa đầy đủ',false)+glass(305,1,'Đúng đắn','và đầy đủ',false)+glass(520,1,'Không đúng đắn','(tràn ra ngoài)',true);
   s+=t(360,20,'Cốc: các công thức đúng {f : KB ⊨ f}.   Nước: các công thức suy ra được {f : KB ⊢ f}.','t-small t-muted');
-  F['glass']=fig(s,'Hình ảnh của CS221: cốc là những gì đúng, nước là những gì chứng minh được. Đúng đắn là nước không tràn ra ngoài; đầy đủ là nước đầy tới miệng cốc.',220,'Đúng đắn và đầy đủ');
+  F['glass']=fig(s,'Cốc biểu diễn các hệ quả của KB, nước biểu diễn các câu chứng minh được. Đúng đắn nghĩa là nước không tràn ra ngoài. Đầy đủ nghĩa là nước phủ kín lòng cốc.',220,'Đúng đắn và đầy đủ');
 }
 { // Modus ponens không đầy đủ
   const syms=['Rain','Snow','Wet'],g=ruleCheck(syms,['Rain','Rain ∨ Snow → Wet'],'Wet',12,false);
@@ -190,7 +190,7 @@ F['truth-table']=table([M('\\mathcal{I}(f,w)'),M('\\mathcal{I}(g,w)'),M('\\lnot 
 
 /* ===================== Bài 7.2 ===================== */
 { // Mệnh đề Horn: dạng kéo theo và dạng tuyển
-  const rows=['A → C','A ∧ B → C','Traffic ∧ Accident → false','Traffic','¬Traffic','Rain ∧ Snow → Traffic ∨ Peaceful'].map(f=>{
+  const rows=['A → C','A ∧ B → C','A ∧ B → false','A','¬A','Rain ∨ Snow'].map(f=>{
     const cls=L.clausesOf(L.cnfSteps(f).at(-1).f);assert.equal(cls.length,1);
     const c=cls[0],pos=c.filter(l=>l[0]!=='¬').length,h=L.hornParts(f);
     const kind=pos>1?'Không phải Horn':h&&h.head!=='false'?(h.body.length?'Horn, xác định':'Horn, xác định (sự kiện)'):'Horn, mục tiêu';
@@ -205,9 +205,9 @@ F['truth-table']=table([M('\\mathcal{I}(f,w)'),M('\\mathcal{I}(g,w)'),M('\\lnot 
   F['derivation']=fig(tree.s,'Cây dẫn xuất của Traffic. Lá xanh dương là dữ kiện và quy tắc trong KB; mỗi nút xanh lá là kết quả của một lần áp modus ponens lên các con.',tree.h,'Cây dẫn xuất');
 }
 { // Phân giải đúng đắn
-  const syms=['Rain','Snow','Traffic'],g=ruleCheck(syms,['Rain ∨ Snow','¬Snow ∨ Traffic'],'Rain ∨ Traffic',12,false);
+  const syms=['Rain','Snow','Wet'],g=ruleCheck(syms,['Rain ∨ Snow','¬Snow ∨ Wet'],'Rain ∨ Wet',12,false);
   assert.equal(g.bad.length,0);
-  F['res-sound']=fig(g.render((720-g.width)/2),'Hàng là Rain, cột là cặp giá trị (Snow, Traffic). Mọi ô trong phần giao của hai tiền đề đều thỏa Rain ∨ Traffic.',140,'Phân giải đúng đắn');
+  F['res-sound']=fig(g.render((720-g.width)/2),'Hàng là Rain, cột là cặp giá trị (Snow, Wet). Mọi ô trong phần giao của hai tiền đề đều thỏa Rain ∨ Wet.',140,'Phân giải đúng đắn');
 }
 { // Các bước chuyển sang CNF
   const steps=L.cnfSteps('(Summer → Snow) → Bizarre');
@@ -216,7 +216,7 @@ F['truth-table']=table([M('\\mathcal{I}(f,w)'),M('\\mathcal{I}(g,w)'),M('\\lnot 
   assert.equal(blow,16);NUM['cnf-blow']=String(blow);
 }
 { // Cây bác bỏ
-  const cfg=configs('logic-2-phan-giai-bac-nhat.html','resolution')[0].presets[0],r=L.resolution(cfg);
+  const cfg=configs('logic-2-phan-giai-bac-nhat.html','resolution')[0].presets.find(p=>p.query==='C'),r=L.resolution(cfg);
   const build=k=>{const c=r.clauses[k];return {text:L.clauseText(c.lits),kids:c.parents?c.parents.map(build):[],src:c.src,k};};
   const tree=drawTree(build(r.clauses.length-1),{slot:128,level:58,nodeCls:n=>n.kids.length?(n.text==='false'?'nd-min':'nd-ok'):r.sources[n.src].role==='neg'?'nd-violet':'nd',label:n=>n.text});
   F['refutation']=fig(tree.s,'Cây bác bỏ cho KB ∪ {¬C}. Lá là các clause ban đầu (tím là ¬C), mỗi nút trong là kết quả phân giải hai con. Gốc false cho biết KB ⊨ C.',tree.h,'Cây bác bỏ bằng phân giải');
@@ -231,7 +231,7 @@ F['truth-table']=table([M('\\mathcal{I}(f,w)'),M('\\mathcal{I}(g,w)'),M('\\lnot 
   s+=t(74,66,'alice','t-small t-ok t-b','end')+t(326,66,'bob, robert','t-small t-ok t-b','start')+t(200,198,'arithmetic','t-small t-ok t-b');
   const rows=['w(alice) = o₁','w(bob) = w(robert) = o₂','w(arithmetic) = o₃','w(Student) = {o₁}','w(Knows) = {(o₁, o₃), (o₂, o₃)}'];
   s+=t(440,42,'Mô hình gán','t-small t-b','start');rows.forEach((r,k)=>{s+=t(440,68+k*26,r,'t-small t-mono','start');});
-  F['fol-model']=fig(s,'Nút là đối tượng, nhãn xanh lá là tên. Student ghi phía trên nút thỏa nó; Knows là cạnh có hướng. Hai tên bob và robert cùng chỉ o₂.',220,'Mô hình bậc nhất');
+  F['fol-model']=fig(s,'Mỗi nút là một đối tượng. Mũi tên Knows nối người học với điều họ biết. Hai tên bob và robert cùng chỉ o₂.',220,'Mô hình bậc nhất');
 }
 { // Tên duy nhất và đóng miền
   const panel=(x,title,objs,verdict,ok)=>{
@@ -261,7 +261,7 @@ const thetaTex=th=>'\\{'+Object.entries(th).map(([v,x])=>v+'/'+termTex(x)).join(
 { // Phân giải bậc nhất: θ và clause kết quả
   const u=L.unify('Loves(u,v)','Loves(Z(x),x)');assert.ok(u.ok);
   const lits=['Animal(Y(x))','Feeds(u,v)'].map(x=>termTex(L.showTerm(L.substTerm(u.theta,x))));
-  NUM['fo-res']=`\\[\\frac{\\text{Animal}(Y(x))\\lor\\text{Loves}(Z(x),x),\\qquad \\lnot\\text{Loves}(u,v)\\lor\\text{Feeds}(u,v)}{${lits.join('\\lor ')}}\\qquad \\theta=${thetaTex(u.theta)}\\]`;
+  NUM['fo-res']=`\\[\\begin{gathered}\\theta=${thetaTex(u.theta)}\\\\${lits.join('\\lor ')}.\\end{gathered}\\]`;
 }
 
 { // Vì sao modus ponens đầy đủ trên mệnh đề xác định: mô hình w*
@@ -326,7 +326,7 @@ const knowsWorld=edges=>(x,y)=>edges.some(([a,b])=>a===x&&b===y);
     s+=t(gx+right*CW2+CW2/2,yb+48,'đúng ý','t-small t-b t-ok')+t(gx+wrong*CW2+CW2/2,yb+48,'sai ý','t-small t-b t-min');
   });
   assert.deepEqual(res,[[1,0],[1,0]]);
-  F['quant-connective']=fig(s,'S là Student(x), K là Knows(x, arithmetic), mỗi cột là một đối tượng. ∀ lấy hội theo cột, ∃ lấy tuyển theo cột.',232,'Lượng từ đi với phép nối nào');
+  F['quant-connective']=fig(s,'Mỗi hàng là một đối tượng. S là Student(x), K là Knows(x, arithmetic). Với ∀, cả cột phải bằng 1. Với ∃, chỉ cần một ô bằng 1.',232,'Lượng từ đi với phép nối nào');
 }
 { // Skolem hóa: hàm khi ∃ nằm trong ∀, hằng khi ∃ đứng ngoài
   const xs=['alice','bob','carol'],panel=(ox,title,formula,after,map,fname)=>{
@@ -339,8 +339,8 @@ const knowsWorld=edges=>(x,y)=>edges.some(([a,b])=>a===x&&b===y);
     s+=t(ox+180,262,after,'t-small t-mono t-b');
     return s;
   };
-  let s=panel(0,'∃ nằm trong ∀: người yêu phụ thuộc x','∀x ∃y Loves(y, x)','⇒ ∀x Loves(Z(x), x)',{alice:'dan',bob:'eve',carol:'dan'},'Z(x)');
-  s+=panel(360,'∃ đứng ngoài: một người cho tất cả','∃y ∀x Loves(y, x)','⇒ ∀x Loves(c, x)',{alice:'dan',bob:'dan',carol:'dan'},'c');
+  let s=panel(0,'Mỗi người có thể được một người khác yêu quý','∀x ∃y Loves(y, x)','Sau khi thay: ∀x Loves(Z(x), x)',{alice:'dan',bob:'eve',carol:'dan'},'Z(x)');
+  s+=panel(360,'Có người yêu quý cả ba','∃y ∀x Loves(y, x)','Sau khi thay: ∀x Loves(c, x)',{alice:'dan',bob:'dan',carol:'dan'},'c');
   F['skolem']=fig(s,'Mũi tên đi từ người yêu quý đến người được yêu quý. Bên trái, Z(x) chọn người tùy theo x; bên phải, một hằng c dùng chung cho cả ba.',280,'Hàm Skolem và hằng Skolem');
 }
 

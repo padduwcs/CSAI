@@ -77,6 +77,7 @@ let browser;
   assert.equal(await page.locator('.katex-error').count(),0);
   for(const [file,prefix] of [['mn-1-markov-gibbs.html','mn'],['bn-1-mo-hinh-lap-trinh.html','bn'],['bn-2-suy-luan-hmm.html','bn2'],['bn-3-hoc-tham-so-em.html','bn3'],['logic-1-menh-de.html','lg1'],['logic-2-phan-giai-bac-nhat.html','lg2']]){
     await load(file);
+    await page.locator('details:has(figure.fig)').evaluateAll(ds=>ds.forEach(d=>d.open=true));
     const collisions=await page.locator('figure.fig svg').evaluateAll(svgs=>svgs.flatMap((svg,i)=>{
       const vb=svg.viewBox.baseVal;
       return [...svg.querySelectorAll('text')].flatMap(t=>{const b=t.getBBox();return b.x<vb.x-2||b.y<vb.y-2||b.x+b.width>vb.x+vb.width+2||b.y+b.height>vb.y+vb.height+2?[{figure:i,text:t.textContent,bounds:[b.x,b.y,b.width,b.height]}]:[];});

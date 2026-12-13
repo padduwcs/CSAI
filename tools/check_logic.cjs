@@ -79,7 +79,10 @@ function checkResolution(cfg){
 const res=configs('logic-2-phan-giai-bac-nhat.html','resolution')[0];
 const verdicts=res.presets.map(p=>checkResolution(p).entailed);
 assert.deepEqual(verdicts,[true,true,false]);
-const cs=L.resolution(res.presets[0]);
+const weather=L.resolution(res.presets[0]);
+assert.deepEqual(weather.clauses.slice(weather.initial).map(c=>L.clauseText(c.lits)),['¬Rain','¬Snow','Snow','false']);
+assert.deepEqual(L.resolution(res.presets[2]).witness,{Rain:1,Snow:0,Wet:0});
+const cs=L.resolution(res.presets.find(p=>p.query==='C'));
 assert.deepEqual(cs.clauses.slice(cs.initial).map(c=>L.clauseText(c.lits)),['B ∨ C','C','false']);
 let resChecked=0;
 for(let k=0;k<250;k++){
