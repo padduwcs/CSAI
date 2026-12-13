@@ -37,7 +37,7 @@ async function checkLogicExercises(page) {
   await press('reset');
 
   const practice=page.locator('.logic-practice');
-  assert.equal(await practice.locator('fieldset').count(),18);
+  assert.equal(await practice.locator('fieldset').count(),20);
   for(const group of await practice.all()){
     const n=await group.locator('fieldset').count();
     for(let j=0;j<n;j++){

@@ -16,7 +16,7 @@ Bài giảng Cơ sở Trí tuệ nhân tạo bằng tiếng Việt cho người 
 
 Hiện có **7 chương, 17 bài**, đủ lộ trình CS221 Spring 2025. Chương 6 đi tiếp từ CSP, giữ ví dụ theo dõi vật thể (số đo 0, 2, 2). Bài 6.1 dùng factor “gần” 2/1/0; từ bài 6.3, HMM dùng phân phối thật: ở yên 1/2, sang ô kề 1/4, ở mép phần ra ngoài dồn vào ở yên.
 
-Các bài đi từ tình huống cụ thể đến trực giác, cơ chế, ví dụ tính tay và giới hạn của phương pháp. Toàn bộ khóa học có **30 mô phỏng** và **66 câu tự kiểm tra**. Bài 1.2 cho phép thử lan truyền ngược ở ba miền của ReLU, bài 3.2 so sánh SARSA với Q-learning trên cùng một trải nghiệm.
+Các bài đi từ tình huống cụ thể đến trực giác, cơ chế, ví dụ tính tay và giới hạn của phương pháp. Toàn bộ khóa học có **30 mô phỏng** và **68 câu tự kiểm tra**. Bài 1.2 cho phép thử lan truyền ngược ở ba miền của ReLU, bài 3.2 so sánh SARSA với Q-learning trên cùng một trải nghiệm.
 
 Chạm vào sơ đồ hoặc chọn **Phóng to** để xem chi tiết. Có thể cuộn, tăng giảm kích thước, chọn **Vừa khung** hoặc nhấn **Esc** để quay lại bài. Bảng rộng có chỉ dẫn cuộn ngang.
 
@@ -42,7 +42,7 @@ Chia bài theo lịch lớp; slide gộp Stanford có nội dung lặp giữa c�
 | 7.1 | Logic: Overview; Propositional logic syntax; Propositional logic semantics; Inference rules |
 | 7.2 | Logic: Propositional modus ponens; Propositional resolution; First-order logic; First-order modus ponens; First-order resolution; Recap; Explainability and interpretability (khung Góc mở rộng) |
 
-Chương 7 có 18 câu chọn đáp án kèm giải thích, một bài tự tìm phản ví dụ và 3 câu tự luận có lời giải. Trong Tell/Ask, câu tự nhập dùng các dữ kiện ở bước đang xem. Chọn **Về ví dụ gốc** để bỏ những câu tự nhập và trở lại đầu ví dụ.
+Chương 7 có 20 câu chọn đáp án kèm giải thích, một bài tự tìm phản ví dụ và 3 câu tự luận có lời giải. Trong Tell/Ask, câu tự nhập dùng các dữ kiện ở bước đang xem. Chọn **Về ví dụ gốc** để bỏ những câu tự nhập và trở lại đầu ví dụ.
 
 ### Tái tạo và kiểm tra số liệu
 

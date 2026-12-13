@@ -130,6 +130,12 @@ const fo=L.unify('Loves(u,v)','Loves(Z(x),x)');
 assert.equal(L.showTheta(fo.theta),'{u/Z(x), v/x}');
 
 // Đáp án các câu tự kiểm tra.
+const hornChoices=['¬A ∨ ¬B','¬A ∨ B ∨ C','A ∨ ¬B ∨ ¬C'];
+assert.deepEqual(hornChoices.map(c=>L.clausesOf(L.parse(c))[0].filter(lit=>!lit.startsWith('¬')).length),[0,2,1]);
+assert.equal(L.relation(['A','B'],hornChoices[0]).rel,'contradict');
+for(const w of L.worlds(['Rain','Snow','Wet'])){
+  assert.equal(L.evaluate('(Rain ∨ Snow) → Wet',w),L.evaluate('(Rain → Wet) ∧ (Snow → Wet)',w));
+}
 assert.equal(L.worlds(['A','B']).filter(w=>L.evaluate('A -> B',w)).length,3);
 assert.equal(L.relation(['Rain | Snow','¬Snow'],'Rain').rel,'entail');
 assert.ok(!entails(['A | B'],'A'));

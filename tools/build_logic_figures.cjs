@@ -202,7 +202,7 @@ F['truth-table']=table([M('f'),M('g'),M('\\lnot f'),M('f\\land g'),M('f\\lor g')
   const cfg=configs('logic-2-phan-giai-bac-nhat.html','forward')[0],fc=L.forwardChain(cfg);
   const build=sym=>{const r=fc.known.get(sym);return r.from.length?{text:sym,derived:true,kids:[...r.from.map(build),{text:fc.kb[r.rule].text,rule:true}]}:{text:fc.kb[r.rule].text,leaf:true};};
   const tree=drawTree(build(cfg.goal),{slot:118,level:62,nodeCls:n=>n.derived?'nd-ok':'nd-acc',label:n=>n.text});
-  F['derivation']=fig(tree.s,'Cây dẫn xuất của Traffic. Lá xanh dương là dữ kiện và quy tắc trong KB; mỗi nút xanh lá là kết quả của một lần áp modus ponens lên các con.',tree.h,'Cây dẫn xuất');
+  F['derivation']=fig(tree.s,'Đọc từ dưới lên. Từ Rain, ta suy ra Wet. Kết hợp Wet với Weekday, ta suy ra Traffic.',tree.h,'Cây dẫn xuất');
 }
 { // Phân giải đúng đắn
   const syms=['Rain','Snow','Wet'],g=ruleCheck(syms,['Rain ∨ Snow','¬Snow ∨ Wet'],'Rain ∨ Wet',12,false);

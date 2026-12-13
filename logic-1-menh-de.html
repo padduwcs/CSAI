@@ -12,12 +12,12 @@
 <div class="layout"><aside class="sidebar" id="sidebar"></aside>
 <main class="page" id="main"><article class="content">
 <header class="hero"><div class="eyebrow">Chương 7 · Logic · Bài 1</div><h1>Logic mệnh đề: cú pháp, ngữ nghĩa và luật suy diễn</h1>
-<p class="lead">Bạn đang viết một trợ lý trả lời câu hỏi về thời tiết. Khi nào máy có thể trả lời chắc chắn, khi nào phải nói “chưa biết”?</p>
+<p class="lead">Một trợ lý nhận bản tin thời tiết và trả lời câu hỏi về đường đến trường. Khi nào máy có thể khẳng định “Có” hoặc “Không”? Khi nào dữ kiện chưa đủ?</p>
 <nav class="logic-path" aria-label="Các phần của bài 7.1"><a href="#cu-phap">Viết công thức</a><a href="#co-so-tri-thuc">Kiểm tra dữ kiện</a><a href="#luat-suy-dien">Suy ra kết luận</a></nav>
 </header>
 
 <h2 id="vi-sao-logic"><span class="sec">1</span>Hai cách suy luận</h2>
-<p>Trợ lý nhận một bản tin và hai quy tắc về đoạn đường trước trường.</p>
+<p>Trước giờ học, trợ lý nhận được ba thông tin về đoạn đường trước trường.</p>
 <ul class="logic-list">
 <li>Trời đang mưa hoặc có tuyết, cũng có thể cả hai.</li>
 <li>Nếu trời mưa thì đường ướt.</li>
@@ -26,10 +26,10 @@
 <p>Từ ba dữ kiện này, trợ lý trả lời được câu nào?</p>
 <dl class="logic-pairs">
 <div><dt>Đường có ướt không?</dt><dd><b>Có.</b> Dù chỉ mưa, chỉ có tuyết hay có cả hai, đường đều ướt.</dd></div>
-<div><dt>Trời có mưa không?</dt><dd><b>Chưa biết.</b> Vẫn có thể chỉ có tuyết.</dd></div>
+<div><dt>Trời có mưa không?</dt><dd><b>Không biết.</b> Vẫn có thể chỉ có tuyết.</dd></div>
 </dl>
-<p>Điểm khác nhau là <b>mọi tình huống phù hợp với bản tin</b> đều có đường ướt, nhưng chỉ một số tình huống có mưa.</p>
-<p>Để trả lời câu hỏi về mặt đường, trợ lý có hai cách.</p>
+<p>Trong các tình huống phù hợp với ba câu trên, đường <b>luôn</b> ướt, còn trời <b>có thể</b> mưa.</p>
+<p>Trợ lý có hai cách để đi đến kết luận “đường ướt”.</p>
 <ul class="logic-list">
 <li><dfn>Kiểm tra mô hình</dfn> (<span class="en">model checking</span>). Xét từng tình huống, xem có trường hợp nào đường vẫn khô không.</li>
 <li><dfn>Dùng luật suy diễn</dfn> (<span class="en">inference rule</span>). Mưa và tuyết cùng dẫn đến một kết quả. Biết ít nhất một trong hai xảy ra, ta suy ra đường ướt.</li>
@@ -53,7 +53,7 @@
 <h3>Khi một câu có nhiều phép nối</h3>
 <p>Thử viết “trời không mưa nhưng có tuyết”. Ta phủ định Rain trước, rồi ghép với Snow bằng “và”.</p>
 \[\underbrace{\lnot\text{Rain}}_{\text{không mưa}}\land\underbrace{\text{Snow}}_{\text{có tuyết}}.\]
-<p>Nếu gọi hai ký hiệu đó là \(A,B\), ta có \(\lnot A\land B\). Cây dưới đây ghép thêm \(C\) bằng phép “khi và chỉ khi”. Đọc từ lá lên gốc để thấy thứ tự ghép.</p>
+<p>Gọi Rain là \(A\), Snow là \(B\). Câu vừa viết trở thành \(\lnot A\land B\). Nếu ghép thêm một câu \(C\) bằng dấu \(\leftrightarrow\), ta được cây dưới đây. Đọc từ lá lên gốc để thấy thứ tự ghép.</p>
 <!-- generated:formula-tree -->
 <figure class="fig"><svg viewBox="0 0 720 236" role="img" aria-label="Cây cú pháp của (¬A ∧ B) ↔ C"><line x1="210" y1="161" x2="210" y2="191" class="ln-faint"/><line x1="285" y1="101" x2="210" y2="131" class="ln-faint"/><line x1="285" y1="101" x2="360" y2="131" class="ln-faint"/><line x1="397.5" y1="41" x2="285" y2="71" class="ln-faint"/><line x1="397.5" y1="41" x2="510" y2="71" class="ln-faint"/><rect x="190" y="191" width="40" height="30" rx="6" class="nd"/><text x="210" y="210.5" text-anchor="middle" class="t-small t-b">A</text><rect x="190" y="131" width="40" height="30" rx="6" class="nd"/><text x="210" y="150.5" text-anchor="middle" class="t-small t-b">¬A</text><rect x="340" y="131" width="40" height="30" rx="6" class="nd"/><text x="360" y="150.5" text-anchor="middle" class="t-small t-b">B</text><rect x="253" y="71" width="64" height="30" rx="6" class="nd"/><text x="285" y="90.5" text-anchor="middle" class="t-small t-b">¬A ∧ B</text><rect x="490" y="71" width="40" height="30" rx="6" class="nd"/><text x="510" y="90.5" text-anchor="middle" class="t-small t-b">C</text><rect x="344.5" y="11" width="106" height="30" rx="6" class="nd"/><text x="397.5" y="30.5" text-anchor="middle" class="t-small t-b">(¬A ∧ B) ↔ C</text></svg><figcaption>Cây cú pháp của (¬A ∧ B) ↔ C. Mục 3 sẽ tính đúng sai trên chính cây này.</figcaption></figure>
 <!-- /generated:formula-tree -->
@@ -66,18 +66,19 @@
 <h2 id="ngu-nghia"><span class="sec">3</span>Ngữ nghĩa của công thức</h2>
 <p>“Trời mưa” và “trời không mưa” đều đúng cú pháp. Câu nào đúng còn tùy thời tiết lúc ta xét. Đó là vấn đề của <dfn>ngữ nghĩa</dfn> (<span class="en">semantics</span>).</p>
 <h3>Đọc bảng chân trị</h3>
-<p>Quy tắc Rain → Wet sai khi nào? Hãy coi “nếu mưa thì đường ướt” như một lời hứa.</p>
+<p>Khi nào quy tắc “nếu mưa thì đường ướt” bị vi phạm?</p>
 <dl class="logic-pairs">
-<div><dt>Trời mưa</dt><dd>Đường phải ướt. Nếu đường vẫn khô, lời hứa bị phá vỡ.</dd></div>
-<div><dt>Trời không mưa</dt><dd>Lời hứa không đặt điều kiện nào cho mặt đường.</dd></div>
+<div><dt>Trời mưa</dt><dd>Nếu đường khô thì quy tắc sai.</dd></div>
+<div><dt>Trời không mưa</dt><dd>Quy tắc không đặt điều kiện nào cho mặt đường. Đường khô hay ướt đều phù hợp.</dd></div>
 </dl>
-<p>Ta ghi 1 cho đúng và 0 cho sai. Một dòng của bảng là một cách gán giá trị cho hai vế \(f,g\).</p>
+<p>Ta ghi 1 cho đúng và 0 cho sai. Mỗi dòng ứng với một cách gán giá trị cho \(f,g\).</p>
 <p>Thử đặt \(f=\text{Rain}\), \(g=\text{Wet}\). Ngày mưa mà đường khô ứng với dòng \(1,0\). Đọc ngang sang cột \(f\to g\), ta gặp số 0.</p>
 <!-- generated:truth-table -->
 <div class="tbl-wrap"><table class="tbl"><tr><th>\(f\)</th><th>\(g\)</th><th>\(\lnot f\)</th><th>\(f\land g\)</th><th>\(f\lor g\)</th><th>\(f\to g\)</th><th>\(f\leftrightarrow g\)</th></tr><tr><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td><b>1</b></td><td>1</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td><b>1</b></td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></table></div>
 <!-- /generated:truth-table -->
 <p>Ở dòng cuối, \(f\lor g\) đúng ngay cả khi cả hai vế cùng đúng. Vì thế bản tin cho phép vừa mưa vừa có tuyết.</p>
-<p>Vậy \(f\to g\) <b>chỉ sai khi \(f=1,\ g=0\)</b>. Công thức \(\lnot f\lor g\) cũng chỉ sai ở dòng đó, nên hai công thức tương đương.</p>
+<p>Hai công thức <dfn>tương đương</dfn> khi chúng có cùng giá trị đúng sai ở mọi dòng. Chẳng hạn, \(f\to g\) và \(\lnot f\lor g\) đều chỉ sai ở dòng \(1,0\). Ta viết</p>
+\[f\to g\ \equiv\ \lnot f\lor g.\]
 <section class="logic-practice" aria-label="Đọc bảng chân trị">
 <div class="practice-head"><b>Đọc bảng chân trị</b><button type="button" data-again>Làm lại</button></div>
 <fieldset><legend>Với hai ký hiệu A và B, có bao nhiêu cách gán làm A → B đúng?</legend>
@@ -111,18 +112,19 @@
 
 <h2 id="co-so-tri-thuc"><span class="sec">4</span>Cơ sở tri thức và trợ lý Tell/Ask</h2>
 <p><dfn>Cơ sở tri thức</dfn> (<span class="en">knowledge base</span>, KB) là tập các dữ kiện và quy tắc đã biết. Mỗi mô hình của KB phải thỏa <b>tất cả</b> các câu trong đó.</p>
+<p>Ở đầu bài, KB gồm Rain ∨ Snow, Rain → Wet và Snow → Wet.</p>
 <p>Vì vậy, để ghép hai dữ kiện, ta chỉ giữ những ô có màu trên cả hai lưới. Với nhiều dữ kiện, ta lấy phần giao của tất cả các tập mô hình.</p>
 \[\mathcal{M}(\text{KB})=\bigcap_{f\in\text{KB}}\mathcal{M}(f).\]
 <p>Thêm dữ kiện chỉ có thể giữ nguyên hoặc thu hẹp tập mô hình. Nếu còn ít nhất một mô hình, KB <dfn>nhất quán</dfn>.</p>
-<h3>Hỏi trợ lý về một câu \(f\)</h3>
+<h3>Trợ lý dùng Tell và Ask như thế nào?</h3>
+<p><b>Ask</b> chỉ đặt câu hỏi. Với <b>Tell</b>, trợ lý ghi nhận thông tin mới nếu nó phù hợp với dữ kiện đã biết.</p>
 <p>Gọi câu ta muốn hỏi là \(f\). Chẳng hạn, để hỏi “đường có ướt không?”, ta dùng \(f=\text{Wet}\). Với KB nhất quán, có ba cách trả lời.</p>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ask trả lời</th><th>Trong các mô hình của KB</th><th>Quan hệ</th></tr></thead><tbody>
 <tr><td><b>Có</b></td><td>\(f\) đúng trong tất cả</td><td>Kéo theo \(\text{KB}\models f\)</td></tr>
 <tr><td><b>Không</b></td><td>\(f\) sai trong tất cả</td><td>Mâu thuẫn \(\text{KB}\models\lnot f\)</td></tr>
 <tr><td><b>Không biết</b></td><td>\(f\) đúng trong một số mô hình, sai trong số còn lại</td><td>Bất định</td></tr>
 </tbody></table></div>
-<p><b>Ask</b> chỉ đặt câu hỏi. Với <b>Tell</b>, trợ lý ghi nhận thông tin mới nếu nó phù hợp với dữ kiện đã biết.</p>
-<p>Trong bảng, \(\text{KB}\models f\) đọc là “KB kéo theo \(f\)”. Đó là điều ta biết chắc từ <em>toàn bộ</em> KB. Dấu \(\to\) trong Rain → Wet nối hai vế của <em>một</em> câu.</p>
+<p>Khi \(\text{KB}\models f\), ta nói \(f\) là <dfn>hệ quả</dfn> của KB. Dấu \(\models\) diễn tả điều có thể khẳng định từ toàn bộ KB. Dấu \(\to\) nối hai vế trong một công thức như Rain → Wet.</p>
 <!-- generated:three-cases -->
 <figure class="fig"><svg viewBox="0 0 720 255" role="img" aria-label="Kéo theo, mâu thuẫn, bất định"><rect x="16" y="16" width="210" height="150" rx="8" class="nd-soft"/><ellipse cx="111" cy="92" rx="90" ry="62" class="nd-ok" style="fill-opacity:.65"/><ellipse cx="104" cy="96" rx="42" ry="30" class="nd-acc" style="fill-opacity:.55"/><text x="104" y="100" text-anchor="middle" class="t-small t-b">M(KB)</text><text x="111" y="48" text-anchor="middle" class="t-small t-b t-ok">M(f)</text><text x="121" y="190" text-anchor="middle" class="t-b">KB kéo theo f</text><text x="121" y="208" text-anchor="middle" class="t-small t-muted">Rain ∧ Snow ⊨ Snow</text><text x="121" y="228" text-anchor="middle" class="t-small">Tell: “Đã biết rồi”</text><text x="121" y="245" text-anchor="middle" class="t-small">Ask: “Có”</text><rect x="255" y="16" width="210" height="150" rx="8" class="nd-soft"/><ellipse cx="415" cy="92" rx="38" ry="30" class="nd-ok" style="fill-opacity:.65"/><ellipse cx="335" cy="92" rx="46" ry="34" class="nd-acc" style="fill-opacity:.55"/><text x="323" y="96" text-anchor="middle" class="t-small t-b">M(KB)</text><text x="415" y="96" text-anchor="middle" class="t-small t-b t-ok">M(f)</text><text x="360" y="190" text-anchor="middle" class="t-b">KB mâu thuẫn với f</text><text x="360" y="208" text-anchor="middle" class="t-small t-muted">Rain ∧ Snow và ¬Snow</text><text x="360" y="228" text-anchor="middle" class="t-small">Tell: “Không tin”</text><text x="360" y="245" text-anchor="middle" class="t-small">Ask: “Không”</text><rect x="494" y="16" width="210" height="150" rx="8" class="nd-soft"/><ellipse cx="626" cy="92" rx="54" ry="40" class="nd-ok" style="fill-opacity:.65"/><ellipse cx="574" cy="92" rx="46" ry="34" class="nd-acc" style="fill-opacity:.55"/><text x="562" y="96" text-anchor="middle" class="t-small t-b">M(KB)</text><text x="642" y="96" text-anchor="middle" class="t-small t-b t-ok">M(f)</text><text x="599" y="190" text-anchor="middle" class="t-b">f bất định</text><text x="599" y="208" text-anchor="middle" class="t-small t-muted">KB = {Rain}, f = Snow</text><text x="599" y="228" text-anchor="middle" class="t-small">Tell: “Đã ghi nhận”</text><text x="599" y="245" text-anchor="middle" class="t-small">Ask: “Không biết”</text></svg><figcaption>Ba vị trí có thể có của M(KB) so với M(f), cùng cách trợ lý đáp lại khi được báo (Tell) hay được hỏi (Ask) về f.</figcaption></figure>
 <!-- /generated:three-cases -->
@@ -133,27 +135,27 @@
 <li><b>Sau bước 7.</b> Trợ lý vừa biết “không có tuyết”. Câu trả lời về Rain có thay đổi không?</li>
 </ul>
 <div class="sim" data-sim="tell-ask"><script type="application/json">{"title":"Trợ lý Tell/Ask","sub":"Rain: trời mưa · Snow: có tuyết · Wet: đường ướt","symbols":["Rain","Snow","Wet"],"ops":[{"op":"tell","f":"Rain ∨ Snow"},{"op":"tell","f":"Rain → Wet"},{"op":"tell","f":"Snow → Wet"},{"op":"ask","f":"Wet"},{"op":"ask","f":"Rain"},{"op":"tell","f":"¬Wet"},{"op":"tell","f":"¬Snow"},{"op":"ask","f":"Rain"},{"op":"ask","f":"Snow"},{"op":"tell","f":"Wet"}]}</script></div>
-<p>Ban đầu còn một tình huống chỉ có tuyết. Khi nhận ¬Snow, trợ lý loại cả hai tình huống có tuyết. Chỉ còn khả năng trời mưa.</p>
+<p>Sau bước 3, trời có thể chỉ mưa, chỉ có tuyết hoặc có cả hai. Ở bước 7, ¬Snow loại hai trường hợp có tuyết. Vậy trời chắc chắn đang mưa.</p>
 <p class="logic-try">Thử thêm bằng ô “Câu của bạn”. Lùi đến bước 5, nhập <code>Rain</code> rồi chọn <b>Ask</b>. Báo <code>!Snow</code> bằng <b>Tell</b> và hỏi lại <code>Rain</code>. Dấu <code>!</code> thay cho ¬.</p>
-<details class="quiz"><summary>Vì sao trợ lý từ chối Tell[¬Wet]?</summary><div class="ans"><p>¬Wet mâu thuẫn với KB. Nếu thêm vào, tập mô hình của KB sẽ rỗng. Tập rỗng là tập con của mọi tập, nên theo định nghĩa, KB khi đó kéo theo mọi công thức, kể cả \(f\) lẫn \(\lnot f\), và trợ lý sẽ trả lời “Có” cho cả hai câu hỏi trái ngược nhau.</p></div></details>
+<details class="quiz"><summary>Vì sao trợ lý từ chối Tell[¬Wet] ở bước 6?</summary><div class="ans"><p>Trong cả ba tình huống còn lại, đường đều ướt. Thêm ¬Wet sẽ loại hết cả ba, khiến KB mâu thuẫn.</p><p>Khi tập mô hình rỗng, không còn tình huống nào để bác bỏ một câu. Theo định nghĩa, KB khi ấy kéo theo cả \(f\) lẫn \(\lnot f\).</p></div></details>
 <details class="logic-extra"><summary><b>Từ “Không biết” đến xác suất</b></summary>
 <p>Nếu mỗi mô hình có một xác suất, ta có thể tính xác suất của \(f\) khi biết KB như ở chương 6.</p>
 \[P(f\mid\text{KB})=\frac{\sum_{w\in\mathcal{M}(\text{KB}\cup\{f\})}P(W=w)}{\sum_{w\in\mathcal{M}(\text{KB})}P(W=w)}.\]
 <p>Nếu ba khả năng thời tiết ở trên có xác suất bằng nhau thì hai trong ba có mưa, nên <!-- number:p-rain -->\(P(\text{Rain}\mid\text{KB})=\frac{2}{3}\)<!-- /number:p-rain -->. Khi mọi mô hình của KB đều có xác suất dương, “Có” ứng với xác suất 1, “Không” ứng với 0, còn “Không biết” ứng với mọi giá trị nằm giữa.</p></details>
 
 <h2 id="thoa-duoc"><span class="sec">5</span>Kiểm tra mô hình</h2>
-<p>Ba ký hiệu chỉ có tám cách gán. Với 200 ký hiệu thì có tới \(2^{200}\) cách. Ta có thể tìm một tình huống bác bỏ kết luận thay vì liệt kê tất cả.</p>
-<p>Một <dfn>phản ví dụ</dfn> phải thỏa mọi dữ kiện nhưng làm cho kết luận sai. Thử tìm một ngày đường khô mà bản tin và hai quy tắc ban đầu vẫn đúng.</p>
+<p>Ta quay lại ba câu ban đầu, trước khi nhận thêm ¬Snow. Với ba ký hiệu, kiểm tra tám cách gán là đủ. Nhưng nếu có 200 ký hiệu thì sao?</p>
+<p>Có tới \(2^{200}\) cách gán. Để bác bỏ một kết luận, ta chỉ cần <b>một phản ví dụ</b>, tức một tình huống thỏa mọi dữ kiện nhưng khiến kết luận sai.</p><p>Thử tìm một ngày đường khô mà bản tin và hai quy tắc vẫn đúng.</p>
 <ol class="logic-steps">
 <li>Giả sử đường khô. Theo hai quy tắc, trời không mưa và cũng không có tuyết.</li>
 <li>Điều này trái với bản tin “có mưa hoặc có tuyết”.</li>
 <li>Không có phản ví dụ. Vậy <b>đường chắc chắn ướt</b>.</li>
 </ol>
 <div class="box def"><div class="box-h">Thỏa được</div><p>KB <dfn>thỏa được</dfn> (<span class="en">satisfiable</span>) nếu có ít nhất một mô hình thỏa mọi công thức trong KB, tức \(\mathcal{M}(\text{KB})\neq\emptyset\).</p></div>
-<p>Với kết luận \(f\), ta thử thêm điều ngược lại \(\lnot f\). Nếu không còn mô hình nào, \(f\) chắc chắn đúng.</p>
+<p>Để kiểm tra \(f\), ta tạm thêm \(\lnot f\) vào KB. Ký hiệu \(\cup\) là phép hợp, còn \(\varnothing\) là tập rỗng. Nếu không còn mô hình nào, KB kéo theo \(f\).</p>
 \[\text{KB}\models f\quad\iff\quad \mathcal M(\text{KB}\cup\{\lnot f\})=\varnothing.\]
 <h3>Nếu tìm được phản ví dụ thì sao?</h3>
-<p>Với câu hỏi “Trời có mưa không?”, ta cần xét cả hai khả năng.</p>
+<p>Một phản ví dụ loại được câu trả lời “Có”. Để phân biệt “Không” với “Không biết”, ta còn phải xem có tình huống nào làm câu đang xét đúng hay không.</p><p>Chẳng hạn, trời có mưa không?</p>
 <dl class="logic-pairs">
 <div><dt>Không mưa</dt><dd>Vẫn phù hợp với bản tin nếu chỉ có tuyết.</dd></div>
 <div><dt>Có mưa</dt><dd>Cũng phù hợp, chẳng hạn khi chỉ có mưa.</dd></div>
@@ -179,22 +181,22 @@
 <p>Nếu WalkSAT tìm được nghiệm của \(\text{KB}\cup\{\lnot f\}\), ta có một phản ví dụ. Hết thời gian mà chưa tìm thấy nghiệm chưa đủ để kết luận vô nghiệm.</p></details>
 
 <h2 id="luat-suy-dien"><span class="sec">6</span>Luật suy diễn và modus ponens</h2>
-<p>Thay vì xét các tình huống, lần này trợ lý dùng trực tiếp quy tắc “mưa thì đường ướt”. Giả sử ta đã biết chắc trời mưa.</p>
-<p>Ta viết hai <dfn>tiền đề</dfn> trên vạch ngang, <dfn>kết luận</dfn> ở dưới.</p>
+<p>Ta đã kiểm tra kết luận bằng cách xét các tình huống. Lần này, giả sử ta biết chắc <b>trời mưa</b> và có quy tắc <b>mưa thì đường ướt</b>. Ta có thể suy ra Wet ngay.</p>
+<p>Hai câu đã biết gọi là <dfn>tiền đề</dfn>. Ta viết chúng trên vạch ngang và viết kết luận bên dưới.</p>
 \[\frac{\text{Rain},\qquad \text{Rain}\to\text{Wet}}{\text{Wet}}\]
-<div class="box def"><div class="box-h">Modus ponens</div><p>Từ \(f\) và \(f\to g\), suy ra \(g\). Muốn áp dụng luật này, ta cần có cả câu điều kiện lẫn tiền đề \(f\) của nó.</p></div>
-<p>Biết thêm “đường ướt thì trơn”, ta dùng Wet để suy ra Slippery. Lấy kết quả bước trước làm tiền đề cho bước sau là cách <dfn>suy diễn tiến</dfn>.</p>
+<div class="box def"><div class="box-h">Modus ponens</div><p>Nếu đã biết \(f\) và có quy tắc \(f\to g\), ta suy ra \(g\).</p></div>
+<p>Biết thêm “đường ướt thì trơn”, ta dùng Wet để suy ra Slippery. Cách dùng kết quả của bước trước làm tiền đề cho bước sau gọi là <dfn>suy diễn tiến</dfn> (<span class="en">forward chaining</span>).</p>
 <div class="algo"><div class="algo-h">Suy diễn tiến <small>Đầu vào là KB và bộ luật</small></div><pre>Khi còn luật có đủ tiền đề và cho kết luận mới:
     Chọn một luật như vậy, gọi kết luận là g
     Thêm g vào KB</pre></div>
-<p>Ta viết \(\text{KB}\vdash f\) khi có thể dùng các luật đang xét để suy ra \(f\) từ KB.</p>
+<p>Ta viết \(\text{KB}\vdash f\) khi có thể dùng các luật đang xét để suy ra \(f\) từ KB. Dấu \(\vdash\) cho biết ta có một <b>chứng minh</b>.</p>
 <p>Hãy dự đoán hai điều. Máy có kết luận đường trơn không? Máy có tự viết thêm quy tắc “nếu mưa thì đường trơn” không?</p>
-<div class="sim" data-sim="forward"><script type="application/json">{"title":"Suy diễn tiến bằng modus ponens","sub":"KB = {Rain, Rain → Wet, Wet → Slippery}","kb":["Rain","Rain → Wet","Wet → Slippery"],"endNote":"So sánh hai câu chưa suy ra được, ¬Wet và Rain → Slippery. Câu nào đúng trong mọi mô hình của KB?"}</script></div>
+<div class="sim" data-sim="forward"><script type="application/json">{"title":"Suy diễn tiến bằng modus ponens","sub":"KB = {Rain, Rain → Wet, Wet → Slippery}","kb":["Rain","Rain → Wet","Wet → Slippery"],"endNote":"Máy đã suy ra Slippery. Trong danh sách kết quả có cả quy tắc Rain → Slippery không?"}</script></div>
 <dl class="logic-pairs"><div><dt>Slippery</dt><dd>Suy ra được. Chương trình dùng Rain để có Wet, rồi dùng Wet để có Slippery.</dd></div>
-<div><dt>Rain → Slippery</dt><dd>Đúng trong mọi mô hình, nhưng máy không viết ra được. Modus ponens chỉ lấy vế phải của quy tắc có sẵn. Ở đây không có vế phải nào là cả câu Rain → Slippery.</dd></div></dl>
+<div><dt>Rain → Slippery</dt><dd>Đúng trong mọi mô hình của KB, nhưng máy không viết ra được. Modus ponens chỉ lấy vế phải của quy tắc có sẵn. Ở đây không có vế phải nào là cả câu Rain → Slippery.</dd></div></dl>
 
 <h2 id="dung-dan-day-du"><span class="sec">7</span>Đúng đắn và đầy đủ</h2>
-<p>Để đánh giá một bộ luật, ta hỏi hai câu. Nó có suy ra điều gì sai không? Nó có bỏ sót điều gì đúng không?</p>
+<p>Một bộ luật có thể suy ra kết luận sai không? Có hệ quả nào của KB mà bộ luật bỏ sót không?</p>
 <dl class="logic-pairs">
 <div><dt>Đúng đắn<br><span class="en">Soundness</span></dt><dd>Mọi điều chứng minh được đều là hệ quả của KB.<br>\(\text{KB}\vdash f\ \Longrightarrow\ \text{KB}\models f\)</dd></div>
 <div><dt>Đầy đủ<br><span class="en">Completeness</span></dt><dd>Mọi hệ quả trong phạm vi đang xét đều chứng minh được.<br>\(\text{KB}\models f\ \Longrightarrow\ \text{KB}\vdash f\)</dd></div>
@@ -210,7 +212,7 @@
 <!-- generated:mp-sound -->
 <figure class="fig"><svg viewBox="0 0 720 280" role="img" aria-label="Modus ponens đúng đắn, suy ngược thì không"><g transform="translate(73,0)"><text x="82" y="22" text-anchor="middle" class="t-small t-b">M(Rain)</text><text x="46" y="43" text-anchor="end" class="t-small t-muted">Wet</text><text x="67" y="43" text-anchor="middle" class="t-small t-muted">0</text><text x="97" y="43" text-anchor="middle" class="t-small t-muted">1</text><text x="46" y="68" text-anchor="end" class="t-small t-muted">Rain 0</text><rect x="52" y="51" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><rect x="82" y="51" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><text x="46" y="94" text-anchor="end" class="t-small t-muted">Rain 1</text><rect x="52" y="77" width="30" height="26" rx="0" class="f-acc" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/><rect x="82" y="77" width="30" height="26" rx="0" class="f-acc" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/></g><text x="206" y="85" text-anchor="middle" class="t-big t-muted">∩</text><g transform="translate(73,0)"><text x="236" y="22" text-anchor="middle" class="t-small t-b">M(Rain → Wet)</text><text x="200" y="43" text-anchor="end" class="t-small t-muted">Wet</text><text x="221" y="43" text-anchor="middle" class="t-small t-muted">0</text><text x="251" y="43" text-anchor="middle" class="t-small t-muted">1</text><text x="200" y="68" text-anchor="end" class="t-small t-muted">Rain 0</text><rect x="206" y="51" width="30" height="26" rx="0" class="f-acc" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/><rect x="236" y="51" width="30" height="26" rx="0" class="f-acc" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/><text x="200" y="94" text-anchor="end" class="t-small t-muted">Rain 1</text><rect x="206" y="77" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><rect x="236" y="77" width="30" height="26" rx="0" class="f-acc" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/></g><text x="360" y="85" text-anchor="middle" class="t-big t-muted">=</text><g transform="translate(73,0)"><text x="390" y="22" text-anchor="middle" class="t-small t-b">phần giao</text><text x="354" y="43" text-anchor="end" class="t-small t-muted">Wet</text><text x="375" y="43" text-anchor="middle" class="t-small t-muted">0</text><text x="405" y="43" text-anchor="middle" class="t-small t-muted">1</text><text x="354" y="68" text-anchor="end" class="t-small t-muted">Rain 0</text><rect x="360" y="51" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><rect x="390" y="51" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><text x="354" y="94" text-anchor="end" class="t-small t-muted">Rain 1</text><rect x="360" y="77" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><rect x="390" y="77" width="30" height="26" rx="0" class="f-acc" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/></g><text x="514" y="85" text-anchor="middle" class="t-big t-muted">⊆ ?</text><g transform="translate(73,0)"><text x="544" y="22" text-anchor="middle" class="t-small t-b">M(Wet)</text><text x="508" y="43" text-anchor="end" class="t-small t-muted">Wet</text><text x="529" y="43" text-anchor="middle" class="t-small t-muted">0</text><text x="559" y="43" text-anchor="middle" class="t-small t-muted">1</text><text x="508" y="68" text-anchor="end" class="t-small t-muted">Rain 0</text><rect x="514" y="51" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><rect x="544" y="51" width="30" height="26" rx="0" class="f-ok" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/><text x="508" y="94" text-anchor="end" class="t-small t-muted">Rain 1</text><rect x="514" y="77" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><rect x="544" y="77" width="30" height="26" rx="0" class="f-ok" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/></g><g transform="translate(73,0)"><text x="82" y="158" text-anchor="middle" class="t-small t-b">M(Wet)</text><text x="46" y="179" text-anchor="end" class="t-small t-muted">Wet</text><text x="67" y="179" text-anchor="middle" class="t-small t-muted">0</text><text x="97" y="179" text-anchor="middle" class="t-small t-muted">1</text><text x="46" y="204" text-anchor="end" class="t-small t-muted">Rain 0</text><rect x="52" y="187" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><rect x="82" y="187" width="30" height="26" rx="0" class="f-acc" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/><text x="46" y="230" text-anchor="end" class="t-small t-muted">Rain 1</text><rect x="52" y="213" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><rect x="82" y="213" width="30" height="26" rx="0" class="f-acc" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/></g><text x="206" y="221" text-anchor="middle" class="t-big t-muted">∩</text><g transform="translate(73,0)"><text x="236" y="158" text-anchor="middle" class="t-small t-b">M(Rain → Wet)</text><text x="200" y="179" text-anchor="end" class="t-small t-muted">Wet</text><text x="221" y="179" text-anchor="middle" class="t-small t-muted">0</text><text x="251" y="179" text-anchor="middle" class="t-small t-muted">1</text><text x="200" y="204" text-anchor="end" class="t-small t-muted">Rain 0</text><rect x="206" y="187" width="30" height="26" rx="0" class="f-acc" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/><rect x="236" y="187" width="30" height="26" rx="0" class="f-acc" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/><text x="200" y="230" text-anchor="end" class="t-small t-muted">Rain 1</text><rect x="206" y="213" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><rect x="236" y="213" width="30" height="26" rx="0" class="f-acc" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/></g><text x="360" y="221" text-anchor="middle" class="t-big t-muted">=</text><g transform="translate(73,0)"><text x="390" y="158" text-anchor="middle" class="t-small t-b">phần giao</text><text x="354" y="179" text-anchor="end" class="t-small t-muted">Wet</text><text x="375" y="179" text-anchor="middle" class="t-small t-muted">0</text><text x="405" y="179" text-anchor="middle" class="t-small t-muted">1</text><text x="354" y="204" text-anchor="end" class="t-small t-muted">Rain 0</text><rect x="360" y="187" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><rect x="390" y="187" width="30" height="26" rx="0" class="f-acc" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/><rect x="392" y="189" width="26" height="22" rx="2" class="ln-min"/><text x="354" y="230" text-anchor="end" class="t-small t-muted">Rain 1</text><rect x="360" y="213" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><rect x="390" y="213" width="30" height="26" rx="0" class="f-acc" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/></g><text x="514" y="221" text-anchor="middle" class="t-big t-muted">⊆ ?</text><g transform="translate(73,0)"><text x="544" y="158" text-anchor="middle" class="t-small t-b">M(Rain)</text><text x="508" y="179" text-anchor="end" class="t-small t-muted">Wet</text><text x="529" y="179" text-anchor="middle" class="t-small t-muted">0</text><text x="559" y="179" text-anchor="middle" class="t-small t-muted">1</text><text x="508" y="204" text-anchor="end" class="t-small t-muted">Rain 0</text><rect x="514" y="187" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><rect x="544" y="187" width="30" height="26" rx="0" class="f-bg" style="stroke:var(--line-2);stroke-width:1"/><text x="508" y="230" text-anchor="end" class="t-small t-muted">Rain 1</text><rect x="514" y="213" width="30" height="26" rx="0" class="f-ok" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/><rect x="544" y="213" width="30" height="26" rx="0" class="f-ok" style="fill-opacity:.78;stroke:var(--line-2);stroke-width:1"/></g><text x="360" y="132" text-anchor="middle" class="t-small t-b t-ok">Phần giao nằm trọn trong M(Wet): modus ponens đúng đắn</text><text x="360" y="268" text-anchor="middle" class="t-small t-b t-min">Mô hình Rain = 0, Wet = 1 (viền đỏ) thuộc phần giao nhưng không thuộc M(Rain): luật này không đúng đắn</text></svg><figcaption>Hàng trên là modus ponens, hàng dưới là suy ngược “đường ướt nên trời mưa”. Ô viền đỏ thỏa cả hai tiền đề của luật suy ngược nhưng không thỏa kết luận.</figcaption></figure>
 <!-- /generated:mp-sound -->
-<p>Ô viền đỏ thỏa cả Rain → Wet và Wet, nhưng Rain lại sai. Chỉ một trường hợp như vậy là đủ để bác bỏ cách suy ngược này.</p>
+<p>Chỉ cần một ngày đường ướt do tưới nước mà trời không mưa là đủ để bác bỏ cách suy ngược này.</p>
 <details class="logic-extra"><summary>Đối chiếu thao tác trên ký hiệu với tập mô hình</summary>
 <p>Với Rain ∧ Wet, ta có thể lấy riêng Rain vì mọi tình huống thỏa cả hai điều đều thỏa Rain. Đổi ∧ thành ∨ thì cách suy luận này không còn đúng.</p>
 <!-- generated:ingredients -->
@@ -219,7 +221,7 @@
 </details>
 <details class="quiz"><summary>Từ ¬Wet và Rain → Wet, có suy ra ¬Rain được không?</summary><div class="ans"><p>Được. Nếu trời mưa thì đường phải ướt, trái với ¬Wet. Vậy trời không mưa. Luật này gọi là <em>modus tollens</em>.</p><p>Đổi lại, khi đường ướt, ta chưa thể khẳng định trời mưa vì có thể đường vừa được tưới nước.</p></div></details>
 <h3>Modus ponens không đầy đủ</h3>
-<p>Ngay cả khi chỉ cần suy ra Wet, modus ponens vẫn có thể bỏ sót.</p>
+<p>Giữ dữ kiện Rain, nhưng lần này KB chỉ có một quy tắc “nếu mưa hoặc có tuyết thì đường ướt”.</p>
 \[\text{KB}=\{\text{Rain},(\text{Rain}\lor\text{Snow})\to\text{Wet}\}.\]
 <dl class="logic-pairs"><div><dt>Về ngữ nghĩa</dt><dd>Trời đang mưa nên điều kiện “mưa hoặc có tuyết” đúng. Vậy \(\text{KB}\models\text{Wet}\).</dd></div>
 <div><dt>Về suy diễn</dt><dd>Quy tắc cần Rain ∨ Snow. KB có Rain, nhưng riêng modus ponens không tạo được Rain ∨ Snow. Vậy \(\text{KB}\not\vdash\text{Wet}\).</dd></div></dl>
@@ -229,9 +231,9 @@
 <details class="logic-extra"><summary>So sánh kiểm tra mô hình và suy diễn bằng luật</summary>
 <div class="tbl-wrap"><table class="tbl"><tr><th></th><th>Kiểm tra mô hình</th><th>Luật suy diễn</th></tr>
 <tr><td>Làm việc trên</td><td>Ngữ nghĩa: tìm mô hình</td><td>Cú pháp: biến đổi công thức</td></tr>
-<tr><td>Kết quả</td><td>Một mô hình của KB ∪ {¬f} là phản ví dụ cho f</td><td>Một chuỗi bước kiểm tra được từng bước</td></tr>
-<tr><td>Tính đúng</td><td>Đúng theo định nghĩa</td><td>Phải đúng đắn; có đầy đủ mới không bỏ sót</td></tr>
-<tr><td>Chi phí</td><td>Tối đa \(2^n\) mô hình; SAT là NP-đầy đủ nhưng có bộ giải rất mạnh</td><td>Tùy luật; modus ponens trên mệnh đề Horn chạy trong thời gian tuyến tính (bài 7.2)</td></tr>
+<tr><td>Kết quả</td><td>Một mô hình của KB ∪ {¬f} là phản ví dụ cho f</td><td>Một chuỗi suy luận có thể kiểm tra lại</td></tr>
+<tr><td>Điều kiện để kết luận</td><td>Đã xét hết các khả năng hoặc có phản ví dụ.</td><td>Luật đúng đắn bảo đảm kết quả đúng. Tính đầy đủ bảo đảm không bỏ sót hệ quả.</td></tr>
+<tr><td>Chi phí</td><td>Tối đa \(2^n\) cách gán với \(n\) ký hiệu.</td><td>Phụ thuộc vào dạng quy tắc. Bài 7.2 giới thiệu trường hợp có thể suy diễn trong thời gian tuyến tính.</td></tr>
 <tr><td>Logic bậc nhất</td><td>Có thể có vô hạn mô hình, không liệt kê được</td><td>Vẫn dùng được (bài 7.2)</td></tr></table></div>
 </details>
 <h3>Từ dữ kiện đến câu trả lời</h3>
@@ -240,20 +242,20 @@
 <dl><div><dt>Kiểm tra mô hình</dt><dd>Có tình huống nào thỏa KB mà kết luận sai?</dd></div>
 <div><dt>Suy diễn bằng luật</dt><dd>Có thể đi từ dữ kiện đến kết luận qua những bước nào?</dd></div></dl>
 </div>
-<p>Nếu chứng minh được \(f\) bằng luật đúng đắn, trợ lý trả lời “Có”. Nếu chứng minh được \(\lnot f\), trợ lý trả lời “Không”. Khi chưa chứng minh được bên nào, trợ lý chỉ có thể nói “Chưa biết”.</p>
+<p>Với KB nhất quán và bộ luật đúng đắn, chứng minh được \(f\) thì trả lời “Có”, chứng minh được \(\lnot f\) thì trả lời “Không”.</p><p>Khi chưa chứng minh được bên nào, có thể dữ kiện chưa đủ hoặc bộ luật quá yếu. Ở ví dụ trên, máy dừng dù đường chắc chắn ướt.</p>
 <section class="logic-practice" aria-label="Tự kiểm tra cuối bài">
 <div class="practice-head"><b>Tự kiểm tra cuối bài</b><button type="button" data-again>Làm lại</button></div>
 <fieldset><legend>Cho KB gồm A, A → B và B → C. Nếu chỉ dùng modus ponens, ta viết thêm được những gì?</legend>
 <div class="practice-choices"><button type="button" aria-pressed="false" data-hint="Khi đã có B, hãy kiểm tra tiền đề của B → C.">Chỉ B</button><button type="button" aria-pressed="false" data-correct>B và C</button><button type="button" aria-pressed="false" data-hint="A → C là hệ quả, nhưng không phải vế phải của quy tắc nào ở đây. Hãy phân biệt điều đúng với điều luật này viết ra được.">B, C và A → C</button></div>
 <div class="practice-reply" role="status"></div><p class="practice-answer">Từ A suy ra B, rồi dùng B → C suy ra C. Không có quy tắc nào cho thêm kết luận mới.</p></fieldset>
-<fieldset><legend>Cũng với KB trên, A → C đúng trong mọi mô hình nhưng modus ponens không viết ra được. Điều này cho thấy gì?</legend>
-<div class="practice-choices"><button type="button" aria-pressed="false" data-hint="Có kết luận nào được viết ra mà lại sai không? Ở đây chỉ có một kết luận bị bỏ sót.">Luật suy ra điều sai</button><button type="button" aria-pressed="false" data-correct>Luật bỏ sót một hệ quả</button><button type="button" aria-pressed="false" data-hint="Gán cả A, B, C bằng 1. Nếu cả ba dữ kiện đều đúng thì KB có ít nhất một mô hình.">KB mâu thuẫn</button></div>
+<fieldset><legend>Từ A, A → B và B → C, ta biết A → C đúng. Nhưng riêng modus ponens không suy ra được A → C. Điều này cho thấy gì?</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-hint="Hãy kiểm tra B và C. Có kết luận nào máy đã suy ra mà lại sai không?">Luật suy ra điều sai</button><button type="button" aria-pressed="false" data-correct>Luật bỏ sót một hệ quả</button><button type="button" aria-pressed="false" data-hint="Gán cả A, B, C bằng 1. Nếu cả ba dữ kiện đều đúng thì KB có ít nhất một mô hình.">KB mâu thuẫn</button></div>
 <div class="practice-reply" role="status"></div><p class="practice-answer">Chỉ dùng modus ponens, ta bỏ sót hệ quả A → C. Vì vậy, riêng luật này chưa đủ để suy ra mọi hệ quả của KB.</p></fieldset>
 <div class="practice-controls"><button type="button" data-move="-1">← Câu trước</button><output></output><button type="button" data-move="1">Câu sau →</button></div>
 </section>
 <div class="box recap"><div class="box-h">Ghi nhớ</div>
 <ul class="logic-list"><li>\(\text{KB}\models f\) nếu không có tình huống nào thỏa KB mà \(f\) sai.</li><li>\(\text{KB}\vdash f\) nếu có các bước áp dụng luật để suy ra \(f\).</li></ul>
 <p>Khi bộ luật chưa đầy đủ, việc chưa chứng minh được một câu không có nghĩa là câu ấy sai.</p></div>
-<p>Bài tiếp theo quay lại chỗ modus ponens dừng. Chỉ cần viết quy tắc theo cách khác, liệu ta có suy ra được Wet không?</p>
+<p>Sang bài 7.2, ta sẽ viết lại quy tắc trên để máy suy ra được Wet.</p>
 <p class="src"><a href="https://stanford-cs221.github.io/spring2025/modules/module.html#include=logic/logic1.js">Stanford CS221 Spring 2025 · Logic 1</a> · <a href="https://stanford-cs221.github.io/spring2025/modules/module.html#include=logic/overview.js">Overview</a>, <a href="https://stanford-cs221.github.io/spring2025/modules/module.html#include=logic/propositional-logic-syntax.js">Propositional logic syntax</a>, <a href="https://stanford-cs221.github.io/spring2025/modules/module.html#include=logic/propositional-logic-semantics.js">Propositional logic semantics</a>, <a href="https://stanford-cs221.github.io/spring2025/modules/module.html#include=logic/inference-rules.js">Inference rules</a>.</p>
 </article></main></div></body></html>
