@@ -873,24 +873,38 @@ function boxLabel(g,x,y,w,h,label,cls,tcls){S('rect',{x,y,width:w,height:h,rx:5,
 
 /* Trợ lý Tell/Ask: thẻ mô hình bị loại dần khi KB lớn lên */
 function tellAskSim(root,cfg){
-  const L=logicApi(),ops=cfg.ops.slice();let run;
+  const L=logicApi();let ops=cfg.ops.slice(),run;
   const ui=shell(root,{title:cfg.title,sub:cfg.sub,legend:'<span><i style="border-color:var(--ink-2)"></i>Còn có thể xảy ra</span><span><i style="border-color:var(--ok);background:var(--ok-soft)"></i>Câu đang xét đúng</span><span><i style="border-color:var(--min);background:var(--min-soft)"></i>Câu đang xét sai</span><span><i style="border-color:var(--line-2);opacity:.5"></i>Đã bị loại</span>'});
   const st=stepper(ui.ctl,render);
   const form=document.createElement('div');form.className='sim-input';
-  form.innerHTML='<label>Câu của bạn <input type="text" spellcheck="false" autocomplete="off" placeholder="vd: Snow -> Wet, ¬Rain, Rain & Wet"></label><button type="button" data-op="tell">Tell</button><button type="button" data-op="ask">Ask</button><span class="sim-input-msg" aria-live="polite"></span>';
+  form.innerHTML='<label>Câu của bạn <input type="text" spellcheck="false" autocomplete="off" placeholder="vd: Snow -> Wet, ¬Rain, Rain & Wet"></label><button type="button" data-op="tell">Tell</button><button type="button" data-op="ask">Ask</button><button type="button" data-original hidden>Về ví dụ gốc</button><span class="sim-input-msg" aria-live="polite"></span>';
   root.insertBefore(form,ui.note);
   const input=form.querySelector('input'),msg=form.querySelector('.sim-input-msg');
+  const original=form.querySelector('[data-original]');
+  original.addEventListener('click',()=>{
+    ops=cfg.ops.slice();
+    run=L.tellAsk({symbols:cfg.symbols,ops});
+    st.set(run.steps);st.go(0);
+    original.hidden=true;input.value='';input.focus();
+  });
   form.addEventListener('click',e=>{const b=e.target.closest('button[data-op]');if(b)add(b.dataset.op);});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add('ask');}});
   function add(op){
     try{
       const f=L.parse(input.value),extra=L.symbols(f).filter(s=>!cfg.symbols.includes(s));
       if(extra.length)throw new Error('chỉ dùng được các ký hiệu '+cfg.symbols.join(', ')+' (gặp '+extra.join(', ')+')');
-      ops.push({op,f:L.show(f)});run=L.tellAsk({symbols:cfg.symbols,ops});st.set(run.steps);st.go(run.steps.length-1);
-      msg.textContent='Đã thêm '+(op==='tell'?'Tell':'Ask')+'['+L.show(f)+'] ở bước cuối.';input.value='';
+      // Chèn ngay sau bước đang xem, giữ phần còn lại của ví dụ để có thể đi tiếp.
+      const at=st.i,updated=ops.slice();
+      updated.splice(at,0,{op,f:L.show(f)});
+      run=L.tellAsk({symbols:cfg.symbols,ops:updated});
+      ops=updated;
+      st.set(run.steps);st.go(at+1);
+      original.hidden=false;input.value='';
+      msg.textContent='Đã dùng dữ kiện ở bước '+at+'.';
     }catch(e){msg.textContent='Không đọc được: '+e.message;}
   }
   function render(s,i,steps){
+    msg.textContent='';
     const all=run.all,syms=run.syms,cols=4,cw=106,chh=22+16*syms.length,gx=10,gy=12,W=cols*cw+(cols-1)*gx+16,rows=Math.ceil(all.length/cols),H=rows*chh+(rows-1)*gy+44;
     const svg=newSvg(ui.viz,W,H);svg.setAttribute('aria-label','Các mô hình của '+syms.join(', ')+' và những mô hình còn khả dĩ');
     const alive=new Set(s.op?s.before:s.models),yes=new Set(s.yes||[]);
@@ -1018,9 +1032,10 @@ function resolutionSim(root,cfg){
 
 /* Hợp nhất: so khớp hai hạng thức từ trái sang phải */
 function unifySim(root,cfg){
-  const L=logicApi();let pk=0,run,A,B;
+  const L=logicApi();let pk=cfg.presets.findIndex(p=>p.then),run,A,B;
+  if(pk<0)pk=0;
   const ui=shell(root,{title:cfg.title,sub:cfg.sub});
-  seg(ui.ctl,cfg.presets.map((p,k)=>[String(k),p.label]),'0',v=>{pk=+v;st.set(build());});
+  seg(ui.ctl,cfg.presets.map((p,k)=>[String(k),p.label]),String(pk),v=>{pk=+v;st.set(build());});
   const st=stepper(ui.ctl,render);
   function build(){const p=cfg.presets[pk];A=[].concat(p.a).map(L.parseTerm);B=[].concat(p.b).map(L.parseTerm);run=L.unify(p.a,p.b);return [{start:true},...run.trace.map(t=>({t})),{end:true}];}
   const pathEq=(x,y)=>x&&x.length===y.length&&x.every((v,k)=>v===y[k]);
@@ -1148,7 +1163,73 @@ function tdCompareSim(root){
 
 
 const REG={backprop:backpropSim,'td-compare':tdCompareSim,'tell-ask':tellAskSim,forward:forwardSim,resolution:resolutionSim,unify:unifySim,graph:graphSim,traverse:traverseSim,game:gameSim,vi:viSim,gd:gdSim,kmeans:kmeansSim,csp:cspSim,beam:beamSim,icm:icmSim,gibbs:gibbsSim,'image-gibbs':imageGibbsSim,conditioning:conditioningSim,alarm:alarmSim,'generative-path':generativePathSim,'forward-backward':forwardBackwardSim,particle:particleSim,em:emSim};
+/* Bài tập chương 7. Giữ nguyên câu hỏi và lời giải trong HTML để in cả chương. */
+function initLogicPractice(scope){
+  scope.querySelectorAll('.logic-practice').forEach(root=>{
+    const questions=[...root.querySelectorAll('fieldset')];
+    const controls=root.querySelector('.practice-controls');
+    let current=0;
+    function show(index,focus){
+      current=index;
+      questions.forEach((q,i)=>q.classList.toggle('current',i===current));
+      if(controls){
+        controls.querySelector('output').textContent='Câu '+(index+1)+' / '+questions.length;
+        controls.querySelector('[data-move="-1"]').disabled=index===0;
+        controls.querySelector('[data-move="1"]').disabled=index===questions.length-1;
+      }
+      if(focus)questions[index].querySelector('button').focus({preventScroll:true});
+    }
+    root.addEventListener('click',e=>{
+      const btn=e.target.closest('button');
+      if(!btn)return;
+      if(btn.dataset.move){
+        show(current+Number(btn.dataset.move),true);
+        return;
+      }
+      const q=questions[current],reply=q.querySelector('.practice-reply');
+      if(btn.hasAttribute('data-again')){
+        root.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
+        root.querySelectorAll('.practice-reply').forEach(r=>{r.textContent='';delete r.dataset.verdict;});
+        show(0,true);
+        return;
+      }
+      const ok=btn.hasAttribute('data-correct');
+      q.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+      reply.dataset.verdict=ok?'ok':'retry';
+      reply.textContent=ok?'Đúng. '+q.querySelector('.practice-answer').textContent:'Thử lại. '+btn.dataset.hint;
+    });
+    show(0,false);
+    root.classList.add('ready');
+  });
+  scope.querySelectorAll('.logic-witness').forEach(root=>{
+    const L=logicApi(),result=root.querySelector('output');
+    const rules=['Rain ∨ Snow','Snow → Wet'];
+    const inputs=[...root.querySelectorAll('input')];
+    function show(check){
+      const w=Object.fromEntries(inputs.map(i=>[i.value,Number(i.checked)]));
+      inputs.forEach(i=>i.nextElementSibling.textContent=i.checked?'Có':'Không');
+      result.dataset.verdict='';
+      result.textContent='';
+      if(!check)return;
+      const missing=rules.find(f=>!L.evaluate(f,w));
+      const hint=missing===rules[0]?'Bản tin yêu cầu có mưa hoặc tuyết. Tình huống này chưa thỏa bản tin.'
+        :missing?'Nếu có tuyết thì đường phải ướt. Thử kiểm tra lại hai lựa chọn này.'
+        :w.Wet?'Cả hai dữ kiện đều đúng, nhưng đường đang ướt. Phản ví dụ cần có đường khô.'
+        :'Đúng. Chỉ có mưa và đường khô vẫn thỏa cả hai dữ kiện. Không còn quy tắc nào buộc đường phải ướt khi mưa.';
+      result.dataset.verdict=missing||w.Wet?'retry':'ok';
+      result.textContent=hint;
+    }
+    root.addEventListener('change',()=>show(false));
+    root.querySelector('[data-check]').addEventListener('click',()=>show(true));
+    root.querySelector('[data-again]').addEventListener('click',()=>{
+      inputs.forEach(i=>i.checked=i.defaultChecked);show(false);
+    });
+    show(false);
+  });
+}
+
 function initSims(scope){
+  initLogicPractice(scope);
   scope.querySelectorAll('.sim[data-sim]').forEach(root=>{
     const sc=root.querySelector('script[type="application/json"]');
     try{const cfg=sc?JSON.parse(sc.textContent):{};REG[root.dataset.sim](root,cfg);}

@@ -9,6 +9,66 @@ const assert=require('node:assert/strict');
 const base=process.env.CSAI_BASE_URL||'http://127.0.0.1:8765/';
 const out=process.env.CSAI_QA_DIR||path.join(os.tmpdir(),'csai-browser-qa','output');
 fs.mkdirSync(out,{recursive:true});
+async function checkLogicExercises(page) {
+  const sim=page.locator('[data-sim="tell-ask"]');
+  const press=async action=>sim.locator('[data-a="'+action+'"]').click();
+  const state=async()=>JSON.parse(await sim.getAttribute('data-state'));
+  async function enter(op,formula){
+    await sim.locator('input').fill(formula);
+    await sim.locator('[data-op="'+op+'"]').click();
+  }
+  for(let j=0;j<5;j++)await press('next');
+  assert.equal((await state()).rel,'contingent');
+  await enter('ask','Rain');
+  assert.deepEqual(await state(),{i:6,op:'ask',rel:'contingent',models:3,kb:3});
+  await enter('tell','!Snow');
+  await enter('ask','Rain');
+  assert.deepEqual(await state(),{i:8,op:'ask',rel:'entail',models:1,kb:4});
+  await press('prev');await press('prev');
+  await enter('ask','Rain');
+  assert.equal((await state()).rel,'contingent');
+  await enter('tell','!Wet');
+  assert.equal((await state()).rel,'contradict');
+  assert.equal((await state()).kb,3);
+  await sim.locator('[data-original]').click();
+  assert.equal((await state()).i,0);
+  await press('end');
+  assert.equal((await state()).i,10);
+  await press('reset');
+
+  const practice=page.locator('.logic-practice');
+  assert.equal(await practice.locator('fieldset').count(),18);
+  for(const group of await practice.all()){
+    const n=await group.locator('fieldset').count();
+    for(let j=0;j<n;j++){
+      const q=group.locator('fieldset.current');
+      assert.equal(await q.count(),1);
+      for(const option of await q.locator('[data-hint]').all()){
+        await option.click();
+        assert.equal(await q.locator('[data-verdict="retry"]').count(),1);
+        assert.ok((await q.locator('.practice-reply').innerText()).includes(await option.getAttribute('data-hint')));
+      }
+      await q.locator('[data-correct]').click();
+      assert.equal(await q.locator('[data-verdict="ok"]').count(),1);
+      if(j+1<n)await group.locator('[data-move="1"]').click();
+    }
+    if(n>1){
+      await group.locator('[data-move="-1"]').click();
+      assert.equal(await group.locator('fieldset.current [data-verdict="ok"]').count(),1);
+    }
+    await group.locator('[data-again]').click();
+    assert.equal(await group.locator('[aria-pressed="true"]').count(),0);
+  }
+  const w=page.locator('.logic-witness');
+  for(let bits=0;bits<8;bits++){
+    for(let j=0;j<3;j++)await w.locator('input').nth(j).setChecked(Boolean(bits&(4>>j)));
+    await w.locator('[data-check]').click();
+    assert.equal(await w.locator('output').getAttribute('data-verdict'),bits===4?'ok':'retry');
+  }
+  await w.locator('[data-again]').click();
+  assert.equal(await w.locator('output').innerText(),'');
+}
+
 let browser;
 (async()=>{
   browser=await chromium.launch({executablePath:process.env.CSAI_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
@@ -105,6 +165,7 @@ let browser;
   await load('chuong.html?c=7','#chapter .ch-lesson');assert.equal(await page.locator('.ch-lesson').count(),2);
   assert.equal(await page.locator('.toc a').count(),15);assert.equal(await page.locator('.sim').count(),5);
   assert.equal(await page.locator('.sim-note').filter({hasText:'Không tải được'}).count(),0);
+  await checkLogicExercises(page);
   await page.screenshot({path:path.join(out,'chapter7.png'),fullPage:true});
   await load('chuong.html?c=all','#chapter .ch-lesson');assert.equal(await page.locator('.ch-lesson').count(),17);
   assert.equal(await page.locator('#chapter .sim').count(),30);

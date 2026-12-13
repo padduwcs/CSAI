@@ -12,38 +12,38 @@
 <div class="layout"><aside class="sidebar" id="sidebar"></aside>
 <main class="page" id="main"><article class="content">
 <header class="hero"><div class="eyebrow">Chương 7 · Logic · Bài 2</div><h1>Modus ponens, phép phân giải và logic bậc nhất</h1>
-<p class="lead">Ta biết trời đang mưa. Quy tắc lại viết “nếu mưa hoặc có tuyết thì đường ướt”. Làm sao để máy dùng được quy tắc ấy?</p>
+<p class="lead">Trợ lý biết trời đang mưa. Vì sao nó vẫn chưa suy ra đường ướt từ quy tắc “nếu mưa hoặc có tuyết thì đường ướt”?</p>
 <nav class="logic-path" aria-label="Các phần của bài 7.2"><a href="#horn">Mệnh đề Horn</a><a href="#phan-giai">Phân giải</a><a href="#bac-nhat">Logic bậc nhất</a><a href="#hop-nhat">Suy luận với biến</a></nav>
 </header>
 
 <h2 id="horn"><span class="sec">1</span>Modus ponens trên mệnh đề Horn</h2>
-<p>Ở cuối bài 7.1, modus ponens cần Rain ∨ Snow nhưng chỉ có Rain. Ta có thể tách quy tắc thành hai câu cùng kết luận.</p>
+<p>Ở bài 7.1, ta chỉ cho máy dùng modus ponens. Máy cần cả tiền đề Rain ∨ Snow, trong khi dữ kiện có sẵn là Rain.</p>
+<p>Ta có thể viết cùng quy tắc thành hai câu. Đọc từng câu, ta thấy chỉ cần một trong hai điều kiện là đủ.</p>
 \[\text{Rain}\to\text{Wet},\qquad \text{Snow}\to\text{Wet}.\]
-<p>Rain khớp với tiền đề thứ nhất. Ta suy ra <b>Wet</b>.</p>
-<p>Nếu một quy tắc có nhiều điều kiện nối bằng “và”, ta cần biết <b>đủ từng điều kiện</b>. Ví dụ, đường ướt vào ngày thường thì kẹt xe.</p>
+<p>Giờ thì Rain khớp với quy tắc đầu tiên. Trợ lý suy ra Wet.</p>
+<p>Còn nếu dự báo kẹt xe đòi hỏi đường ướt <em>và</em> hôm nay là ngày thường, ta phải có đủ cả hai điều kiện.</p>
 \[(\text{Wet}\land\text{Weekday})\to\text{Traffic}.\]
-<h3>Hai dạng mệnh đề Horn</h3>
+<h3>Từ mưa đến kẹt xe</h3>
+<p>Hôm nay là ngày thường và trời đang mưa. Ta thêm quy tắc cuối cùng cho ví dụ này.</p>
+<p><b>Nếu kẹt xe và có người bất cẩn thì xảy ra tai nạn.</b></p>
+<p>Máy có đủ dữ kiện để kết luận có tai nạn không? Thử trả lời trước khi chạy.</p>
+<div class="sim" data-sim="forward"><script type="application/json">{"title":"Modus ponens trên mệnh đề Horn","sub":"Đích: Traffic (kẹt xe)","kb":["Rain","Weekday","Rain → Wet","Wet ∧ Weekday → Traffic","Traffic ∧ Careless → Accident"],"goal":"Traffic","endNote":"Chưa có dữ kiện về người bất cẩn (Careless). Ta có thể kết luận không xảy ra tai nạn không?"}</script></div>
+<p>Máy suy ra Wet rồi Traffic. Quy tắc cuối còn thiếu Careless, tức có người bất cẩn. Do đó, câu trả lời về tai nạn vẫn là <b>“Chưa biết”</b>.</p>
+<p>Đọc ngược từ Traffic về các dữ kiện đã dùng, ta được <dfn>cây dẫn xuất</dfn>.</p>
+<!-- generated:derivation -->
+<figure class="fig"><svg viewBox="0 0 720 180" role="img" aria-label="Cây dẫn xuất"><line x1="226" y1="103" x2="167" y2="135" class="ln-faint"/><line x1="226" y1="103" x2="285" y2="135" class="ln-faint"/><line x1="389.5" y1="41" x2="226" y2="73" class="ln-faint"/><line x1="389.5" y1="41" x2="403" y2="73" class="ln-faint"/><line x1="389.5" y1="41" x2="553" y2="73" class="ln-faint"/><rect x="142" y="135" width="50" height="30" rx="6" class="nd-acc"/><text x="167" y="154.5" text-anchor="middle" class="t-small t-b">Rain</text><rect x="239" y="135" width="92" height="30" rx="6" class="nd-acc"/><text x="285" y="154.5" text-anchor="middle" class="t-small t-b">Rain → Wet</text><rect x="204.5" y="73" width="43" height="30" rx="6" class="nd-ok"/><text x="226" y="92.5" text-anchor="middle" class="t-small t-b">Wet</text><rect x="367.5" y="73" width="71" height="30" rx="6" class="nd-acc"/><text x="403" y="92.5" text-anchor="middle" class="t-small t-b">Weekday</text><rect x="454.5" y="73" width="197" height="30" rx="6" class="nd-acc"/><text x="553" y="92.5" text-anchor="middle" class="t-small t-b">(Wet ∧ Weekday) → Traffic</text><rect x="354" y="11" width="71" height="30" rx="6" class="nd-ok"/><text x="389.5" y="30.5" text-anchor="middle" class="t-small t-b">Traffic</text></svg><figcaption>Cây dẫn xuất của Traffic. Lá xanh dương là dữ kiện và quy tắc trong KB; mỗi nút xanh lá là kết quả của một lần áp modus ponens lên các con.</figcaption></figure>
+<!-- /generated:derivation -->
+<p>Ở đây, chưa suy ra Accident cũng chưa đủ để kết luận ¬Accident. Muốn coi mọi điều chưa chứng minh được là sai, ta phải thêm <dfn>giả định thế giới đóng</dfn>.</p>
+<h3>Những quy tắc nào dùng được theo cách này?</h3>
+<p>Ba quy tắc trong ví dụ có cùng dạng. Khi đủ các điều kiện, mỗi quy tắc cho ta một sự kiện. Đó là một trong hai dạng <dfn>mệnh đề Horn</dfn>.</p>
 <dl class="logic-pairs">
 <div><dt>Mệnh đề xác định</dt><dd>\((p_1\land\dots\land p_k)\to q\)<br>Khi đủ điều kiện, ta suy ra một ký hiệu \(q\). Nếu \(k=0\), ta có ngay sự kiện \(q\).</dd></div>
 <div><dt>Mệnh đề mục tiêu</dt><dd>\((p_1\land\dots\land p_k)\to\text{false}\)<br>Các điều kiện không được cùng đúng. Chẳng hạn \((A\land B)\to\text{false}\) cấm \(A,B\) cùng đúng.</dd></div>
 </dl>
 <p>Trong hai dạng trên, mỗi \(p_i\) là một ký hiệu mệnh đề. Với mệnh đề xác định, modus ponens mở rộng có dạng</p>
 \[\frac{p_1,\quad\dots,\quad p_k,\quad (p_1\land\dots\land p_k)\to q}{q}\]
-<h3>Từ mưa đến kẹt xe</h3>
-<p>Hôm nay là ngày thường và trời đang mưa. Ta biết thêm một quy tắc về tai nạn. Thử dự đoán xem chương trình dừng ở bước nào.</p>
-<div class="sim" data-sim="forward"><script type="application/json">{"title":"Modus ponens trên mệnh đề Horn","sub":"Đích: Traffic (kẹt xe)","kb":["Rain","Weekday","Rain → Wet","Wet ∧ Weekday → Traffic","Traffic ∧ Careless → Accident"],"goal":"Traffic","endNote":"Chưa có dữ kiện về người bất cẩn (Careless). Ta có thể kết luận không xảy ra tai nạn không?"}</script></div>
-<ol class="logic-steps">
-<li><b>Đường ướt.</b> Từ Rain và Rain → Wet, ta có Wet.</li>
-<li><b>Kẹt xe.</b> Wet và Weekday đã đủ để suy ra Traffic.</li>
-<li><b>Chưa rõ có tai nạn hay không.</b> Quy tắc cuối còn cần Careless, tức có người bất cẩn.</li>
-</ol>
-<p>Đọc ngược từ Traffic về các dữ kiện đã dùng, ta được <dfn>cây dẫn xuất</dfn>.</p>
-<!-- generated:derivation -->
-<figure class="fig"><svg viewBox="0 0 720 180" role="img" aria-label="Cây dẫn xuất"><line x1="226" y1="103" x2="167" y2="135" class="ln-faint"/><line x1="226" y1="103" x2="285" y2="135" class="ln-faint"/><line x1="389.5" y1="41" x2="226" y2="73" class="ln-faint"/><line x1="389.5" y1="41" x2="403" y2="73" class="ln-faint"/><line x1="389.5" y1="41" x2="553" y2="73" class="ln-faint"/><rect x="142" y="135" width="50" height="30" rx="6" class="nd-acc"/><text x="167" y="154.5" text-anchor="middle" class="t-small t-b">Rain</text><rect x="239" y="135" width="92" height="30" rx="6" class="nd-acc"/><text x="285" y="154.5" text-anchor="middle" class="t-small t-b">Rain → Wet</text><rect x="204.5" y="73" width="43" height="30" rx="6" class="nd-ok"/><text x="226" y="92.5" text-anchor="middle" class="t-small t-b">Wet</text><rect x="367.5" y="73" width="71" height="30" rx="6" class="nd-acc"/><text x="403" y="92.5" text-anchor="middle" class="t-small t-b">Weekday</text><rect x="454.5" y="73" width="197" height="30" rx="6" class="nd-acc"/><text x="553" y="92.5" text-anchor="middle" class="t-small t-b">(Wet ∧ Weekday) → Traffic</text><rect x="354" y="11" width="71" height="30" rx="6" class="nd-ok"/><text x="389.5" y="30.5" text-anchor="middle" class="t-small t-b">Traffic</text></svg><figcaption>Cây dẫn xuất của Traffic. Lá xanh dương là dữ kiện và quy tắc trong KB; mỗi nút xanh lá là kết quả của một lần áp modus ponens lên các con.</figcaption></figure>
-<!-- /generated:derivation -->
-<p>Không suy ra được Accident chưa có nghĩa là ¬Accident đúng. Để coi những gì chưa chứng minh được là sai, ta phải chấp nhận thêm <dfn>giả định thế giới đóng</dfn>.</p>
 <h3>Modus ponens có bỏ sót sự kiện nào không?</h3>
-<p>Thử xét một ngày không có ai bất cẩn và không xảy ra tai nạn. Mọi câu trong KB vẫn đúng. Vậy Accident không phải hệ quả bắt buộc của KB.</p>
+<p>Thử xét một ngày không có ai bất cẩn và không có tai nạn. Mọi câu trong KB vẫn đúng. Chỉ một tình huống như vậy đã đủ cho thấy KB không bắt buộc phải có tai nạn.</p>
 <div class="box def"><div class="box-h">Tính đầy đủ trên mệnh đề Horn</div>
 <p>Nếu KB chỉ gồm các mệnh đề Horn và nhất quán, suy diễn tiến bằng modus ponens tìm được mọi <b>ký hiệu</b> \(p\) mà KB kéo theo.</p>
 \[\text{KB}\models p\iff\text{KB}\vdash p.\]
@@ -59,20 +59,31 @@
 <li>Nếu một mệnh đề mục tiêu sai, chương trình sẽ suy ra false, trái với tính nhất quán của KB.</li>
 </ul>
 <p>Vậy \(w^*\) thỏa KB. Mỗi ký hiệu chưa suy ra đều sai trong ít nhất một mô hình, chính là \(w^*\), nên không thể là hệ quả của KB.</p></details>
-<p>Điều gì thay đổi nếu chữ “hoặc” nằm ngay trong <em>dữ kiện</em>? Ta không thể tách Rain ∨ Snow thành hai sự kiện vì như thế “ít nhất một” sẽ thành “cả hai”.</p>
+<p>Ở đầu bài, ta tách được <em>quy tắc</em> “nếu mưa hoặc có tuyết thì đường ướt”. Nhưng nếu <em>bản tin</em> chỉ nói “mưa hoặc có tuyết”, tách ra sẽ biến “ít nhất một” thành “cả hai”. Lúc này ta cần cách suy luận khác.</p>
 
 <h2 id="phan-giai"><span class="sec">2</span>Luật phân giải</h2>
 <p>Trở lại bản tin “mưa hoặc có tuyết”. Chưa biết trời có tuyết hay không, ta xét cả hai trường hợp.</p>
 <dl class="logic-pairs"><div><dt>Không có tuyết</dt><dd>Theo bản tin, trời phải mưa.</dd></div><div><dt>Có tuyết</dt><dd>Theo quy tắc Snow → Wet, đường ướt.</dd></div></dl>
-<p>Vậy ta biết <b>trời mưa hoặc đường ướt</b>. Viết Snow → Wet thành ¬Snow ∨ Wet, ta sẽ thấy cặp ký hiệu vừa được loại.</p>
+<p>Vậy ít nhất một trong hai điều đúng là <b>trời mưa</b> hoặc <b>đường ướt</b>. Viết Snow → Wet thành ¬Snow ∨ Wet, ta thấy Snow có mặt ở cả hai câu nhưng trái dấu.</p>
 \[\frac{\text{Rain}\lor\text{Snow},\qquad\lnot\text{Snow}\lor\text{Wet}}{\text{Rain}\lor\text{Wet}}\]
 <dl class="logic-pairs">
 <div><dt>Literal</dt><dd>Một ký hiệu như Snow (dương) hoặc phủ định của nó như ¬Snow (âm).</dd></div>
 <div><dt>Clause</dt><dd>Một literal đứng riêng hoặc nhiều literal nối bằng “hoặc”, chẳng hạn Rain ∨ Snow.</dd></div>
 </dl>
-<p>Phép <dfn>phân giải</dfn> (<span class="en">resolution</span>) loại một cặp literal đối nhau ở hai clause rồi nối phần còn lại bằng “hoặc”. Lần này ta loại Rain và ¬Rain.</p>
+<p><dfn>Phân giải</dfn> (<span class="en">resolution</span>) là chọn một cặp literal đối nhau ở hai clause, bỏ cặp đó rồi nối phần còn lại bằng “hoặc”.</p>
+<p>Ta vừa thu được Rain ∨ Wet. Muốn loại Rain, hãy tìm câu chứa ¬Rain. Quy tắc Rain → Wet viết lại thành ¬Rain ∨ Wet vừa đủ để làm việc này.</p>
 \[\frac{\text{Rain}\lor\text{Wet},\qquad\lnot\text{Rain}\lor\text{Wet}}{\text{Wet}}.\]
 <p>Mỗi clause còn một Wet. Vì Wet ∨ Wet tương đương Wet, ta kết luận <b>đường ướt</b> dù chưa biết trời có mưa hay không.</p>
+<section class="logic-practice" aria-label="Tự phân giải">
+<div class="practice-head"><b>Tự phân giải</b><button type="button" data-again>Làm lại</button></div>
+<fieldset><legend>Từ A ∨ B và ¬A ∨ C, loại cặp A và ¬A. Ta thu được gì?</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-hint="A phải được bỏ cùng với ¬A. Hãy nhìn lại phần còn lại ở vế đầu.">A ∨ C</button><button type="button" aria-pressed="false" data-correct>B ∨ C</button><button type="button" aria-pressed="false" data-hint="Nếu A đúng, C phải đúng nhưng B vẫn có thể sai. Không thể kết luận cả hai cùng đúng.">B ∧ C</button><button type="button" aria-pressed="false" data-hint="Chỉ khi không còn literal nào ta mới được clause rỗng. Kiểm tra lại B và C.">Clause rỗng</button></div>
+<div class="practice-reply" role="status"></div><p class="practice-answer">Bỏ A và ¬A rồi nối hai phần còn lại bằng “hoặc”, ta được B ∨ C.</p></fieldset>
+<fieldset><legend>Từ A ∨ B và ¬A ∨ ¬B, có thể bỏ cả hai cặp cùng lúc không?</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-hint="Thử A = 1, B = 0. Cả hai câu đều đúng, nên chúng không thể dẫn đến mâu thuẫn.">Có, được clause rỗng</button><button type="button" aria-pressed="false" data-correct>Không, chỉ bỏ một cặp</button></div>
+<div class="practice-reply" role="status"></div><p class="practice-answer">Mỗi bước chỉ bỏ một cặp. Bỏ A và ¬A thì còn B ∨ ¬B, một câu luôn đúng.</p></fieldset>
+<div class="practice-controls"><button type="button" data-move="-1">← Câu trước</button><output></output><button type="button" data-move="1">Câu sau →</button></div>
+</section>
 <div class="box def"><div class="box-h">Luật phân giải (Robinson, 1965)</div>
 <p>Gọi \(F\) và \(G\) là phần còn lại của mỗi clause sau khi bỏ \(p\) và \(\lnot p\).</p>
 \[\frac{F\lor p,\quad\lnot p\lor G}{F\lor G}.\]
@@ -85,6 +96,7 @@
 </details>
 <h3>Nhận biết mệnh đề Horn</h3>
 <p>Khi viết một quy tắc thành clause, các điều kiện chuyển thành literal âm, còn kết luận là literal dương.</p>
+<p>Chẳng hạn, \((A\land B)\to C\) chỉ sai khi A và B cùng đúng mà C sai. Vì vậy ta có thể viết quy tắc bằng ba cách tương đương.</p>
 \[\begin{aligned}(A\land B)\to C&\equiv\lnot(A\land B)\lor C\\&\equiv\lnot A\lor\lnot B\lor C.\end{aligned}\]
 <p>Một clause là <b>Horn</b> nếu có nhiều nhất một literal dương. Mệnh đề mục tiêu có 0, mệnh đề xác định có 1, còn Rain ∨ Snow có 2 nên không phải Horn.</p>
 <details class="logic-extra"><summary>Đối chiếu các dạng mệnh đề Horn</summary>
@@ -92,7 +104,6 @@
 <div class="tbl-wrap"><table class="tbl"><tr><th>Công thức</th><th>Viết thành clause</th><th>Số literal dương</th><th>Loại</th></tr><tr><td>\(A \to C\)</td><td>\(\lnot A \lor C\)</td><td>1</td><td>Horn, xác định</td></tr><tr><td>\((A \land B) \to C\)</td><td>\(\lnot A \lor \lnot B \lor C\)</td><td>1</td><td>Horn, xác định</td></tr><tr><td>\((A \land B) \to \text{false}\)</td><td>\(\lnot A \lor \lnot B\)</td><td>0</td><td>Horn, mục tiêu</td></tr><tr><td>\(A\)</td><td>\(A\)</td><td>1</td><td>Horn, xác định (sự kiện)</td></tr><tr><td>\(\lnot A\)</td><td>\(\lnot A\)</td><td>0</td><td>Horn, mục tiêu</td></tr><tr><td>\(\text{Rain} \lor \text{Snow}\)</td><td>\(\text{Rain} \lor \text{Snow}\)</td><td>2</td><td>Không phải Horn</td></tr></table></div>
 <!-- /generated:horn-table -->
 </details>
-<details class="quiz"><summary>Tự kiểm tra: từ A ∨ B và ¬A ∨ ¬B, có thể bỏ cả hai cặp đối nhau một lúc để được clause rỗng không?</summary><div class="ans"><p>Không. Mỗi lần phân giải chỉ được bỏ <em>một</em> cặp. Phân giải theo A cho B ∨ ¬B, theo B cho A ∨ ¬A, và cả hai đều luôn đúng nên vô ích. Bỏ hai cặp một lúc là không đúng đắn, vì {A: 1, B: 0} thỏa cả hai clause, tức hai clause này không hề mâu thuẫn.</p></div></details>
 
 <h2 id="cnf"><span class="sec">3</span>Dạng chuẩn hội (CNF)</h2>
 <p>Phân giải làm việc với từng clause. Muốn dùng một công thức phức tạp hơn, ta cần tách nó thành các clause cùng phải đúng.</p>
@@ -106,7 +117,22 @@
 <li>Đưa phủ định vào sát từng ký hiệu, bỏ phủ định kép.</li>
 <li>Phân phối \(\lor\) qua \(\land\) để các phép “và” nằm ngoài cùng.</li>
 </ol>
-<p>Mọi công thức mệnh đề đều có dạng CNF tương đương. Với câu “Nếu cứ đến mùa hè là có tuyết thì thật kỳ lạ”, ta bỏ dấu \(\to\) ngoài trước.</p>
+<p>Câu “nếu A thì cả B và C” tương đương hai quy tắc “nếu A thì B” và “nếu A thì C”. Ta có thể kiểm tra bằng cách đổi sang CNF.</p>
+\[\begin{aligned}
+A\to(B\land C)&\equiv\lnot A\lor(B\land C)\\
+&\equiv(\lnot A\lor B)\land(\lnot A\lor C).
+\end{aligned}\]
+<section class="logic-practice" aria-label="Luyện đổi sang CNF">
+<div class="practice-head"><b>Luyện đổi sang CNF</b><button type="button" data-again>Làm lại</button></div>
+<fieldset><legend>Với (A ∧ B) → C, thay dấu → rồi đưa phủ định vào trong, ta được gì?</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-correct>¬A ∨ ¬B ∨ C</button><button type="button" aria-pressed="false" data-hint="Ta phủ định điều kiện đứng trước mũi tên. Điều kiện ở đây là cả cụm A ∧ B.">A ∨ B ∨ ¬C</button><button type="button" aria-pressed="false" data-hint="Chỉ cần một trong hai điều kiện A, B sai thì A ∧ B đã sai. Hãy kiểm tra phép nối giữa ¬A và ¬B.">(¬A ∧ ¬B) ∨ C</button></div>
+<div class="practice-reply" role="status"></div><p class="practice-answer">Phủ định cả điều kiện A ∧ B cho ¬A ∨ ¬B. Ta còn vế C nên được ¬A ∨ ¬B ∨ C.</p></fieldset>
+<fieldset><legend>Phân phối ∨ qua ∧ trong D ∨ (E ∧ F), ta được gì?</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-hint="Nếu D đúng thì F có thể sai. Hãy ghép D với cả E và F.">(D ∨ E) ∧ F</button><button type="button" aria-pressed="false" data-hint="Khi D sai, công thức ban đầu đòi cả E lẫn F cùng đúng.">D ∨ E ∨ F</button><button type="button" aria-pressed="false" data-correct>(D ∨ E) ∧ (D ∨ F)</button></div>
+<div class="practice-reply" role="status"></div><p class="practice-answer">Ta được (D ∨ E) ∧ (D ∨ F). D xuất hiện ở cả hai ngoặc, còn phép “và” nằm bên ngoài.</p></fieldset>
+<div class="practice-controls"><button type="button" data-move="-1">← Câu trước</button><output></output><button type="button" data-move="1">Câu sau →</button></div>
+</section>
+<p>Mọi công thức mệnh đề đều có dạng CNF tương đương. Ví dụ “nếu cứ đến mùa hè là có tuyết thì thật kỳ lạ” có hai dấu \(\to\) lồng nhau. Ta xử lý dấu ngoài trước.</p>
 <!-- generated:cnf-steps -->
 <div class="tbl-wrap"><table class="tbl"><tr><th>Bước</th><th>Quy tắc</th><th>Công thức</th></tr><tr><td>0</td><td>công thức ban đầu</td><td>\((\text{Summer} \to \text{Snow}) \to \text{Bizarre}\)</td></tr><tr><td>1</td><td>Bỏ →</td><td>\(\lnot (\text{Summer} \to \text{Snow}) \lor \text{Bizarre}\)</td></tr><tr><td>2</td><td>Bỏ →</td><td>\(\lnot (\lnot \text{Summer} \lor \text{Snow}) \lor \text{Bizarre}\)</td></tr><tr><td>3</td><td>Đưa ¬ vào trong</td><td>\((\lnot \lnot \text{Summer} \land \lnot \text{Snow}) \lor \text{Bizarre}\)</td></tr><tr><td>4</td><td>Bỏ phủ định kép</td><td>\((\text{Summer} \land \lnot \text{Snow}) \lor \text{Bizarre}\)</td></tr><tr><td>5</td><td>Phân phối ∨ vào ∧</td><td>\((\text{Summer} \lor \text{Bizarre}) \land (\lnot \text{Snow} \lor \text{Bizarre})\)</td></tr></table></div>
 <!-- /generated:cnf-steps -->
@@ -122,12 +148,14 @@
 <p>Phân phối trực tiếp \((A_1\land B_1)\lor\dots\lor(A_n\land B_n)\) có thể tạo \(2^n\) clause. Với \(n=4\) đã có <!-- number:cnf-blow -->16<!-- /number:cnf-blow --> clause. Phép biến đổi Tseitin dùng thêm ký hiệu phụ để kích thước chỉ tăng tuyến tính mà vẫn bảo toàn tính thỏa được.</p></details>
 
 <h2 id="bac-bo"><span class="sec">4</span>Chứng minh bằng phân giải</h2>
-<p>Ở mục 2 ta suy ra Wet trực tiếp. Ta cũng có thể <dfn>chứng minh bằng phản chứng</dfn> bằng cách giả sử đường khô và tìm mâu thuẫn.</p>
+<p>Ở mục 2, ta tìm trực tiếp Wet. Với một câu hỏi phức tạp, đôi khi dễ bắt đầu từ giả sử ngược lại hơn. Đó là cách <dfn>chứng minh bằng phản chứng</dfn>.</p>
+<p>Ta muốn chứng minh đường ướt nên thử thêm ¬Wet vào KB. Lúc này, nên chọn hai clause nào trước?</p>
 <ol class="logic-steps">
-<li><b>Thêm ¬Wet.</b> Từ hai quy tắc về đường ướt, ta suy ra ¬Rain và ¬Snow.</li>
-<li><b>Xét bản tin.</b> Rain ∨ Snow kết hợp với ¬Rain cho Snow.</li>
-<li><b>Gặp mâu thuẫn.</b> Snow và ¬Snow cho clause rỗng. Giả sử đường khô bị bác bỏ.</li>
+<li><b>Tìm cặp trái dấu.</b> Dùng ¬Wet với ¬Rain ∨ Wet để suy ra ¬Rain. Tương tự, dùng ¬Wet với ¬Snow ∨ Wet để có ¬Snow.</li>
+<li><b>Dùng kết quả vừa tìm.</b> Rain ∨ Snow kết hợp với ¬Rain cho Snow.</li>
+<li><b>Kiểm tra mâu thuẫn.</b> Snow và ¬Snow cho clause rỗng. Giả sử đường khô bị bác bỏ.</li>
 </ol>
+<p>Khi có nhiều lựa chọn, ta có thể ưu tiên cặp cho kết quả ngắn. Đây là một cách chọn để dễ tính, không phải điều kiện của luật phân giải.</p>
 <p>Đây chính là cách chứng minh \(\text{KB}\cup\{\lnot f\}\) không thỏa được ở bài 7.1.</p>
 <details class="logic-extra"><summary>Thuật toán chứng minh bằng phân giải</summary>
 <div class="algo"><div class="algo-h">Suy luận bằng phân giải</div><pre>Thêm ¬f vào KB
@@ -137,9 +165,21 @@ Lặp khi chưa có false và còn tạo được clause mới:
 Nếu có false, kết luận KB ⊨ f
 Nếu đã xét hết mà không có false, kết luận KB ⊭ f</pre></div>
 </details>
-<p>Chạy “Mưa hoặc tuyết”, rồi chọn “Thiếu một quy tắc”. Khi bỏ Rain → Wet, ta còn chứng minh được Wet không?</p>
+<p>Điều gì xảy ra nếu ta bỏ một trong hai quy tắc về đường ướt?</p>
+<section class="logic-witness" aria-label="Tự tìm phản ví dụ">
+<div class="practice-head"><b>Tự tìm phản ví dụ</b><button type="button" data-again>Làm lại</button></div>
+<p>Bỏ quy tắc “mưa thì đường ướt”. Chỉ còn <b>Rain ∨ Snow</b> và <b>Snow → Wet</b>. Chọn một tình huống thỏa cả hai câu mà đường vẫn khô.</p>
+<div class="witness-switches">
+<label><b>Trời mưa</b><input type="checkbox" value="Rain"><span>Không</span></label>
+<label><b>Có tuyết</b><input type="checkbox" value="Snow" checked><span>Có</span></label>
+<label><b>Đường ướt</b><input type="checkbox" value="Wet" checked><span>Có</span></label>
+</div>
+<button type="button" data-check>Kiểm tra tình huống</button>
+<output class="practice-reply" aria-live="polite"></output>
+<p class="practice-answer">Rain = 1, Snow = 0, Wet = 0. Chỉ có mưa, đường khô. Cả hai dữ kiện đều đúng.</p>
+</section>
+<p>Trong mô phỏng, so sánh “Mưa hoặc tuyết” với “Thiếu một quy tắc”. Trường hợp nào cho clause rỗng?</p>
 <div class="sim" data-sim="resolution"><script type="application/json">{"title":"Chứng minh bằng phân giải","sub":"Ưu tiên clause mới có ít literal nhất.","presets":[{"label":"Mưa hoặc tuyết","kb":["Rain ∨ Snow","Rain → Wet","Snow → Wet"],"query":"Wet"},{"label":"Ví dụ CS221","kb":["A → (B ∨ C)","A","¬B"],"query":"C"},{"label":"Thiếu một quy tắc","kb":["Rain ∨ Snow","Snow → Wet"],"query":"Wet"}]}</script></div>
-<p>Khi thiếu quy tắc ấy, trường hợp chỉ mưa và đường khô vẫn thỏa KB. Đây là một phản ví dụ cho kết luận Wet.</p>
 <details class="logic-extra"><summary>Cây chứng minh trong ví dụ CS221</summary>
 <p>Biết \(A\to(B\lor C)\), \(A\) và \(\lnot B\), ta cần chứng minh \(C\). Thêm \(\lnot C\), rồi đọc cây từ dưới lên. Từ \(A\) và quy tắc đầu, ta có \(B\lor C\). Loại \(B\) còn \(C\), mâu thuẫn với \(\lnot C\).</p>
 <!-- generated:refutation -->
@@ -159,8 +199,13 @@ Nếu đã xét hết mà không có false, kết luận KB ⊭ f</pre></div>
 <p>Phân giải có thể tạo ra nhiều clause mới. Sau khi bỏ literal trùng và clause luôn đúng, mỗi ký hiệu có thể mang dấu dương, mang dấu âm hoặc vắng mặt. Với \(n\) ký hiệu có đến \(3^n\) clause có thể xét.</p></details>
 
 <h2 id="bac-nhat"><span class="sec">5</span>Logic bậc nhất: cú pháp</h2>
-<p>Để diễn tả “mọi sinh viên đều biết số học”, logic mệnh đề cần một quy tắc cho Alice, một quy tắc cho Bob, rồi thêm một quy tắc cho mỗi sinh viên mới.</p>
-<p>Trong <dfn>logic bậc nhất</dfn> (<span class="en">first-order logic</span>), một biến \(x\) cho phép ta viết chung một lần.</p>
+<p>Ta vừa dùng một ký hiệu như Rain cho cả câu “trời mưa”. Nếu dùng cách này để ghi “mọi sinh viên đều biết số học”, ta cần một quy tắc cho Alice, một cho Bob, rồi thêm một quy tắc cho từng người mới.</p>
+<p>Trong <dfn>logic bậc nhất</dfn> (<span class="en">first-order logic</span>), ta giữ lại cấu trúc của câu.</p>
+<dl class="logic-pairs">
+<div><dt>Alice là sinh viên</dt><dd>\(\text{Student}(\text{alice})\)</dd></div>
+<div><dt>Alice biết số học</dt><dd>\(\text{Knows}(\text{alice},\text{arithmetic})\)</dd></div>
+</dl>
+<p>Thay alice bằng biến \(x\) và thêm \(\forall x\), đọc là “với mọi \(x\)”, ta viết được một quy tắc chung cho cả lớp.</p>
 \[\forall x\,(\text{Student}(x)\to\text{Knows}(x,\text{arithmetic})).\]
 <p>Đọc là “với mọi \(x\), nếu \(x\) là sinh viên thì \(x\) biết số học”.</p>
 <dl class="logic-pairs">
@@ -197,6 +242,16 @@ Nếu đã xét hết mà không có false, kết luận KB ⊭ f</pre></div>
 <figure class="fig"><svg viewBox="0 0 720 232" role="img" aria-label="Lượng từ đi với phép nối nào"><text x="180" y="24" text-anchor="middle" class="t-small t-b">Thế giới 1: mọi sinh viên đều biết số học</text><text x="117" y="52" text-anchor="middle" class="t-small t-b t-muted">S</text><text x="175" y="52" text-anchor="middle" class="t-small t-b t-muted">K</text><text x="233" y="52" text-anchor="middle" class="t-small t-b">S → K</text><text x="291" y="52" text-anchor="middle" class="t-small t-b">S ∧ K</text><text x="80" y="82" text-anchor="end" class="t-small">alice</text><rect x="91" y="65" width="52" height="24" rx="4" class="nd-ok"/><text x="117" y="82" text-anchor="middle" class="t-small t-b">1</text><rect x="149" y="65" width="52" height="24" rx="4" class="nd-ok"/><text x="175" y="82" text-anchor="middle" class="t-small t-b">1</text><rect x="207" y="65" width="52" height="24" rx="4" class="nd-ok"/><text x="233" y="82" text-anchor="middle" class="t-small t-b">1</text><rect x="265" y="65" width="52" height="24" rx="4" class="nd-ok"/><text x="291" y="82" text-anchor="middle" class="t-small t-b">1</text><text x="80" y="112" text-anchor="end" class="t-small">bob</text><rect x="91" y="95" width="52" height="24" rx="4" class="nd-ok"/><text x="117" y="112" text-anchor="middle" class="t-small t-b">1</text><rect x="149" y="95" width="52" height="24" rx="4" class="nd-ok"/><text x="175" y="112" text-anchor="middle" class="t-small t-b">1</text><rect x="207" y="95" width="52" height="24" rx="4" class="nd-ok"/><text x="233" y="112" text-anchor="middle" class="t-small t-b">1</text><rect x="265" y="95" width="52" height="24" rx="4" class="nd-ok"/><text x="291" y="112" text-anchor="middle" class="t-small t-b">1</text><text x="80" y="142" text-anchor="end" class="t-small">cái bàn</text><rect x="91" y="125" width="52" height="24" rx="4" class="nd-min"/><text x="117" y="142" text-anchor="middle" class="t-small t-b">0</text><rect x="149" y="125" width="52" height="24" rx="4" class="nd-min"/><text x="175" y="142" text-anchor="middle" class="t-small t-b">0</text><rect x="207" y="125" width="52" height="24" rx="4" class="nd-ok"/><text x="233" y="142" text-anchor="middle" class="t-small t-b">1</text><rect x="265" y="125" width="52" height="24" rx="4" class="nd-min"/><text x="291" y="142" text-anchor="middle" class="t-small t-b">0</text><line x1="88" y1="156" x2="320" y2="156" class="ln-ink"/><text x="80" y="180" text-anchor="end" class="t-small t-b">∀x (hội cột)</text><rect x="207" y="163" width="52" height="24" rx="4" class="nd-ok"/><text x="233" y="180" text-anchor="middle" class="t-small t-b">1</text><rect x="265" y="163" width="52" height="24" rx="4" class="nd-min"/><text x="291" y="180" text-anchor="middle" class="t-small t-b">0</text><text x="233" y="208" text-anchor="middle" class="t-small t-b t-ok">đúng ý</text><text x="291" y="208" text-anchor="middle" class="t-small t-b t-min">sai ý</text><text x="540" y="24" text-anchor="middle" class="t-small t-b">Thế giới 2: không sinh viên nào biết số học</text><text x="477" y="52" text-anchor="middle" class="t-small t-b t-muted">S</text><text x="535" y="52" text-anchor="middle" class="t-small t-b t-muted">K</text><text x="593" y="52" text-anchor="middle" class="t-small t-b">S → K</text><text x="651" y="52" text-anchor="middle" class="t-small t-b">S ∧ K</text><text x="440" y="82" text-anchor="end" class="t-small">alice</text><rect x="451" y="65" width="52" height="24" rx="4" class="nd-ok"/><text x="477" y="82" text-anchor="middle" class="t-small t-b">1</text><rect x="509" y="65" width="52" height="24" rx="4" class="nd-min"/><text x="535" y="82" text-anchor="middle" class="t-small t-b">0</text><rect x="567" y="65" width="52" height="24" rx="4" class="nd-min"/><text x="593" y="82" text-anchor="middle" class="t-small t-b">0</text><rect x="625" y="65" width="52" height="24" rx="4" class="nd-min"/><text x="651" y="82" text-anchor="middle" class="t-small t-b">0</text><text x="440" y="112" text-anchor="end" class="t-small">cái bàn</text><rect x="451" y="95" width="52" height="24" rx="4" class="nd-min"/><text x="477" y="112" text-anchor="middle" class="t-small t-b">0</text><rect x="509" y="95" width="52" height="24" rx="4" class="nd-min"/><text x="535" y="112" text-anchor="middle" class="t-small t-b">0</text><rect x="567" y="95" width="52" height="24" rx="4" class="nd-ok"/><text x="593" y="112" text-anchor="middle" class="t-small t-b">1</text><rect x="625" y="95" width="52" height="24" rx="4" class="nd-min"/><text x="651" y="112" text-anchor="middle" class="t-small t-b">0</text><line x1="448" y1="126" x2="680" y2="126" class="ln-ink"/><text x="440" y="150" text-anchor="end" class="t-small t-b">∃x (tuyển cột)</text><rect x="567" y="133" width="52" height="24" rx="4" class="nd-ok"/><text x="593" y="150" text-anchor="middle" class="t-small t-b">1</text><rect x="625" y="133" width="52" height="24" rx="4" class="nd-min"/><text x="651" y="150" text-anchor="middle" class="t-small t-b">0</text><text x="651" y="178" text-anchor="middle" class="t-small t-b t-ok">đúng ý</text><text x="593" y="178" text-anchor="middle" class="t-small t-b t-min">sai ý</text></svg><figcaption>Mỗi hàng là một đối tượng. S là Student(x), K là Knows(x, arithmetic). Với ∀, cả cột phải bằng 1. Với ∃, chỉ cần một ô bằng 1.</figcaption></figure>
 <!-- /generated:quant-connective -->
 <p>Chữ “một” cũng tùy ngữ cảnh. “Một sinh viên đã học CS221” dùng \(\exists\), còn quy tắc “nếu một sinh viên học môn này thì…” áp dụng cho mọi sinh viên nên dùng \(\forall\).</p>
+<section class="logic-practice" aria-label="Ai biết điều gì?">
+<div class="practice-head"><b>Ai biết điều gì?</b><button type="button" data-again>Làm lại</button></div>
+<fieldset><legend>“Mọi sinh viên đều biết ít nhất một khái niệm.” Thứ tự nào cho phép mỗi sinh viên biết một khái niệm khác nhau? Gọi x là sinh viên và y là khái niệm.</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-hint="Chọn y trước buộc mọi sinh viên biết cùng khái niệm y.">∃y ∀x</button><button type="button" aria-pressed="false" data-correct>∀x ∃y</button></div>
+<div class="practice-reply" role="status"></div><p class="practice-answer">Với ∀x ∃y, ta xét từng sinh viên x rồi mới chọn một khái niệm y mà người đó biết.</p></fieldset>
+<fieldset><legend>Nếu mọi sinh viên đều phải biết cùng một khái niệm, câu nào diễn đạt đúng? Gọi S(x) là “x là sinh viên”, K(x,y) là “x biết y” và xét y trong các khái niệm.</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-correct>∃y ∀x (S(x) → K(x,y))</button><button type="button" aria-pressed="false" data-hint="Chọn y sau x vẫn cho phép mỗi sinh viên biết một khái niệm khác nhau.">∀x ∃y (S(x) → K(x,y))</button><button type="button" aria-pressed="false" data-hint="Dùng ∧ ở đây sẽ buộc mọi đối tượng x đều là sinh viên. Thử xét x là một cái bàn.">∃y ∀x (S(x) ∧ K(x,y))</button></div>
+<div class="practice-reply" role="status"></div><p class="practice-answer">Trong ∃y ∀x (S(x) → K(x,y)), ta chọn một khái niệm y trước rồi yêu cầu mọi sinh viên đều biết khái niệm ấy.</p></fieldset>
+<div class="practice-controls"><button type="button" data-move="-1">← Câu trước</button><output></output><button type="button" data-move="1">Câu sau →</button></div>
+</section>
 <details class="logic-extra"><summary>Ba ví dụ dịch câu có nhiều lượng từ</summary>
 <p>Với câu đầu, cả lớp phải học chung một môn nên ta chọn môn \(y\) trước khi xét từng sinh viên \(x\). Ở câu thứ hai, hai số nguyên tố có thể thay đổi theo số chẵn đang xét. Đây là ví dụ cách viết một giả thuyết, không khẳng định giả thuyết đã được chứng minh.</p>
 <div class="tbl-wrap"><table class="tbl"><tr><th>Câu</th><th>Logic bậc nhất</th></tr>
@@ -204,7 +259,11 @@ Nếu đã xét hết mà không có false, kết luận KB ⊭ f</pre></div>
 <tr><td>Mọi số chẵn lớn hơn 2 là tổng của hai số nguyên tố.</td><td>\(\forall x\,((\text{EvenInt}(x)\land\text{Greater}(x,2))\to\exists y\,\exists z\,(\text{Equals}(x,\text{Sum}(y,z))\land\text{Prime}(y)\land\text{Prime}(z)))\)</td></tr>
 <tr><td>Nếu một sinh viên học một môn có dạy một khái niệm thì sinh viên ấy biết khái niệm đó.</td><td>\(\forall x\,\forall y\,\forall z\,((\text{Student}(x)\land\text{Takes}(x,y)\land\text{Course}(y)\land\text{Covers}(y,z))\to\text{Knows}(x,z))\)</td></tr></table></div>
 </details>
-<details class="quiz"><summary>Tự kiểm tra: viết câu “có người biết mọi khái niệm” bằng logic bậc nhất.</summary><div class="ans"><p>\(\exists x\,(\text{Person}(x)\land\forall y\,(\text{Concept}(y)\to\text{Knows}(x,y)))\). Ta cần một người \(x\) cố định sao cho dù chọn khái niệm \(y\) nào, chính người đó cũng biết \(y\).</p></div></details>
+<details class="quiz"><summary>Tự viết công thức cho câu “Có người biết mọi khái niệm”</summary><div class="ans"><p>Chọn một người \(x\) trước. Sau đó xét mọi \(y\), nếu \(y\) là khái niệm thì \(x\) biết \(y\).</p>
+\[\begin{aligned}
+\exists x\,(&\text{Person}(x)\ \land\\
+&\forall y\,(\text{Concept}(y)\!\to\!\text{Knows}(x,y))).
+\end{aligned}\]</div></details>
 
 <h2 id="ngu-nghia-bac-nhat"><span class="sec">6</span>Ngữ nghĩa bậc nhất</h2>
 <p>Trong mô hình dưới đây, “mọi sinh viên đều biết số học” có đúng không? Hãy lần theo mũi tên Knows từ các nút có nhãn Student.</p>
@@ -256,10 +315,11 @@ Nếu đã xét hết mà không có false, kết luận KB ⊭ f</pre></div>
 </ol>
 <p>Gộp các giá trị vừa tìm, ta được phép thế <!-- number:fo-mp -->\(\theta=\{x/\text{alice},\ y/\text{cs221},\ z/\text{mdp}\}\)<!-- /number:fo-mp -->.</p>
 <h3>Máy tìm phép thế như thế nào?</h3>
-<p><dfn>Hợp nhất</dfn> (<span class="en">unification</span>) là tìm phép thế để hai biểu thức trùng nhau. Hàm \(\text{Unify}[f,g]\) tìm phép thế tổng quát nhất \(\theta\) sao cho</p>
+<p>Ta vừa <em>áp dụng</em> một phép thế. Máy còn phải <em>tìm</em> phép thế phù hợp. Thao tác tìm cách thay biến để hai biểu thức trùng nhau gọi là <dfn>hợp nhất</dfn> (<span class="en">unification</span>).</p>
+<p>Gọi \(\text{Subst}[\theta,f]\) là kết quả thay biến trong \(f\) theo \(\theta\). Hàm \(\text{Unify}[f,g]\) tìm phép thế tổng quát nhất sao cho</p>
 \[\text{Subst}[\theta,f]=\text{Subst}[\theta,g].\]
 <p>“Tổng quát nhất” nghĩa là chỉ ràng buộc những gì cần thiết. Để khớp \(\text{Knows}(\text{alice},y)\) với \(\text{Knows}(x,z)\), chỉ cần \(x/\text{alice}\) và \(y/z\). Ta chưa cần biết \(y\) là ai.</p>
-<p>Chọn “Modus ponens” trong mô phỏng để xem chương trình dùng lại giá trị của \(y\) ở tiền đề thứ hai.</p>
+<p>Trong mô phỏng, hãy theo dõi biến \(y\). Sau khi máy khớp môn học của Alice, nó phải dùng lại môn ấy khi tìm khái niệm được dạy.</p>
 <div class="sim" data-sim="unify"><script type="application/json">{"title":"Hợp nhất từng bước","sub":"Tô sáng cặp hạng thức đang được so","presets":[{"label":"Một biến","a":"Knows(alice,arithmetic)","b":"Knows(x,arithmetic)"},{"label":"Hai biến","a":"Knows(alice,y)","b":"Knows(x,z)"},{"label":"Khác hằng","a":"Knows(alice,y)","b":"Knows(bob,z)"},{"label":"Có hàm","a":"Knows(alice,y)","b":"Knows(x,F(x))","note":"Sau khi gán x/alice, F(x) phải được đọc thành F(alice)."},{"label":"Biến lặp","a":"Knows(x,x)","b":"Knows(y,F(y))"},{"label":"Modus ponens","a":["Takes(alice,cs221)","Covers(cs221,mdp)"],"b":["Takes(x,y)","Covers(y,z)"],"then":"Knows(x,z)","note":"Dòng f là hai sự kiện đã biết. Dòng g là hai tiền đề của quy tắc."}]}</script></div>
 <h3>Khi nào hợp nhất thất bại?</h3>
 <ul class="logic-list">
@@ -277,7 +337,25 @@ Nếu đã xét hết mà không có false, kết luận KB ⊭ f</pre></div>
 <div class="tbl-wrap"><table class="tbl"><tr><th>f</th><th>g</th><th>\(\text{Unify}[f,g]\)</th></tr><tr><td>\(\text{Knows}(\text{alice},\text{arithmetic})\)</td><td>\(\text{Knows}(x,\text{arithmetic})\)</td><td>\(\{x/\text{alice}\}\)</td></tr><tr><td>\(\text{Knows}(\text{alice},y)\)</td><td>\(\text{Knows}(x,z)\)</td><td>\(\{x/\text{alice},\ y/z\}\)</td></tr><tr><td>\(\text{Knows}(\text{alice},y)\)</td><td>\(\text{Knows}(\text{bob},z)\)</td><td>thất bại (khác tên)</td></tr><tr><td>\(\text{Knows}(\text{alice},y)\)</td><td>\(\text{Knows}(x,F(x))\)</td><td>\(\{x/\text{alice},\ y/F(\text{alice})\}\)</td></tr><tr><td>\(\text{Knows}(x,x)\)</td><td>\(\text{Knows}(y,F(y))\)</td><td>thất bại (kiểm tra xuất hiện)</td></tr></table></div>
 <!-- /generated:unify-table -->
 </details>
-<details class="quiz"><summary>Tự kiểm tra: Unify[Knows(x, F(x)), Knows(G(y), y)] cho kết quả gì?</summary><div class="ans"><p>Thất bại. So đối số thứ nhất được \(x/G(y)\). Khi đó đối số thứ hai thành \(F(G(y))\) so với \(y\). Gán \(y\) bằng \(F(G(y))\) thì \(y\) nằm trong chính hạng thức của nó, nên kiểm tra xuất hiện chặn lại.</p></div></details>
+<section class="logic-practice" aria-label="Luyện hợp nhất từ một biến đến hàm lồng nhau">
+<div class="practice-head"><b>Luyện hợp nhất từ một biến đến hàm lồng nhau</b><button type="button" data-again>Làm lại</button></div>
+<fieldset><legend>Khớp P(x) với P(alice). Ta cần thay gì?</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-correct>x / alice</button><button type="button" aria-pressed="false" data-hint="alice là hằng. Trong ký hiệu phép thế, biến cần thay đứng trước dấu /.">alice / x</button><button type="button" aria-pressed="false" data-hint="x là biến. Ta có thể thay x bằng một hằng.">Không thể khớp</button></div>
+<div class="practice-reply" role="status"></div><p class="practice-answer">Thay x bằng alice, ta được P(alice) ở cả hai phía.</p></fieldset>
+<fieldset><legend>Khớp Knows(x,y) với Knows(alice,bob). Phép thế nào đúng?</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-hint="So các đối số theo đúng vị trí. Người đứng trước trong dữ kiện là alice.">{x/bob, y/alice}</button><button type="button" aria-pressed="false" data-correct>{x/alice, y/bob}</button><button type="button" aria-pressed="false" data-hint="Cặp đầu đã khớp. Còn y và bob thì sao?">{x/alice}</button></div>
+<div class="practice-reply" role="status"></div><p class="practice-answer">Khớp lần lượt từng vị trí, ta được {x/alice, y/bob}.</p></fieldset>
+<fieldset><legend>Knows(x,x) có khớp với Knows(alice,bob) không?</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-hint="Sau khi thay x đầu tiên bằng alice, mọi x trong cùng biểu thức cũng phải là alice.">Có, thay mỗi x một lần</button><button type="button" aria-pressed="false" data-correct>Không thể khớp</button></div>
+<div class="practice-reply" role="status"></div><p class="practice-answer">Cặp đầu buộc x là alice. Cặp sau sẽ phải khớp alice với bob, hai hằng khác tên.</p></fieldset>
+<fieldset><legend>Khớp P(x,F(x)) với P(alice,y). Sau khi thay x bằng alice, y phải là gì?</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-hint="So đối số thứ hai. Vẫn còn hàm F bao quanh x.">alice</button><button type="button" aria-pressed="false" data-hint="Biến y không thể nhận hạng thức chứa chính y. Hãy thay x vào F(x).">F(y)</button><button type="button" aria-pressed="false" data-correct>F(alice)</button></div>
+<div class="practice-reply" role="status"></div><p class="practice-answer">Thay x ở cả hai vị trí, ta được P(alice,F(alice)). Vì vậy y phải là F(alice).</p></fieldset>
+<fieldset><legend>Có thể hợp nhất Knows(x,F(x)) và Knows(G(y),y) không?</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-hint="Cặp đầu đã khớp. Ở cặp sau, so F(G(y)) với y.">Có, chỉ cần x/G(y)</button><button type="button" aria-pressed="false" data-hint="Hạng thức định gán cho y lại chứa chính y. Kiểm tra xuất hiện có cho phép không?">Có, thêm y/F(G(y))</button><button type="button" aria-pressed="false" data-correct>Không thể hợp nhất</button></div>
+<div class="practice-reply" role="status"></div><p class="practice-answer">Sau khi thay x bằng G(y), ta cần y = F(G(y)). Không có hạng thức hữu hạn nào thỏa điều này.</p></fieldset>
+<div class="practice-controls"><button type="button" data-move="-1">← Câu trước</button><output></output><button type="button" data-move="1">Câu sau →</button></div>
+</section>
 <h3>Modus ponens với nhiều tiền đề</h3>
 <p>Ta dùng <b>một phép thế chung</b> cho mọi tiền đề và cho kết luận. Trước khi so cặp đối số tiếp theo, ta áp dụng các phép thế đã tìm được.</p>
 <details class="logic-extra"><summary>Công thức tổng quát của modus ponens bậc nhất</summary>
@@ -301,9 +379,11 @@ Nếu đã xét hết mà không có false, kết luận KB ⊭ f</pre></div>
 <p>Để phân giải, ta phải loại \(\exists y\). Dùng một tên chung cho \(y\) sẽ buộc mọi sinh viên biết cùng một điều.</p>
 <h3>Skolem hóa</h3>
 <p>Gọi \(K(x)\) là một điều mà sinh viên \(x\) biết. Khi đó \(K(\text{alice})\) và \(K(\text{bob})\) có thể khác nhau.</p>
-<p>Thay \(y\) bằng \(K(x)\) rồi bỏ dấu \(\to\), ta được</p>
-\[\lnot\text{Student}(x)\lor\text{Knows}(x,K(x)),\]
-<p>trong đó \(x\) được ngầm hiểu là có lượng từ \(\forall\). Cách loại lượng từ tồn tại này gọi là <dfn>Skolem hóa</dfn>.</p>
+<p>Thay \(y\) bằng \(K(x)\). Lúc này quy tắc nói rằng nếu \(x\) là sinh viên thì \(x\) biết \(K(x)\).</p>
+\[\text{Student}(x)\to\text{Knows}(x,K(x)).\]
+<p>Dùng lại \(A\to B\equiv\lnot A\lor B\) để viết quy tắc thành clause.</p>
+\[\lnot\text{Student}(x)\lor\text{Knows}(x,K(x)).\]
+<p>Ở đây \(x\) vẫn mang nghĩa “với mọi \(x\)”. Cách loại lượng từ tồn tại bằng một ký hiệu mới gọi là <dfn>Skolem hóa</dfn>.</p>
 <h3>Chứng minh Alice biết ít nhất một điều</h3>
 <p>Giả sử ngược lại rằng Alice không biết gì, tức \(\forall y\,\lnot\text{Knows}(\text{alice},y)\).</p>
 <ol class="logic-steps">
@@ -341,6 +421,19 @@ Nếu đã xét hết mà không có false, kết luận KB ⊭ f</pre></div>
 <p>Thêm quy tắc “ai yêu quý ai thì cho người đó ăn”, tức clause \(\lnot\text{Loves}(u,v)\lor\text{Feeds}(u,v)\), rồi phân giải với clause thứ nhất ở dòng cuối bảng trên. Ta hợp nhất \(\text{Loves}(Z(x),x)\) với \(\text{Loves}(u,v)\), rồi thay biến trong phần còn lại.</p>
 <!-- number:fo-res -->\[\begin{gathered}\theta=\{u/Z(x),\ v/x\}\\\text{Animal}(Y(x))\lor \text{Feeds}(Z(x),x).\end{gathered}\]<!-- /number:fo-res -->
 <p>Ta phải thay cả \(u,v\) trong Feeds. Kết quả vẫn là một phép tuyển, nên chỉ từ hai clause vừa dùng, ta chưa thể khẳng định riêng \(\text{Feeds}(Z(x),x)\).</p></details>
+<section class="logic-practice" aria-label="Cuối bài · Áp dụng vào một lớp học khác">
+<div class="practice-head"><b>Cuối bài · Áp dụng vào một lớp học khác</b><button type="button" data-again>Làm lại</button></div>
+<fieldset><legend>Mọi sinh viên đều học ít nhất một môn. Dùng Student(x) và Takes(x,y), trong đó y chỉ môn học. Cách viết nào cho phép mỗi người học một môn khác nhau?</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-correct>∀x (Student(x) → ∃y Takes(x,y))</button><button type="button" aria-pressed="false" data-hint="Đây là trường hợp có một môn chung cho cả lớp.">∃y ∀x (Student(x) → Takes(x,y))</button><button type="button" aria-pressed="false" data-hint="Câu này còn buộc mọi đối tượng x phải là sinh viên.">∀x (Student(x) ∧ ∃y Takes(x,y))</button></div>
+<div class="practice-reply" role="status"></div><p class="practice-answer">Trong ∀x (Student(x) → ∃y Takes(x,y)), ta xét từng sinh viên x nên môn y có thể thay đổi theo x.</p></fieldset>
+<fieldset><legend>Mỗi sinh viên x học ít nhất một môn, nhưng có thể khác môn. Khi Skolem hóa, thay y bằng gì?</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-hint="Không có dữ kiện nào khẳng định mọi người học CS221.">Hằng cs221</button><button type="button" aria-pressed="false" data-hint="Một hằng mới vẫn chỉ một môn chung. Đối tượng nào quyết định cách chọn môn?">Một hằng mới c</button><button type="button" aria-pressed="false" data-correct>Một hàm mới M(x)</button></div>
+<div class="practice-reply" role="status"></div><p class="practice-answer">Dùng một hàm mới M(x) để chỉ một môn mà x học. Hai sinh viên có thể học cùng môn hoặc khác môn.</p></fieldset>
+<fieldset><legend>Ta có Student(lan) và ¬Student(x) ∨ Takes(x,M(x)). Sau khi phân giải, ta biết gì về Lan?</legend>
+<div class="practice-choices"><button type="button" aria-pressed="false" data-hint="Chưa có dữ kiện cho biết tên môn cụ thể.">Takes(lan,cs221)</button><button type="button" aria-pressed="false" data-correct>Takes(lan,M(lan))</button><button type="button" aria-pressed="false" data-hint="x trong M(x) cũng phải được thay bằng lan.">Takes(lan,M(x))</button></div>
+<div class="practice-reply" role="status"></div><p class="practice-answer">Thế x bằng lan ở cả hai vị trí, ta được Takes(lan,M(lan)). Ta biết Lan học ít nhất một môn, dù chưa biết tên môn ấy.</p></fieldset>
+<div class="practice-controls"><button type="button" data-move="-1">← Câu trước</button><output></output><button type="button" data-move="1">Câu sau →</button></div>
+</section>
 <h3>Từ logic mệnh đề đến logic bậc nhất</h3>
 <div class="tbl-wrap"><table class="tbl"><tr><th>Logic mệnh đề</th><th></th><th>Logic bậc nhất</th></tr>
 <tr><td>Kiểm tra mô hình</td><td>Mệnh đề hóa khi có thể</td><td>Có thể có vô hạn đối tượng</td></tr>

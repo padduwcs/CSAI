@@ -250,6 +250,78 @@ table.tbl{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:
 @media screen and (max-width:375px){
   :is(body[data-page^="logic-"],.ch-lesson[id^="logic-"]) .katex-display{font-size:.88em}
 }
+/* Bài tập tự học logic. Mỗi câu có lời giải riêng cho bản in. */
+.logic-practice,.logic-witness,.logic-map{
+  margin:1.55rem 0;padding:1rem 1.2rem;border:1px solid var(--line-2);
+  background:var(--surface);border-radius:12px;font:400 .94rem/1.55 var(--sans);color:var(--ink)
+}
+.practice-head,.practice-controls{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.practice-head{color:var(--accent-ink);font-size:.9rem}
+.practice-head b{font-weight:650}
+.logic-practice fieldset{border:0;min-inline-size:0;margin:.55rem 0 0;padding:0}
+.logic-practice legend{display:block;float:left;width:100%;padding:0;font-size:1rem;font-weight:500;line-height:1.6}
+.practice-choices{clear:both;display:flex;gap:.5rem;flex-wrap:wrap;padding-top:.85rem}
+.logic-practice button,.logic-witness button{
+  background:transparent;border:1px solid var(--line-2);border-radius:7px;color:var(--ink);
+  min-height:40px;padding:.45rem .85rem;line-height:1.45;font-size:.91rem;max-width:100%;overflow-wrap:anywhere;text-align:left
+}
+.practice-head button{min-height:32px;padding:0 .25rem;white-space:nowrap}
+.practice-controls{padding-top:.65rem;margin-top:.9rem;border-top:1px solid var(--line);font-size:.82rem;color:var(--ink-2)}
+.practice-controls button,.practice-head button{font-size:.83rem;border-color:transparent;color:var(--accent-ink)}
+.practice-controls button{padding:.25rem .4rem}
+.practice-controls button:disabled{color:var(--muted);cursor:default}
+@media(hover:hover){
+  .logic-practice button:hover:not(:disabled),.logic-witness button:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+}
+.practice-choices button[aria-pressed="true"]{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.practice-choices button[data-correct][aria-pressed="true"]{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.practice-reply:not(:empty){display:block;margin-top:.75rem;line-height:1.55;font-size:.92rem;color:var(--ink)}
+.practice-reply[data-verdict="ok"]{color:var(--ok)}
+.practice-reply[data-verdict="retry"]{color:var(--warn)}
+.witness-switches{display:flex;gap:.5rem;flex-wrap:wrap;margin:.85rem 0}
+.witness-switches label{display:grid;grid-template-columns:auto 1fr;gap:.3rem .48rem;align-items:center;cursor:pointer;
+  flex:1 1 7rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;font-size:.9rem}
+.witness-switches b{grid-column:1/-1;font-weight:550;color:var(--ink-2)}
+.witness-switches input{margin:0;width:18px;height:18px;accent-color:var(--accent)}
+.witness-switches label:has(:checked){background:var(--accent-soft);border-color:var(--accent)}
+.logic-witness [data-check]{color:var(--surface);background:var(--accent-ink);border-color:var(--accent-ink);font-weight:550}
+.logic-map{background:transparent;padding:0;overflow:hidden;border-color:var(--line)}
+.logic-map p{margin:0;padding:.8rem;text-align:center;background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.logic-map p span{padding:0 .5rem}
+.logic-map dl{display:grid;grid-template-columns:1fr 1fr;margin:0;background:var(--surface)}
+.logic-map dl>div{padding:1rem}
+.logic-map dl>div:last-child{border-left:1px solid var(--line)}
+.logic-map dt{font-weight:600;margin-bottom:.3rem}
+.logic-map dd{margin:0}
+.logic-try{font:400 .92rem/1.65 var(--sans);border-left:2px solid var(--accent);padding-left:.9rem}
+@media screen{
+  .logic-practice.ready fieldset:not(.current),.logic-practice.ready .practice-answer,.logic-witness .practice-answer{display:none}
+}
+@media screen and (max-width:540px){
+  .logic-practice,.logic-witness{padding:.85rem}
+  .logic-map dl{grid-template-columns:1fr}
+  .logic-map dl>div:last-child{border:0;border-top:1px solid var(--line)}
+  .logic-map dl>div{padding:.7rem .85rem}
+  .practice-controls{gap:.1rem}
+  .practice-controls button{padding:.1rem}
+  .practice-choices button{min-height:44px}
+  .witness-switches{flex-direction:column}
+  .witness-switches label{flex:auto;grid-template-columns:1fr auto 4rem}
+  .witness-switches b{grid-column:1}
+  .sim[data-sim="tell-ask"] .sim-input label{flex-wrap:wrap;width:100%}
+  .sim[data-sim="tell-ask"] .sim-input input{width:100%;max-width:none;font-size:1rem}
+}
+@media print{
+  .logic-practice,.logic-witness,.logic-map{font-size:.86rem;margin:.7rem 0;padding:.5rem .7rem;box-shadow:none}
+  .practice-controls,.practice-head button,.logic-practice .practice-reply,.logic-witness .practice-reply,
+  .witness-switches,.logic-witness button,.sim[data-sim="tell-ask"] .sim-input{display:none!important}
+  .logic-practice fieldset,.logic-witness,.logic-map{break-inside:avoid}
+  .logic-practice legend{float:none;font-size:.86rem}
+  .practice-choices{display:none}
+  .practice-answer{margin:.15rem 0 .45rem;font-size:.84rem}
+  .practice-answer::before{content:"Lời giải · ";font-weight:600}
+}
+
 details.logic-extra{margin:.8rem 0}
 details.logic-extra>summary{font:500 .9rem/1.55 var(--sans);color:var(--ink-2);cursor:pointer;padding:.3rem 0}
 details.logic-extra>summary::marker,details.logic-extra>summary:hover{color:var(--accent)}
